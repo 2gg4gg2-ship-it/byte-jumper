@@ -1,5 +1,5 @@
 # STATUS — what exists, what is planned (LIVE document: update every delivery; verify claims with grep before trusting)
-Last updated at version 0.17.14 (logic files unchanged since 0.13.8; 0.17.13: warm-archive styling `ui.css` + `menu.css`, background music `music.js`, animations, new pause). Story/world source: `docs/STORY_BIBLE.md` («Кенотаф: Нулевой Ключ», 10 chapters × 10 levels = 100 levels, 10 bosses, 4 endings, "помехи" screen glitches grow with bosses beaten).
+Last updated at version 0.17.15 (logic files unchanged since 0.13.8; 0.17.15: music plays only in the menu, volume +80% (`LOUD` in `music.js`), levels and bosses silent until boss tracks exist; 0.17.14: hero renamed to Кенотаф; 0.17.13: warm-archive styling `ui.css` + `menu.css`, background music `music.js`, animations, new pause). Story/world source: `docs/STORY_BIBLE.md` («Кенотаф: Нулевой Ключ», 10 chapters × 10 levels = 100 levels, 10 bosses, 4 endings, "помехи" screen glitches grow with bosses beaten).
 
 ## DONE (in the game now)
 - Hero renamed Искра → Кенотаф (masculine, memorial shell); texts, tests, story docs updated; file paths (spark.js, spark/) kept (0.17.14).
@@ -8,7 +8,7 @@ Last updated at version 0.17.14 (logic files unchanged since 0.13.8; 0.17.13: wa
 - Levels with hand-built scenarios (`DEF`): 1–9, 11–19, 21–29, 31–39, 41–49 (boss levels 10,20,30,40,50 are arenas). Reworked "азартно" with exact-placement tokens (bots verified): 1–5 (0.13.2), 6–9 (0.13.4), 11–17 (0.13.7). 18–19, 21–29, 31–49 are older, spike-heavy, same style as the pre-0.13 levels → candidates for rework. Levels 50+ use the old generator in `engine.js` (no `DEF`).
 - Bosses 1–10 playable (`kit1..kit10`, art in `bossart.js`; 1–2 extra in `boss12*.js`); boss 1 «Ошибка 404» easier to hit (0.13.6), falling in arenas costs no heart (0.13.8). Finale/endings exist in `game.js` (level 100).
 - Hero: Spark atlas in COLOUR (0.13.9), 23 frames + eye variants, dash trail and damage cracks drawn in `spark.js`. Visual layer by concept images: window platforms, ERROR/WARN lines, gold bytes, bugs, Lost Ones (0.14.0); chapter backgrounds for ALL 100 levels (0.14.1–0.16.0, 10 chapters). See ART.md.
-- Warm-archive look (0.17.13): graphite and amber palette in `ui.css` tokens, fonts Lora/Jura/JetBrains Mono in `assets/fonts`; main menu `menu.js` + `menu.css`; levels, archive, history, pause restyled; sticky back bar; background music `music.js` (synth, three tracks, chapter key shift); design audit `docs/tests/ui.test.js`, browser `docs/tests/ui.test.py`.
+- Warm-archive look (0.17.13): graphite and amber palette in `ui.css` tokens, fonts Lora/Jura/JetBrains Mono in `assets/fonts`; main menu `menu.js` + `menu.css`; levels, archive, history, pause restyled; sticky back bar; background music `music.js` (synth, three tracks, chapter key shift; only the menu track is audible since 0.17.15); design audit `docs/tests/ui.test.js`, browser `docs/tests/ui.test.py`.
 - Tools: bots, level tests per range, architecture check, auto map, Kairema sync.
 
 ## IN PROGRESS / NEXT (owner asked, not finished)

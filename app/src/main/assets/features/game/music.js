@@ -1,5 +1,5 @@
 /* ===== music.js: фоновая музыка (слой 3, звук). Синтез в WebAudio, без файлов =====
-   Три дорожки: 'menu' (меню, уровни, архив, история), 'play' (уровень), 'boss' (бой с боссом).
+   Три дорожки записаны, звучит только 'menu' (меню, уровни, архив, история). 'play' (уровень) и 'boss' (бой) пока молчат: их свои мелодии — отдельная задача.
    Основа сдвигается по главам: у каждой главы своя окраска, в одной тональной семье (минор, натуральный лад).
    Громкость — тихий фон: ниже сигналов. Переключатель «Звук» (sv.snd) выключает и музыку, и сигналы.
    Пауза приглушает (duck); сворачивание приложения приостанавливает контекст.
@@ -11,6 +11,7 @@ const GameMusic=(()=>{
   menu:{bpm:72,root:57,chords:[[0,2,4],[5,0,2],[3,5,0],[4,6,1]],pulse:0,melo:.35,vol:.42},
   play:{bpm:96,root:57,chords:[[0,2,4],[3,5,0],[4,6,1],[0,2,4]],pulse:1,melo:.5,vol:.5},
   boss:{bpm:124,root:52,chords:[[0,2,4],[0,1,3],[5,0,2],[4,6,1]],pulse:2,melo:.6,vol:.6}};
+ const LOUD=1.8;                               /* громкость +80% ко всей музыке */
  let ac=null,bus=null,lp=null,on=false,ducked=false,track='menu',chap=1,timer=0,nextT=0,step=0;
  const mid=m=>440*Math.pow(2,(m-69)/12);
  const deg=(root,d)=>root+SCALE[((d%7)+7)%7]+12*Math.floor(d/7);
@@ -43,9 +44,11 @@ const GameMusic=(()=>{
   const horizon=ac.currentTime+.35;
   if(nextT<ac.currentTime)nextT=ac.currentTime+.05;
   while(nextT<horizon){beat(nextT,step);nextT+=60/TR[track].bpm;step++}}
+ /* звучит только меню: в уровнях и боссах музыка молчит */
+ const audible=()=>on&&track==='menu';
  function fade(){
   if(!bus)return;
-  const v=on?(ducked?.3:1)*TR[track].vol*.55:0;
+  const v=audible()?(ducked?.3:1)*TR[track].vol*.55*LOUD:0;
   bus.gain.setTargetAtTime(v,ac.currentTime,.35)}
  function go(){
   const a=ctx();if(!a)return;
@@ -53,12 +56,13 @@ const GameMusic=(()=>{
   if(!timer){nextT=a.currentTime+.1;timer=setInterval(sched,120)}
   fade()}
  function halt(){if(timer){clearInterval(timer);timer=0}fade()}
+ function sync(){audible()?go():halt()}
  document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on&&ac.state==='suspended')ac.resume()});
- const unlock=()=>{if(!ac)ctx();if(ac&&ac.state==='suspended'&&!document.hidden)ac.resume();if(on)go()};
+ const unlock=()=>{if(!ac)ctx();if(ac&&ac.state==='suspended'&&!document.hidden)ac.resume();if(audible())go()};
  ['pointerdown','keydown'].forEach(e=>document.addEventListener(e,unlock,{passive:true}));
  return{
   ctx,
-  play(name,chapter){if(!TR[name])return;track=name;chap=Math.max(1,Math.min(10,(chapter|0)||1));fade();if(on)go()},
-  setEnabled(v){on=!!v;if(on)go();else halt()},
+  play(name,chapter){if(!TR[name])return;track=name;chap=Math.max(1,Math.min(10,(chapter|0)||1));sync()},
+  setEnabled(v){on=!!v;sync()},
   duck(v){ducked=!!v;fade()},
   state(){return{ctx:!!ac,running:!!ac&&ac.state==='running',on,track,chap,playing:!!timer}}}})();
