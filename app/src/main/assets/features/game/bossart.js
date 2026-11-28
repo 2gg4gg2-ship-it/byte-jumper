@@ -41,7 +41,7 @@ const GameBossArt=(()=>{
    box(ctx,-38,-28,76,66,'#26272b');ctx.fillStyle=RED;ctx.fillRect(-38,-28,76,11);ctx.fillStyle='#fff';ctx.fillRect(-34,-24,4,4);ctx.fillRect(-28,-24,4,4);
    ctx.fillStyle='#050506';ctx.fillRect(-32,-13,64,46);ctx.fillStyle=eye;ctx.font='700 11px monospace';ctx.textAlign='center';ctx.fillText('rm -r',0,4);ctx.fillText('/*',0,19);ctx.fillRect(-4+Math.sin(t*4)*14,26,8,3);
    ctx.save();ctx.translate(44,6);ctx.rotate(-.35+Math.sin(t*2)*.1);box(ctx,-6,-4,14,26,'#d9dce0','rgba(255,255,255,.5)');ctx.fillStyle=RED;ctx.fillRect(-6,-4,14,6);ctx.restore()}
-  else if(id===7){/* Тень: чёрная копия Искры с красными глазами и шлейфом помех */
+  else if(id===7){/* Тень: чёрная копия Кенотафа с красными глазами и шлейфом помех */
    for(let i=3;i>0;i--){ctx.globalAlpha=.12*i/3;ctx.fillStyle='#0b0b0d';ctx.beginPath();ctx.ellipse(-i*5,2,26,24,0,0,TAU);ctx.fill()}ctx.globalAlpha=1;
    ctx.fillStyle='#000';ctx.strokeStyle='rgba(184,186,192,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,28,26,0,0,TAU);ctx.fill();ctx.stroke();
    ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(-6,-24);ctx.lineTo(4,-40);ctx.lineTo(12,-22);ctx.closePath();ctx.fill();ctx.stroke();

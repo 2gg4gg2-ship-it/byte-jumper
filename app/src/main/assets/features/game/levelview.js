@@ -114,7 +114,7 @@ const GameLevelView=(()=>{
     Только косметика: слой рисуется без хитбоксов, количество частиц ограничено и зависит от GameCore.perf.q. */
  function juiceBack(ctx,S,W,gy,t,q,dark){
   const p=S.p;
-  if(!dark)A().glowDot(ctx,S.px,p.y+12,150,'#ffffff',.08);/* уровень 0: тёплый свет следует за Искрой */
+  if(!dark)A().glowDot(ctx,S.px,p.y+12,150,'#ffffff',.08);/* уровень 0: тёплый свет следует за Кенотафом */
   ctx.fillStyle='#b8bac0';
   for(let i=0,n=Math.round(14*q);i<n;i++){/* задний план: мелкие медленные пылинки */
    const x=wrapX(i*53.7-S.x*.12-t*5,W,10),y=(i*89.3+t*3+i*i)%Math.max(60,gy-10);
@@ -154,7 +154,7 @@ const GameLevelView=(()=>{
   const th=GameArt.theme('level',o.Lv),C=GameArt.C;PE.PX=S.px;
   ctx.setTransform(o.dpr*o.sc,0,0,o.dpr*o.sc,0,0);
   GameArt.bg(ctx,W,H,gy,S.x,t,th,q);extra(ctx,S,W,H,gy,t,ch);
-  /* потолок: линия поверх, когда Искра идёт по нему (портал-инвертор) */
+  /* потолок: линия поверх, когда Кенотаф идёт по нему (портал-инвертор) */
   if(S.p.flip){ctx.fillStyle='rgba(241,242,244,.55)';ctx.fillRect(0,GameEngine.CEIL-2,W,2)}
   GameArt.voidFill(ctx,W,H,gy,th,t);
   const pits=S.pits.slice().sort((a,b)=>a.a-b.a);let cx=-10;

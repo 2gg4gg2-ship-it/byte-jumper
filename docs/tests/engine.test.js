@@ -109,12 +109,12 @@ function bot2(id,seed,o){o=o||{};const S=AR.create({W:360,H:520,seed,id,bytes:o.
  let quiet=true;const S=mk(0);for(let i=0;i<600;i++){AR.step(S,1/60,{ax:0});if(S.tel.length||S.sh.length)quiet=false}
  c('«Ноль»: атак нет, мост шире, чем больше байтов собрано ('+Math.round(a.pl[4].w)+'→'+Math.round(b.pl[4].w)+')',a.p4&&quiet&&b.pl[4].w>a.pl[4].w+60)}
 
-/* ---- Искра: атлас кадров и неизменный хитбокс (0.6.1) ---- */
+/* ---- Кенотаф: атлас кадров и неизменный хитбокс (0.6.1) ---- */
 {const SP=ld('spark.js','GameSpark'),need=['idle','front','r0','r1','r2','r3','r4','r5','r6','r7','e0','e1','e2','e3','m0','m1','m2','m3','m4','m5','d0','d1','d2'];
- c('Искра: в атласе все 23 утверждённых кадра',need.every(n=>SP.ATL.f[n]));
- c('Искра: без браузера не рисует, игра берёт запасной вид',SP.ready()===false&&SP.draw({},{},0,'level',{PH:24})===false);
+ c('Кенотаф: в атласе все 23 утверждённых кадра',need.every(n=>SP.ATL.f[n]));
+ c('Кенотаф: без браузера не рисует, игра берёт запасной вид',SP.ready()===false&&SP.draw({},{},0,'level',{PH:24})===false);
  c('хитбокс героя не менялся (20×24), прыжок и управление те же',GE.PW===20&&GE.PH===24&&tap>55&&tap<80&&hold>110&&hold<135);
- c('форма Искры 0..3 хранится и ограничена',SP.form(7)===3&&SP.form(-1)===0)}
+ c('форма Кенотафа 0..3 хранится и ограничена',SP.form(7)===3&&SP.form(-1)===0)}
 
 /* ---- графика 0.7.0: 20 фонов, предметы и интерфейс рисуются без ошибок ---- */
 {const GA=ld('art.js','GameArt');const G={addColorStop(){}};const ctx=new Proxy({},{get:(o,k)=>k in o?o[k]:(k==='createLinearGradient'||k==='createRadialGradient')?()=>G:(k==='measureText')?()=>({width:10}):()=>{},set:(o,k,v)=>{o[k]=v;return true}});
@@ -132,10 +132,10 @@ c('графика: 8 сцен на уровни 1–40, смена раз в 10 
 {const fs=require('fs'),path=require('path'),dir=path.join(__dirname,'../../app/src/main/assets/features/game');
  const sj=fs.readFileSync(path.join(dir,'spark.js'),'utf8'),atl=JSON.parse(sj.match(/const ATL=(\{.*?\});\n/s)[1]);
  const need=['idle','idle_b','front','front_b','front_h','front_a','front_x','front_s',...[0,1,2,3,4,5,6,7].map(i=>'r'+i),...[0,1,2,3,4,5,6,7].map(i=>'r'+i+'_x')];
- c('Искра: в атласе есть все кадры бега, прыжка, урона, моргания и выражений на фронтальном виде',need.every(n=>atl.f[n]));
+ c('Кенотаф: в атласе есть все кадры бега, прыжка, урона, моргания и выражений на фронтальном виде',need.every(n=>atl.f[n]));
  const png=fs.readFileSync(path.join(dir,'spark/spark.png')),W=png.readUInt32BE(16),H=png.readUInt32BE(20);
- c('Искра: все кадры лежат внутри картинки атласа',Object.values(atl.f).every(f=>f[0]+f[2]<=W&&f[1]+f[3]<=H));
- c('Искра: рисование без вращения и сжатия кадра (прыжок берёт позы бега)',!/ctx\.rotate\(lean|sy\*=|sx\*=/.test(sj));}
+ c('Кенотаф: все кадры лежат внутри картинки атласа',Object.values(atl.f).every(f=>f[0]+f[2]<=W&&f[1]+f[3]<=H));
+ c('Кенотаф: рисование без вращения и сжатия кадра (прыжок берёт позы бега)',!/ctx\.rotate\(lean|sy\*=|sx\*=/.test(sj));}
 {const fs=require('fs'),path=require('path'),dir=path.join(__dirname,'../../app/src/main/assets/features/game');let bad2=[];
  for(const f of['art.js','bossart.js','game.js','game.css','fx.js','spark.js']){const txt=fs.readFileSync(path.join(dir,f),'utf8');for(const m of txt.matchAll(/#([0-9a-fA-F]{6})\b/g)){const n=parseInt(m[1],16),r=n>>16,g=(n>>8)&255,b=n&255,mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx-mn<18)continue;
    let h;if(mx===r)h=((g-b)/(mx-mn)+6)%6*60;else if(mx===g)h=((b-r)/(mx-mn)+2)*60;else h=((r-g)/(mx-mn)+4)*60;

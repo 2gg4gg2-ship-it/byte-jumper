@@ -381,7 +381,7 @@ const GameArt=(()=>{
   for(let i=0;i<S.maxHearts;i++){const hx=x+i*19,on=i<S.hearts,low=S.hearts===1&&on;heart(ctx,hx,y,6.4);
    if(on){ctx.fillStyle=low?(Math.sin(t*8)>0?C.red:'#a81a1f'):'#f1f2f4';ctx.fill()}else{ctx.strokeStyle='rgba(241,242,244,.3)';ctx.lineWidth=1.3;ctx.stroke()}}}
  function icon(ctx,x,y,s){ctx.save();ctx.translate(x,y);ctx.fillStyle='#f1f2f4';crystal(ctx,s);ctx.fill();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.moveTo(0,s*.1);ctx.lineTo(s*.9,-s*.2);ctx.lineTo(s*.55,s*.95);ctx.lineTo(0,s*.95);ctx.closePath();ctx.fill();ctx.restore()}
- /* герой в рамке: основной кадр Искры, если картинка уже загрузилась */
+ /* герой в рамке: основной кадр Кенотафа, если картинка уже загрузилась */
  function face(ctx,x,y,s){if(typeof GameSpark!=='undefined'&&GameSpark.icon&&GameSpark.icon(ctx,x,y,s))return;ctx.fillStyle='#f1f2f4';ctx.fillRect(x-s*.3,y-s*.8,s*.6,s*.6)}
  function hud(ctx,S,W,H,t,o){
   const f=o.f;ctx.save();

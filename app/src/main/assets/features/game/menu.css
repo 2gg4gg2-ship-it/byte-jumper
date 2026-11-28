@@ -29,7 +29,7 @@
 .mn-ct b{font:700 clamp(16px,5vw,20px)/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--c-tx)}
 .mn-ct small{display:block;font:500 10px/1 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--c-tx2);margin-top:4px}
 .mn-of{font:500 clamp(11px,3.2vw,13px)/1 var(--f-mono);color:var(--c-tx2);white-space:nowrap;margin-left:1px}
-/* ---- название и Искра ---- */
+/* ---- название и Кенотаф ---- */
 .mn-root .mn-hero{padding:0;display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:clamp(2px,1.6vh,14px)}
 .mn-tag{font:500 10px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--c-tx2);border:1px solid var(--c-line);background:var(--c-s1);padding:6px 10px;border-radius:4px;margin-bottom:clamp(6px,1.4vh,12px)}
 .mn-root .mn-title{margin:0;font:700 clamp(32px,10.4vw,54px)/1.02 var(--f-title);color:var(--c-tx);text-align:center;overflow-wrap:anywhere}

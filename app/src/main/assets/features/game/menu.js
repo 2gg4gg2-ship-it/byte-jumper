@@ -1,5 +1,5 @@
 /* ===== menu.js: слой 3 (экраны). Главное меню «Байт-прыгуна» в направлении «тёплая мастерская-архив» =====
-   Плашки байтов и звёзд, шестерёнка, название и Искра, «дело главы» с сегментами прогресса, кнопка «Играть»,
+   Плашки байтов и звёзд, шестерёнка, название и Кенотаф, «дело главы» с сегментами прогресса, кнопка «Играть»,
    сетка «Уровни / Бесконечный / История / Архив / Оболочка». Сам ничего не хранит: данные и действия приходят из game.js:
    ctx = {sv, T, save, sfx, music, back, play, levels, endless, history, archive, setForm}.
    Оформление: токены и шрифты в ui.css, раскладка в menu.css. Анимации только transform и opacity; при prefers-reduced-motion выключены.
@@ -8,8 +8,8 @@ const GameMenu=(()=>{
  const NS='http://www.w3.org/2000/svg';
  const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
  const reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- /* форма Искры → сколько боссов надо победить. Правила открытия автор не задал, поэтому все формы открыты; меняется одной строкой */
- const SHELL_NEED=[0,0,0,0],SHELL_NAME=['Искра','Форма I','Форма II','Форма III'];
+ /* форма Кенотафа → сколько боссов надо победить. Правила открытия автор не задал, поэтому все формы открыты; меняется одной строкой */
+ const SHELL_NEED=[0,0,0,0],SHELL_NAME=['Кенотаф','Форма I','Форма II','Форма III'];
  const MAXST=270; /* звёзды только на обычных уровнях: 90 × 3 (на боссах их нет) */
  const teeth=()=>{let s='';for(let i=0;i<8;i++)s+='<rect x="10.4" y="1.6" width="3.2" height="4.2" rx=".9" transform="rotate('+i*45+' 12 12)"/>';return s};
  const IC={
@@ -50,7 +50,7 @@ const GameMenu=(()=>{
   requestAnimationFrame(()=>{count(by.n,c.sv.b|0);count(st.n,I.total)});
   r.append(ib('back',c.T('Назад'),'mn-back',c.back),by.c,st.c,ib('gear',c.T('Настройки'),'mn-gear',()=>settings(r.closest('.mn-root'),c)));return r}
 
- /* ---------- название и Искра ---------- */
+ /* ---------- название и Кенотаф ---------- */
  function hero(c){const h=mk('div','mn-hero mn-in');h.append(mk('div','mn-tag',c.T('Сеть Кайрема · архив')),mk('h1','mn-title',c.T('Байт-прыгун')),mk('p','mn-tagline',c.T('Один тап — прыжок. Держи — прыгнешь выше.')));return h}
  function stage(c){
   const s=mk('div','mn-stage mn-in');

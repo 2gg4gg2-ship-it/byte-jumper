@@ -82,7 +82,7 @@ const GameSpark=(()=>{
   if(m.parts.length){ctx.fillStyle='#e6e8eb';for(const q of m.parts){q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=120*dt;if(q.l>0){ctx.globalAlpha=Math.min(1,q.l*3);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.l*9);ctx.fillRect(-1,-2,2,4);ctx.restore()}}ctx.globalAlpha=1;m.parts=m.parts.filter(q=>q.l>0)}
   ctx.translate(0,-foot);
   return drawn}
- /* маленький портрет для меню: основная Искра */
+ /* маленький портрет для меню: основная Кенотаф */
  function portrait(cv,fm){const c=cv.getContext('2d');if(!ok){return false}c.clearRect(0,0,cv.width,cv.height);const f=ATL.f[fm>0&&has('e'+fm)?'e'+fm:'idle'],k=Math.min(cv.width/f[2],cv.height/f[3])*.96;c.save();c.translate(cv.width/2,cv.height-2);c.scale(k,k);c.drawImage(GameSpark_img,f[0],f[1],f[2],f[3],-f[4],-f[3],f[2],f[3]);c.restore();return true}
  /* значок для интерфейса: основной кадр, ступни в (x,y), высота h */
  function icon(ctx,x,y,h){if(!ok)return false;const f=ATL.f.idle,k=h/f[3];ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.drawImage(GameSpark_img,f[0],f[1],f[2],f[3],-f[4],-f[3],f[2],f[3]);ctx.restore();return true}

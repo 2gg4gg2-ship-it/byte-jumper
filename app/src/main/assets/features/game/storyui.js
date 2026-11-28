@@ -22,10 +22,10 @@ const GameStoryUI=(()=>{
   const sec=h=>host.append(mk('h4','gm-sec',h));
   const card=(h,sub,body)=>{const d=mk('details','gm-bk'),s=mk('summary','');d.style.setProperty('--i',String(host.children.length));s.append(mk('b','',h));if(sub)s.append(mk('small','',sub));d.append(s,mk('p','',body));host.append(d)};
   const lock=(h,sub,why)=>{const d=mk('div','gm-bk lock');d.style.setProperty('--i',String(host.children.length));d.append(mk('b','',h));if(sub)d.append(mk('small','',sub));d.append(mk('small','',why));host.append(d)};
-  host.append(mk('p','gm-hint','Искра: Нулевой Ключ. Главы открываются, когда ты побеждаешь предыдущего босса.'));
+  host.append(mk('p','gm-hint','Кенотаф: Нулевой Ключ. Главы открываются, когда ты побеждаешь предыдущего босса.'));
   sec('Начало');card('Суть истории','Сеть Кайрема',S.intro.replace(/^Суть истории\s*/,''));
   card('Мир и законы','Три закона Кайрема',S.world.replace(/^Мир и его законы\s*/,''));
-  card('Персонажи','Искра, Бит, Тень и другие',S.chars.replace(/^Персонажи\s*/,''));
+  card('Персонажи','Кенотаф, Бит, Тень и другие',S.chars.replace(/^Персонажи\s*/,''));
   sec('Десять глав');
   S.chapters.forEach(c=>{
    const ttl=c.n+'. '+c.name,sub='Уровни '+c.from_+'–'+c.to;
@@ -38,7 +38,7 @@ const GameStoryUI=(()=>{
   else card('Как растут помехи','Стадий открыто: '+Math.min(defeated,10),S.stages.filter(s=>s.n<=defeated).map(s=>s.n+' ('+s.boss+'): '+s.screen+' Звук: '+s.sound+' '+s.ui).join('\n\n'));
   sec('Финалы');
   if(defeated<10)lock('Финалы','Четыре исхода','Откроются после победы над десятым боссом.');
-  else{card('Финалы','Выбор Искры',S.finals.replace(/^Финалы\s*/,''));
+  else{card('Финалы','Выбор Кенотафа',S.finals.replace(/^Финалы\s*/,''));
    if(sv){const N={reboot:'Перезагрузка',open:'Открытая Сеть',fix:'Исправление',auto:'Полное Авто'},E=sv.ends||[];
     card('Твои финалы','Получено: '+E.length,Object.keys(N).map(k=>N[k]+': '+(E.includes(k)?'получен':k==='fix'?'тайный, нужно починить 90 Потеряшек из 100 (у тебя '+(sv.lf|0)+')':k==='auto'?'тёмный, нужно принять предложение Кернела на уровнях 88 и 96':'не получен')).join('\n'))}}}
  return{read,book}})();

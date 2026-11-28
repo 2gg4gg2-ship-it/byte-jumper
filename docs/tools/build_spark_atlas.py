@@ -1,4 +1,4 @@
-"""Сборка атласа Искры из утверждённых PNG (альфа-канал настоящий).
+"""Сборка атласа Кенотафа из утверждённых PNG (альфа-канал настоящий).
 Запуск: python3 docs/tools/build_spark_atlas.py <папка_с_png> <app/src/main/assets/features/game>
 Для каждой базовой позы запекаются выражения глаз (боль/радость/грусть/сосредоточенность):
 глаза берутся с утверждённых листов эмоций и урона, геометрия позы не меняется."""
@@ -83,6 +83,6 @@ AH=y+rh+PAD;atlas=Image.new('RGBA',(W,AH),(0,0,0,0))
 for n,im2,x,y,px,py in pos:
     atlas.paste(im2,(x,y));meta[n]=[x,y,im2.width,im2.height,round(px,1),round(py,1)]
 atlas.save(f'{OUT}/spark.png',optimize=True)
-js='/* Атлас Искры (сгенерирован docs/tools/build_spark_atlas.py). Формат: имя:[x,y,w,h,опора_x,опора_y(низ ног)] */\nwindow.SparkAtlas='+json.dumps({'file':'spark.png','w':W,'h':AH,'unit':36/H,'s':meta},ensure_ascii=False,separators=(',',':'))+';\n'
+js='/* Атлас Кенотафа (сгенерирован docs/tools/build_spark_atlas.py). Формат: имя:[x,y,w,h,опора_x,опора_y(низ ног)] */\nwindow.SparkAtlas='+json.dumps({'file':'spark.png','w':W,'h':AH,'unit':36/H,'s':meta},ensure_ascii=False,separators=(',',':'))+';\n'
 open(f'{OUT}/spark-atlas.js','w',encoding='utf8').write(js)
 print('atlas',W,AH,len(meta),'sprites')

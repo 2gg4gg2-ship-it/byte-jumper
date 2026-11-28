@@ -18,10 +18,10 @@ for(const L of LV){
 {let okp=true;for(const L of LV){const S=GE.create({mode:'level',L,seed:1,W:360,H:640});const st=S.plats.filter(q=>q.k==='st'||q.k==='fall'||q.k==='blink').sort((a,b)=>a.x-b.x);
   for(let i=1;i<st.length;i++){if(st[i].x-(st[i-1].x+st[i-1].w)<150&&Math.abs(st[i].h-st[i-1].h)>40)okp=false}if(st.some(q=>q.h>140))okp=false}
  c('платформы: перепад ≤ 40, высота ≤ 140 (ступени)',okp)}
-/* дверь целиком в экране, камера стоит, Искра сама доходит */
+/* дверь целиком в экране, камера стоит, Кенотаф сам доходит */
 for(const W of [360,412]){const S=GE.create({mode:'level',L:2,seed:1,W,H:640});S.items=S.items.filter(i=>i.t==='door'||i.t==='byte');S.pits=[];let f=0,lockedAt=-1;
  while(!S.over&&f<9000){GE.step(S,1/60,{});f++;if(S.locked&&lockedAt<0)lockedAt=f}
- const dsx=S.door-S.x;c('дверь W='+W+': камера остановилась, дверь целиком у края ('+Math.round(dsx)+' из '+W+'), Искра вошла',S.over==='win'&&dsx+24<=W&&dsx-24>W*.5&&lockedAt>0)}
+ const dsx=S.door-S.x;c('дверь W='+W+': камера остановилась, дверь целиком у края ('+Math.round(dsx)+' из '+W+'), Кенотаф вошёл',S.over==='win'&&dsx+24<=W&&dsx-24>W*.5&&lockedAt>0)}
 /* Потеряшка: приземление сверху находит, ходьба сбоку нет */
 {const S0=GE.create({mode:'level',L:4,seed:1,W:360,H:640}),lo=S0.items.find(i=>i.t==='lost');let hit=0,tot=0;
  for(let off=-110;off<=-20;off+=5){const S=GE.create({mode:'level',L:4,seed:1,W:360,H:640});S.items=S.items.filter(i=>i.t==='lost');S.pits=[];S.x=lo.x+off-S.px;S.t=0;

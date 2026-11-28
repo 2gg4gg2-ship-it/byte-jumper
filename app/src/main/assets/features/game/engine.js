@@ -123,7 +123,7 @@ function step(S,dt,inp){
   S.t+=dt;
   S.speed=boss?250:S.mode==='endless'?Math.min(230+S.x*.012,420):Math.min(S.P.v0+S.P.acc*S.x,S.P.vmax);
   if(p.zip)S.speed*=1.25;if(S.boost>0)S.speed*=1.4;S.boost=Math.max(0,(S.boost||0)-dt);
-  /* конец уровня: камера останавливается, когда дверь целиком в правом углу экрана, и Искра сама идёт к двери */
+  /* конец уровня: камера останавливается, когда дверь целиком в правом углу экрана, и Кенотаф сам идёт к двери */
   if(lv){
    if(!S.locked){S.x+=S.speed*dt;const endX=S.door-(S.W-58);if(S.x>=endX){S.x=endX;S.locked=true}}
    else S.px+=S.speed*.8*dt}
@@ -155,7 +155,7 @@ function step(S,dt,inp){
   if(p.zip&&pw>p.zip.x+p.zip.w+PW/2)p.zip=null;
   if(p.zip){p.y=gy-p.zip.h-PH;p.vy=0}
   else if(p.cling>0){
-   /* магнитная стена: медленно сползаем 1,2 с, стена едет вместе с Искрой */
+   /* магнитная стена: медленно сползаем 1,2 с, стена едет вместе с Кенотафом */
    p.cling-=dt;p.vy=90;p.y+=90*dt;
    if(p.clingIt)p.clingIt.x=pw+PW/2+7;
    if(p.y+PH>=gy){p.y=gy-PH;p.cling=0}
@@ -189,7 +189,7 @@ function step(S,dt,inp){
   for(const it of S.items){
     if(it.decoy)continue;/* ложный блок: только картинка, не бьёт */
    const k=it.t;
-   /* потолочные баги и шипы (после портала-инвертора): бьют, только когда Искра идёт по потолку */
+   /* потолочные баги и шипы (после портала-инвертора): бьют, только когда Кенотаф идёт по потолку */
    if(it.ceil){if(p.flip){const hh=k==='spike'?12:22,w=k==='spike'?7:9;if(px1>it.x-w&&px0<it.x+w&&py0<CEIL+hh&&py1>CEIL)hit(S,it)}continue}
    /* хрупкий блок: сверху или снизу разбивается (без урона), сбоку — удар */
    if(k==='frag'){

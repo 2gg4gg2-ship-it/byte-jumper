@@ -58,7 +58,7 @@ const gy=world([]).gy,PH=GE.PH,CEIL=GE.CEIL,PADV=GE.PADV;
   if(floorBugPassedLost===null&&pw(S)>=330+15)floorBugPassedLost=S.lost;
   if(!S.p.flip&&flipped)break}
  c('портал: переворачивает гравитацию',flipped);
- c('портал: Искра доходит до потолка',onCeil);
+ c('портал: Кенотаф доходит до потолка',onCeil);
  c('портал: пол не бьёт, когда идёт по потолку',floorBugPassedLost===0);
  c('портал: потолочный шип бьёт',S.lost>=1)}
 /* 8. ускоритель: по плите +40% к скорости и выше прыжок на 1,5 с */

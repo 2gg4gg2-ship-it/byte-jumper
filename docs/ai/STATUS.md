@@ -1,7 +1,8 @@
 # STATUS — what exists, what is planned (LIVE document: update every delivery; verify claims with grep before trusting)
-Last updated at version 0.17.13 (logic files unchanged since 0.13.8; 0.17.13: warm-archive styling `ui.css` + `menu.css`, background music `music.js`, animations, new pause). Story/world source: `docs/STORY_BIBLE.md` («Искра: Нулевой Ключ», 10 chapters × 10 levels = 100 levels, 10 bosses, 4 endings, "помехи" screen glitches grow with bosses beaten).
+Last updated at version 0.17.14 (logic files unchanged since 0.13.8; 0.17.13: warm-archive styling `ui.css` + `menu.css`, background music `music.js`, animations, new pause). Story/world source: `docs/STORY_BIBLE.md` («Кенотаф: Нулевой Ключ», 10 chapters × 10 levels = 100 levels, 10 bosses, 4 endings, "помехи" screen glitches grow with bosses beaten).
 
 ## DONE (in the game now)
+- Hero renamed Искра → Кенотаф (masculine, memorial shell); texts, tests, story docs updated; file paths (spark.js, spark/) kept (0.17.14).
 - Engine: fixed-step physics, tap/hold jump, 5 hearts (levels) / 3 (bosses), invulnerability, swept ground landing (0.13.8), pits with retry/return, endless mode, stars/bytes, save v2 with migrations (`flags.js`), ability registry (`abilities.js`), 3-level interference setting.
 - Blocks (0.13.0+): pad `Jp/j`, fragile `Fr/fr`, light wire `Zr/zl`, magnet wall `Mg/mg`, inverter portal `Pi/pi` + ceiling `cb/cx`, booster `Bo/bo`; older: spikes, bugs, walls, pits, platform chains, gates, volleys, ghosts, lasers, drops, saw, moving blocks, decoy, Lost One, checkpoint, container.
 - Levels with hand-built scenarios (`DEF`): 1–9, 11–19, 21–29, 31–39, 41–49 (boss levels 10,20,30,40,50 are arenas). Reworked "азартно" with exact-placement tokens (bots verified): 1–5 (0.13.2), 6–9 (0.13.4), 11–17 (0.13.7). 18–19, 21–29, 31–49 are older, spike-heavy, same style as the pre-0.13 levels → candidates for rework. Levels 50+ use the old generator in `engine.js` (no `DEF`).
