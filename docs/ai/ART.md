@@ -7,6 +7,7 @@ All drawn by code on canvas (`art.js` backgrounds/HUD/ground, `levelview.js` obs
 - 0.16.6: boss arena backdrops 1–5 live in `arenabg.js` (GameArenaBg.draw(ctx,S,W,H,t,id)); all 10 bosses have their own backdrop (0.16.7).
 - NOT DONE (owner's concept part 3): HUD restyle (white hearts, "BYTES: 045" with gold diamond, settings button) — check `art.js hud` first; obstacle polish vs the reference images; echo-dash sprite pose with the amber side gem (owner's reference shows it; atlas has none; draw in code or ask owner for sprites).
 - Owner wants the whole look ≈ 90% like his concept images (hero sheet, 3 game screenshots: idle/jump, echo dash, glitch/damage). Procedure: take a Playwright screenshot of level 1 at 360×780 DPR2, compare with the concept, fix the biggest visible gaps first, one thing per delivery, show screenshots. Code can reach ~85–90% of composition/colours; painterly detail is impossible procedurally.
+- 0.17.12 main menu (`menu.js` + `menu.css`, screens layer): artwork is code only (towers, code columns, particles, SVG icons); Spark portrait via `GameSpark.portrait(cv, form)`. Screenshot: `python3 -I docs/tools/shot.py` or Playwright at 360×780 DPR2; check landscape 780×360 too.
 ## Rules
 - Do not read hitboxes from drawing code; draw from item/platform fields. Do not add logic to art files.
 - Offline: assets only inside `app/src/main/assets`; keep atlas small (<300 KB total new art); prefer procedural gradients/glow (`glowDot`, `grad`, `cham`) over PNG for backgrounds.

@@ -1,5 +1,5 @@
 # STATUS — what exists, what is planned (LIVE document: update every delivery; verify claims with grep before trusting)
-Last updated at version 0.16.3 (logic files unchanged since 0.13.8). Story/world source: `docs/STORY_BIBLE.md` («Искра: Нулевой Ключ», 10 chapters × 10 levels = 100 levels, 10 bosses, 4 endings, "помехи" screen glitches grow with bosses beaten).
+Last updated at version 0.17.12 (logic files unchanged since 0.13.8; menu redesign in 0.17.12: `menu.js` + `menu.css`). Story/world source: `docs/STORY_BIBLE.md` («Искра: Нулевой Ключ», 10 chapters × 10 levels = 100 levels, 10 bosses, 4 endings, "помехи" screen glitches grow with bosses beaten).
 
 ## DONE (in the game now)
 - Engine: fixed-step physics, tap/hold jump, 5 hearts (levels) / 3 (bosses), invulnerability, swept ground landing (0.13.8), pits with retry/return, endless mode, stars/bytes, save v2 with migrations (`flags.js`), ability registry (`abilities.js`), 3-level interference setting.
@@ -7,6 +7,7 @@ Last updated at version 0.16.3 (logic files unchanged since 0.13.8). Story/world
 - Levels with hand-built scenarios (`DEF`): 1–9, 11–19, 21–29, 31–39, 41–49 (boss levels 10,20,30,40,50 are arenas). Reworked "азартно" with exact-placement tokens (bots verified): 1–5 (0.13.2), 6–9 (0.13.4), 11–17 (0.13.7). 18–19, 21–29, 31–49 are older, spike-heavy, same style as the pre-0.13 levels → candidates for rework. Levels 50+ use the old generator in `engine.js` (no `DEF`).
 - Bosses 1–10 playable (`kit1..kit10`, art in `bossart.js`; 1–2 extra in `boss12*.js`); boss 1 «Ошибка 404» easier to hit (0.13.6), falling in arenas costs no heart (0.13.8). Finale/endings exist in `game.js` (level 100).
 - Hero: Spark atlas in COLOUR (0.13.9), 23 frames + eye variants, dash trail and damage cracks drawn in `spark.js`. Visual layer by concept images: window platforms, ERROR/WARN lines, gold bytes, bugs, Lost Ones (0.14.0); chapter backgrounds for ALL 100 levels (0.14.1–0.16.0, 10 chapters). See ART.md.
+- Main menu redesign (0.17.12): `menu.js` + `menu.css` (screens layer), dark «terminal» look, bytes/stars chips, DIAGNOSTIC chapter window, «Играть», grid Уровни/Бесконечный/История/Архив/Оболочка, settings sheet (звук, помехи), phone/tablet/wide/landscape layouts.
 - Tools: bots, level tests per range, architecture check, auto map, Kairema sync.
 
 ## IN PROGRESS / NEXT (owner asked, not finished)

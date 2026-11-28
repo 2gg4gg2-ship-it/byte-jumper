@@ -44,24 +44,15 @@ function load(){let raw={};try{raw=JSON.parse(GameCore.store.read(KEY)||'{}')}ca
   bk.onclick=()=>{if(d._stop&&d._inPlay){d._stop();d._inPlay=false;menu(d.querySelector('.gm-b'))}else{if(d._stop)d._stop();d.close()}};
   return d}
  function btn(txt,fn,cls){const b=mk('button','gm-btn'+(cls?' '+cls:''),txt);b.type='button';b.onclick=fn;return b}
+ /* форма Искры (эволюция 0..3): правила открытия автор не задал, выбор только программный (и в меню «Оболочка»); сохраняется */
+ const setForm=v=>{sv.form=Math.max(0,Math.min(3,v|0));if(typeof GameSpark!=='undefined')GameSpark.form(sv.form);save()};
+ /* меню рисует menu.js; здесь только данные и действия (что куда ведёт) */
  function menu(b){
   if(cur&&cur._stop)cur._stop();if(cur)cur._inPlay=false;
-  b.textContent='';
-  const h=mk('div','gm-hero');
-  const ico=mk('div','gm-logo');ico.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="20" width="36" height="36" rx="9" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="26" cy="35" r="3.5" fill="currentColor"/><circle cx="38" cy="35" r="3.5" fill="currentColor"/><path d="M8 58h48" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M22 12l-3-6M32 10V3M42 12l3-6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
-  if(typeof GameSpark!=='undefined'){const pc=mk('canvas','gm-logo');pc.width=pc.height=240;pc.className='gm-logo gm-spark';pc.style.width=pc.style.height='';pc.style.margin='0 auto';GameSpark.whenReady(()=>GameSpark.portrait(pc));if(GameSpark.ready())GameSpark.portrait(pc);h.append(pc);ico.style.display='none'}
-  h.append(ico,mk('h1','',T('Байт-прыгун')),mk('p','gm-tag',T('Один тап — прыжок. Держи — прыгнешь выше.')));
-  const st=mk('div','gm-stats');
-  [[T('Байтов собрано'),sv.b],[T('Рекорд'),sv.best]].forEach(([k,v])=>{const c=mk('div','gm-stat');c.append(mk('b','',String(v)),mk('small','',k));st.append(c)});
-  const nx=sv.u,isB=nx%10===0,bid=nx/10;
-  const go=btn(T('Играть')+(isB?' · '+T('Босс'):' · '+T('Уровень')+' '+nx),()=>{const run=()=>start(b,isB?'boss':'level',nx);if(sv.seen)run();else{sv.seen=true;save();GameStoryUI.read(b,GameStory.prologue,run)}},'pri');
-  const ar=btn('Архив жителей · '+(sv.lfs.length),()=>archive(b));
-  const hi=btn(T('История'),()=>GameStoryUI.book(b,sv.bosses|0,()=>menu(b),sv));
-  const gl=btn(T('Помехи: '+GameFlags.modeLabel(sv.mode)),()=>{sv.mode=GameFlags.nextMode(sv.mode);sv.gl=sv.mode!=='off';save();gl.textContent=T('Помехи: '+GameFlags.modeLabel(sv.mode))},'ghost');
-  const lv=btn(T('Уровни'),()=>levels(b));
-  const en=btn(T('Бесконечный режим'),()=>start(b,'endless',1));
-  const sn=btn(T(sv.snd?'Звук: вкл':'Звук: выкл'),()=>{sv.snd=!sv.snd;save();sn.textContent=T(sv.snd?'Звук: вкл':'Звук: выкл');if(sv.snd)SFX.byte()},'ghost');
-  b.append(h,st,go,lv,en,hi,ar,sn,gl)}
+  const nx=sv.u,isB=nx%10===0;
+  const play=()=>{const run=()=>start(b,isB?'boss':'level',nx);if(sv.seen)run();else{sv.seen=true;save();GameStoryUI.read(b,GameStory.prologue,run)}};
+  GameMenu.render(b,{sv,T,save,sfx:()=>SFX.byte(),back:()=>cur.querySelector('[data-bk]').click(),play,setForm,
+   levels:()=>levels(b),endless:()=>start(b,'endless',1),archive:()=>archive(b),history:()=>GameStoryUI.book(b,sv.bosses|0,()=>menu(b),sv)})}
  /* Архив жителей: Потеряшки, найденные на уровнях (по одному на уровень) */
  function archive(b){
   b.textContent='';
@@ -346,4 +337,4 @@ function load(){let raw={};try{raw=JSON.parse(GameCore.store.read(KEY)||'{}')}ca
   $('b',r).textContent=T('Байт-прыгун');$('small',r).textContent=T('Отдых: игра без интернета');
   r.onclick=()=>open();ab.insertAdjacentElement('beforebegin',r)});
  /* форма Искры (эволюция 0..3): правила открытия автор не задал, выбор только программный; сохраняется */
- return{open,state:()=>sv,setForm:v=>{sv.form=Math.max(0,Math.min(3,v|0));if(typeof GameSpark!=='undefined')GameSpark.form(sv.form);save()}}})();
+ return{open,state:()=>sv,setForm}})();
