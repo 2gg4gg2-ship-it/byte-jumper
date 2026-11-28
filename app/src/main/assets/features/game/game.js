@@ -288,7 +288,7 @@ function load(){let raw={};try{raw=JSON.parse(GameCore.store.read(KEY)||'{}')}ca
    /* игрок */
    GameArt.shadow(ctx,E.PX,gy,S.p.y,E.PH);
    {const p=S.p,blink=p.inv>0&&Math.floor(t*14)%2;
-    if(!blink||GameSpark.ready()){ctx.save();if(blink)ctx.globalAlpha=.45;ctx.translate(E.PX,p.y+E.PH/2);ctx.rotate((p.flip||S.flip>0)?Math.PI:0);/* на потолке ноги к потолку */
+    if(!blink||GameSpark.ready()){ctx.save();if(blink)ctx.globalAlpha=.45;ctx.translate(E.PX,p.y+E.PH/2);if(p.flip||S.flip>0)ctx.scale(1,-1);/* на потолке: вертикальный переворот, лицо по ходу */
      if(!GameSpark.draw(ctx,S,t,'level',E)){ctx.fillStyle=col.tx;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-12,-12,24,24,7);else ctx.rect(-12,-12,24,24);ctx.fill();
      ctx.fillStyle=col.bg;ctx.beginPath();ctx.arc(-4.5,-2,3,0,7);ctx.arc(4.5,-2,3,0,7);ctx.fill();
      ctx.strokeStyle=col.tx;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(0,-17);ctx.stroke();ctx.beginPath();ctx.arc(0,-18,2,0,7);ctx.fillStyle=col.tx;ctx.fill()}

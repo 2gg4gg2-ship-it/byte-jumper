@@ -169,7 +169,7 @@ const GameLevelView=(()=>{
   const p=S.p;let sy=gy;for(const pl of S.plats){if(pl.dead||pl.k==='fake'||S.px+8<pl.cx-S.x||S.px-8>pl.cx-S.x+pl.w)continue;const ty=gy-pl.cur;if(ty>=p.y+24-4&&ty<sy)sy=ty}
   GameArt.shadow(ctx,S.px,sy,p.y,24);
   {const bl=p.inv>0&&Math.floor(t*14)%2;
-   if(!bl||GameSpark.ready()){ctx.save();if(bl)ctx.globalAlpha=.45;ctx.translate(S.px,p.y+12);ctx.rotate(p.flip?Math.PI:0);/* на потолке (портал) ноги к потолку */
+   if(!bl||GameSpark.ready()){ctx.save();if(bl)ctx.globalAlpha=.45;ctx.translate(S.px,p.y+12);if(p.flip)ctx.scale(1,-1);/* на потолке: вертикальный переворот, лицо смотрит по ходу бега */
     if(!GameSpark.draw(ctx,S,t,'level',PE)){ctx.fillStyle=col.tx;ctx.fillRect(-12,-12,24,24);ctx.fillStyle=col.bg;ctx.fillRect(-6,-4,4,5);ctx.fillRect(3,-4,4,5)}
     if(p.sh){ctx.strokeStyle=col.tx;ctx.lineWidth=2;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(0,0,21,0,TAU);ctx.stroke()}
     ctx.restore()}}
