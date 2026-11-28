@@ -15,12 +15,13 @@ const GameStoryUI=(()=>{
   row.append(sk,nx);box.append(t,x,dots,row);host.append(box);show()}
  /* книга: defeated = сколько боссов побеждено (0–10) */
  function book(host,defeated,back,sv){
+  host.classList.remove('gm-enter');void host.offsetWidth;host.classList.add('gm-enter');
   host.textContent='';
   const S=GameStory,top=mk('div','gm-lt'),b=mk('button','gm-btn ghost sm','‹');b.type='button';b.setAttribute('aria-label','В меню');b.onclick=back;
   top.append(b,mk('h3','','История'));host.append(top);
   const sec=h=>host.append(mk('h4','gm-sec',h));
-  const card=(h,sub,body)=>{const d=mk('details','gm-bk'),s=mk('summary','');s.append(mk('b','',h));if(sub)s.append(mk('small','',sub));d.append(s,mk('p','',body));host.append(d)};
-  const lock=(h,sub,why)=>{const d=mk('div','gm-bk lock');d.append(mk('b','',h));if(sub)d.append(mk('small','',sub));d.append(mk('small','',why));host.append(d)};
+  const card=(h,sub,body)=>{const d=mk('details','gm-bk'),s=mk('summary','');d.style.setProperty('--i',String(host.children.length));s.append(mk('b','',h));if(sub)s.append(mk('small','',sub));d.append(s,mk('p','',body));host.append(d)};
+  const lock=(h,sub,why)=>{const d=mk('div','gm-bk lock');d.style.setProperty('--i',String(host.children.length));d.append(mk('b','',h));if(sub)d.append(mk('small','',sub));d.append(mk('small','',why));host.append(d)};
   host.append(mk('p','gm-hint','Искра: Нулевой Ключ. Главы открываются, когда ты побеждаешь предыдущего босса.'));
   sec('Начало');card('Суть истории','Сеть Кайрема',S.intro.replace(/^Суть истории\s*/,''));
   card('Мир и законы','Три закона Кайрема',S.world.replace(/^Мир и его законы\s*/,''));

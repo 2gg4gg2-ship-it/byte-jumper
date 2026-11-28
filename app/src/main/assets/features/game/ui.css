@@ -1,0 +1,124 @@
+/* ui.css: оформление игровых экранов (уровни, история, архив, пауза, вступления, финал) в направлении «тёплая мастерская-архив».
+   Палитра и шрифты — токены в :root. Все правила под .gm (корень игры), поэтому перекрывают game.css без !important.
+   Порядок подключения: game.css → ui.css → menu.css. Анимации только transform и opacity; при prefers-reduced-motion выключены.
+   Контраст (WCAG): текст кости #EDE8DC на фоне 14,7:1; второй текст #9AA39F 7,0:1; тёмный текст на янтаре #F2A93B 9,0:1;
+   опасность #E35F50 5,2:1 (текст); мох #8FB573 7,7:1. Кость на янтаре не использовать (1,6:1). */
+@font-face{font-family:'Lora';src:url('../../fonts/Lora-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Lora';src:url('../../fonts/Lora-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'Jura';src:url('../../fonts/Jura-Medium.ttf') format('truetype');font-weight:500;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('../../fonts/JetBrainsMono-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('../../fonts/JetBrainsMono-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+:root{
+ --c-bg:#14171A;--c-s1:#1D2226;--c-s2:#262D32;--c-line:#3A444A;
+ --c-tx:#EDE8DC;--c-tx2:#9AA39F;--c-amber:#F2A93B;--c-amber-d:#E19A2E;--c-danger:#E35F50;--c-moss:#8FB573;--c-ink:#14171A;
+ --f-title:'Lora',Georgia,'Times New Roman',serif;
+ --f-ui:'Jura',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+ --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+ --ease:cubic-bezier(.2,.8,.2,1);
+}
+/* главы: цвет-«бирка» (только для рамок, полос и заливки прогресса, не для текста) */
+.gm [data-ch="1"]{--ch:#7E9A8A}.gm [data-ch="2"]{--ch:#B4572F}.gm [data-ch="3"]{--ch:#C3CCD3}.gm [data-ch="4"]{--ch:#3E6A9E}
+.gm [data-ch="5"]{--ch:#C9A45C}.gm [data-ch="6"]{--ch:#C2B08E}.gm [data-ch="7"]{--ch:#E9E5DC}.gm [data-ch="8"]{--ch:#6FA36A}
+.gm [data-ch="9"]{--ch:#2D62D6}.gm [data-ch="10"]{--ch:#F5F3EE}
+
+/* общий каркас экрана */
+.gm,.gm .gm-b{background:var(--c-bg);color:var(--c-tx);font-family:var(--f-ui)}
+.gm .gm-b{padding:0}
+.gm .gm-b>:not(.gm-lt):not(.mn-root){margin-inline:16px}
+.gm .gm-b>:last-child{margin-bottom:24px}
+
+/* верхняя полоса с «назад»: прилипает к верху и не уезжает при прокрутке (раньше уезжала вместе со списком) */
+/* sticky: специфичность (0,3,0), чтобы перебить game.css («.gm .gm-b>*» даёт position:relative) */
+.gm .gm-b>.gm-lt{position:sticky;top:0;z-index:8}
+.gm .gm-lt{display:flex;align-items:center;gap:12px;padding:12px 16px;margin:0 0 6px;background:var(--c-bg);border-bottom:1px solid var(--c-line)}
+.gm .gm-lt h3{margin:0;flex:1;min-width:0;font:700 22px/1.15 var(--f-title);color:var(--c-tx);overflow-wrap:anywhere}
+
+/* кнопки: плоские, без теней и свечения; главная — янтарная заливка с тёмным текстом */
+.gm .gm-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 18px;border-radius:6px;border:1px solid var(--c-line);background:var(--c-s1);color:var(--c-tx);font:500 15px/1.15 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;text-align:center;hyphens:auto;overflow-wrap:anywhere;text-wrap:balance;cursor:pointer;transition:transform .12s var(--ease),background-color .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
+.gm .gm-btn:active{transform:translateY(2px) scale(.985);background:var(--c-s2)}
+.gm .gm-btn:focus-visible{outline:2px solid var(--c-amber);outline-offset:2px}
+.gm .gm-btn.pri{background:var(--c-amber);border-color:var(--c-amber);color:var(--c-ink)}
+.gm .gm-btn.pri:active{background:var(--c-amber-d);border-color:var(--c-amber-d)}
+.gm .gm-btn.ghost{background:transparent;border-color:var(--c-line);color:var(--c-tx2)}
+.gm .gm-btn.ghost:active{background:var(--c-s1)}
+.gm .gm-btn.sm{min-width:44px;min-height:44px;padding:0 12px;font:500 22px/1 var(--f-ui);text-transform:none;flex:none}
+.gm .gm-btn:disabled{opacity:.42}
+
+/* оверлеи: пауза, вступления, финал и сбой. Фон — плоская затемняющая плашка, без размытия */
+.gm .gm-ov{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,23,26,.84);animation:gmFade .22s ease both}
+.gm .gm-card{position:relative;width:min(100%,360px);max-height:100%;overflow:auto;padding:24px 20px 18px 24px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-s1);box-shadow:0 18px 40px rgba(0,0,0,.45);animation:gmPop .3s var(--ease) both}
+.gm .gm-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:10px 0 0 10px;background:var(--ch,var(--c-amber))}
+.gm .gm-card h3{margin:0 0 10px;font:700 24px/1.15 var(--f-title);color:var(--c-tx);overflow-wrap:anywhere}
+.gm .gm-card p{margin:0 0 10px;font:400 15px/1.55 var(--f-title);color:var(--c-tx)}
+.gm .gm-card p.gm-sub{margin:0 0 12px;font:500 12px/1.3 var(--f-mono);letter-spacing:.06em;color:var(--c-tx2);text-transform:uppercase}
+.gm .gm-row{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.gm .gm-intro .gm-card{border-color:var(--ch,var(--c-line))}
+
+/* список уровней: главы — бирки с полосой прогресса; уровни — карточки */
+.gm .gm-ch-h{border-left:0;box-shadow:none;background:transparent}
+.gm .gm-ch-n{background:transparent;box-shadow:none}
+.gm .gm-lv,.gm .gm-lv.gm-boss,.gm .gm-bk,.gm .gm-btn,.gm .gm-card,.gm .gm-story{box-shadow:none}
+.gm .gm-lv.gm-boss{background:var(--c-s1)}
+.gm .gm-ch-h{position:relative;display:flex;align-items:center;gap:14px;margin:22px 16px 12px;padding:0 0 12px;border-bottom:1px solid var(--c-line);animation:gmIn .45s var(--ease) both}
+.gm .gm-ch-h::after{content:"";position:absolute;left:0;bottom:-1px;width:100%;height:2px;background:var(--ch,var(--c-amber));transform-origin:left;transform:scaleX(var(--f,0));animation:gmGrow .8s .15s var(--ease) both}
+.gm .gm-ch-n{flex:none;display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--ch,var(--c-amber));border-radius:4px;font:700 20px/1 var(--f-title);color:var(--c-tx)}
+.gm .gm-ch-t{min-width:0;display:flex;flex-direction:column;gap:4px}
+.gm .gm-ch-t b{font:700 19px/1.2 var(--f-title);color:var(--c-tx);overflow-wrap:anywhere}
+.gm .gm-ch-t small{font:500 12px/1.2 var(--f-mono);letter-spacing:.04em;color:var(--c-tx2)}
+.gm .gm-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 16px 8px}
+.gm .gm-lv{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:64px;padding:8px 4px;border:1px solid var(--c-line);border-radius:6px;background:var(--c-s1);color:var(--c-tx);cursor:pointer;animation:gmIn .4s var(--ease) both;animation-delay:calc(var(--i,0)*26ms);transition:transform .12s var(--ease),background-color .15s}
+.gm .gm-lv:active{transform:scale(.94);background:var(--c-s2)}
+.gm .gm-lv:focus-visible{outline:2px solid var(--c-amber);outline-offset:2px}
+.gm .gm-lv b{font:700 19px/1 var(--f-title);color:var(--c-tx)}
+.gm .gm-lv.gm-boss{border:2px solid var(--c-amber)}
+.gm .gm-lv.gm-boss b{font:500 11px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--c-amber)}
+.gm .gm-lv.gm-boss small{font:500 10px/1.1 var(--f-ui);color:var(--c-tx2);text-align:center;overflow-wrap:anywhere}
+.gm .gm-lv:not(.lock):not(.gm-boss)[data-done="1"]{border-color:var(--c-moss)}
+.gm .gm-lv.lock{cursor:default;border-style:dashed;background:transparent;color:var(--c-tx2)}
+.gm .gm-lv.lock b{color:var(--c-tx2);font-weight:400}
+.gm .gm-lv.lock:active{transform:none;background:transparent}
+.gm .gm-stars{display:flex;gap:4px}
+.gm .gm-stars i{width:6px;height:6px;border-radius:1px;background:var(--c-line);transform:rotate(45deg)}
+.gm .gm-stars i.on{background:var(--c-amber)}
+.gm .gm-stars i.on{animation:gmStar .42s var(--ease) both}
+.gm .gm-stars i:nth-child(2).on{animation-delay:.08s}
+.gm .gm-stars i:nth-child(3).on{animation-delay:.16s}
+
+/* бирки и карточки: архив жителей, история */
+.gm .gm-bk{position:relative;display:block;margin:0 0 10px;padding:14px 16px 14px 26px;border:1px solid var(--c-line);border-radius:6px;background:var(--c-s1);color:var(--c-tx);animation:gmIn .45s var(--ease) both;animation-delay:calc(var(--i,0)*40ms)}
+.gm .gm-bk::before{content:"";position:absolute;left:10px;top:16px;width:6px;height:6px;border-radius:50%;background:var(--c-bg);box-shadow:inset 0 0 0 1px var(--c-line)}
+.gm .gm-bk b{display:block;font:700 17px/1.25 var(--f-title);color:var(--c-tx);overflow-wrap:anywhere}
+.gm .gm-bk small{display:block;margin-top:4px;font:400 14px/1.4 var(--f-ui);color:var(--c-tx2);overflow-wrap:anywhere}
+.gm .gm-bk.lock{border-style:dashed;background:transparent}
+.gm .gm-bk.lock b{color:var(--c-tx2);font-weight:400}
+.gm details.gm-bk summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gm details.gm-bk summary::-webkit-details-marker{display:none}
+.gm details.gm-bk summary b{padding-right:24px}
+.gm details.gm-bk summary::after{content:"";position:absolute;right:18px;top:20px;width:8px;height:8px;border-right:2px solid var(--c-tx2);border-bottom:2px solid var(--c-tx2);transform:rotate(45deg);transition:transform .25s var(--ease)}
+.gm details.gm-bk[open] summary::after{transform:rotate(-135deg)}
+.gm details.gm-bk>p{margin:10px 0 0;font:400 15px/1.6 var(--f-title);color:var(--c-tx);overflow-wrap:anywhere}
+.gm .gm-hint{margin:0 0 14px;font:400 15px/1.6 var(--f-title);color:var(--c-tx2)}
+.gm .gm-sec{margin:20px 0 8px;font:500 12px/1.2 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--c-tx2)}
+
+/* сюжетные страницы */
+.gm .gm-story{margin:0;padding:20px 20px 16px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-s1);animation:gmPop .3s var(--ease) both}
+.gm .gm-st-t{margin:0 0 12px;font:700 22px/1.2 var(--f-title);color:var(--c-tx)}
+.gm .gm-st-x{margin:0 0 16px;font:400 17px/1.65 var(--f-title);color:var(--c-tx)}
+.gm .gm-st-d{display:flex;gap:6px;margin:0 0 14px}
+.gm .gm-st-d i{width:8px;height:8px;border-radius:1px;background:var(--c-line);transform:rotate(45deg)}
+.gm .gm-st-d i.on{background:var(--c-amber)}
+
+/* кнопка паузы в игре: плоская, в углу */
+.gm .gm-pb{background:var(--c-s1);border:1px solid var(--c-line);color:var(--c-tx);border-radius:6px}
+.gm .gm-pb:active{background:var(--c-s2)}
+
+/* вход на экран: все дочерние элементы приходят по очереди */
+.gm .gm-enter>*{animation:gmIn .45s var(--ease) both;animation-delay:calc(var(--i,0)*34ms)}
+
+/* анимации (только transform и opacity) */
+@keyframes gmIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes gmFade{from{opacity:0}to{opacity:1}}
+@keyframes gmPop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes gmStar{from{transform:rotate(45deg) scale(0)}to{transform:rotate(45deg) scale(1)}}
+@keyframes gmGrow{from{transform:scaleX(0)}to{transform:scaleX(var(--f,0))}}
+@media (prefers-reduced-motion:reduce){.gm *,.gm *::before,.gm *::after{animation:none!important;transition:none!important}}

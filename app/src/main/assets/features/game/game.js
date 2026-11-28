@@ -21,7 +21,7 @@ function load(){let raw={};try{raw=JSON.parse(GameCore.store.read(KEY)||'{}')}ca
  function beep(f,d,type,vol,f2){
   if(!sv.snd)return;
   try{
-   if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C()}
+   if(!ac){ac=GameMusic.ctx();if(!ac)return}
    if(ac.state==='suspended')ac.resume();
    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
    o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
@@ -34,12 +34,14 @@ function load(){let raw={};try{raw=JSON.parse(GameCore.store.read(KEY)||'{}')}ca
   shot:()=>beep(200,.1,'square',.03,140),warn:()=>beep(440,.12,'square',.03),phase:()=>beep(330,.3,'sawtooth',.06,660)};
  const buzz=n=>{try{if(sv.snd&&navigator.vibrate)navigator.vibrate(n)}catch(e){}};
  /* ---------- экраны ---------- */
+const chapterOf=n=>Math.min(10,Math.ceil(((n|0)||1)/10));
+function enter(b){b.classList.remove('gm-enter');void b.offsetWidth;b.classList.add('gm-enter')}
  let cur=null;
  function open(){
   if(!E){toast(T('Игра недоступна'));return}
   if(cur&&cur.isConnected)return;
   const d=page('game',T('Байт-прыгун'),b=>{b.className='scroll gm-b';menu(b)});
-  cur=d;d.classList.add('gm');
+  cur=d;d.classList.add('gm');GameMusic.setEnabled(!!sv.snd);GameMusic.play('menu',chapterOf(sv.u));
   const bk=d.querySelector('[data-bk]');
   bk.onclick=()=>{if(d._stop&&d._inPlay){d._stop();d._inPlay=false;menu(d.querySelector('.gm-b'))}else{if(d._stop)d._stop();d.close()}};
   return d}
@@ -49,39 +51,44 @@ function load(){let raw={};try{raw=JSON.parse(GameCore.store.read(KEY)||'{}')}ca
  /* меню рисует menu.js; здесь только данные и действия (что куда ведёт) */
  function menu(b){
   if(cur&&cur._stop)cur._stop();if(cur)cur._inPlay=false;
+  GameMusic.play('menu',chapterOf(sv.u));
   const nx=sv.u,isB=nx%10===0;
   const play=()=>{const run=()=>start(b,isB?'boss':'level',nx);if(sv.seen)run();else{sv.seen=true;save();GameStoryUI.read(b,GameStory.prologue,run)}};
-  GameMenu.render(b,{sv,T,save,sfx:()=>SFX.byte(),back:()=>cur.querySelector('[data-bk]').click(),play,setForm,
-   levels:()=>levels(b),endless:()=>start(b,'endless',1),archive:()=>archive(b),history:()=>GameStoryUI.book(b,sv.bosses|0,()=>menu(b),sv)})}
+  GameMenu.render(b,{sv,T,save,sfx:()=>SFX.byte(),music:on=>GameMusic.setEnabled(on),back:()=>cur.querySelector('[data-bk]').click(),play,setForm,
+   levels:()=>levels(b),endless:()=>start(b,'endless',1),archive:()=>archive(b),history:()=>{GameMusic.play('menu',chapterOf(sv.u));GameStoryUI.book(b,sv.bosses|0,()=>menu(b),sv)}})}
  /* Архив жителей: Потеряшки, найденные на уровнях (по одному на уровень) */
  function archive(b){
-  b.textContent='';
+  b.textContent='';GameMusic.play('menu',chapterOf(sv.u));
   const top=mk('div','gm-lt'),back=btn('‹',()=>menu(b),'ghost sm');back.setAttribute('aria-label',T('В меню'));top.append(back,mk('h3','','Архив жителей'));b.append(top);
   b.append(mk('p','gm-hint','На каждом уровне прячется один Потеряшка: бледный баг с «!». Приземлись на него сверху, и он станет жителем. Найдено: '+sv.lfs.length+'.'));
   const LO=typeof GameLevels!=='undefined'?GameLevels.LOST:{};
-  Object.keys(LO).map(Number).sort((x,y)=>x-y).forEach(n=>{const got=sv.lfs.includes(n),d=mk('div','gm-bk'+(got?'':' lock'));d.append(mk('b','',got?LO[n][0]+' · уровень '+n:'Уровень '+n+': ???'),mk('small','',got?'«'+LO[n][1]+'»':'Ещё не найден'));b.append(d)})}
- function levels(b){
-  b.textContent='';
+  Object.keys(LO).map(Number).sort((x,y)=>x-y).forEach((n,k)=>{const got=sv.lfs.includes(n),d=mk('div','gm-bk'+(got?'':' lock'));d.style.setProperty('--i',String(k));d.append(mk('b','',got?LO[n][0]+' · уровень '+n:'Уровень '+n+': ???'),mk('small','',got?'«'+LO[n][1]+'»':'Ещё не найден'));b.append(d)});
+  enter(b)}
+function levels(b){
+  b.textContent='';GameMusic.play('menu',chapterOf(sv.u));
   const top=mk('div','gm-lt');top.append(mk('h3','',T('Уровни')));
   const back=btn('‹',()=>menu(b),'ghost sm');back.setAttribute('aria-label',T('В меню'));top.prepend(back);
   b.append(top);
   GameStory.chapters.forEach(ch=>{
    const first=(ch.n-1)*10+1;
-   const cc='#e0262b';
-   if(first>sv.u){const d=mk('div','gm-bk lock');d.style.setProperty('--c',cc);d.append(mk('b','',ch.n+'. '+ch.name),mk('small','','Закрыто'));b.append(d);return}
-   {let got=0;for(let i=first;i<first+10;i++)got+=sv.st[i]|0;const hd=mk('div','gm-ch-h');hd.style.setProperty('--c',cc);const nb=mk('span','gm-ch-n',String(ch.n)),tx=mk('div','gm-ch-t');tx.append(mk('b','',ch.name),mk('small','','★ '+got+' / 27'));hd.append(nb,tx);b.append(hd)}
+   if(first>sv.u){const d=mk('div','gm-bk lock');d.dataset.ch=String(ch.n);d.append(mk('b','',ch.n+'. '+ch.name),mk('small','','Закрыто'));b.append(d);return}
+   let got=0;for(let i=first;i<first+10;i++)got+=sv.st[i]|0;
+   const hd=mk('div','gm-ch-h');hd.dataset.ch=String(ch.n);hd.style.setProperty('--f',String(Math.min(1,got/27)));
+   const nb=mk('span','gm-ch-n',String(ch.n)),tx=mk('div','gm-ch-t');tx.append(mk('b','',ch.name),mk('small','','★ '+got+' / 27'));hd.append(nb,tx);b.append(hd);
    const g=mk('div','gm-grid');
    for(let i=first;i<first+10;i++){
     const isB=i%10===0,lk=i>sv.u;
-    const c=mk('button','gm-lv'+(isB?' gm-boss':'')+(lk?' lock':''));c.type='button';c.disabled=lk;
+    const c=mk('button','gm-lv'+(isB?' gm-boss':'')+(lk?' lock':''));c.type='button';c.disabled=lk;c.style.setProperty('--i',String(i-first));
     c.append(mk('b','',isB?T('Босс'):String(i)));
     if(isB)c.append(mk('small','',(sv.bosses|0)>=ch.n?'✓':ch.boss.name));
-    else{const st=sv.st[i]|0,row=mk('span','gm-stars');for(let k=1;k<=3;k++)row.append(mk('i',k<=st?'on':'',''));c.append(row)}
+    else{const st=sv.st[i]|0,row=mk('span','gm-stars');if(st)c.dataset.done='1';for(let k=1;k<=3;k++)row.append(mk('i',k<=st?'on':'',''));c.append(row)}
     c.onclick=()=>start(b,isB?'boss':'level',i);g.append(c)}
-   b.append(g)})}
- /* ---------- игра ---------- */
+   b.append(g)});
+  enter(b)}
+/* ---------- игра ---------- */
  function start(b,mode,Lv){
   if(!cur)return;
+  GameMusic.play(mode==='boss'?'boss':'play',chapterOf(Lv));
   if(cur._stop)cur._stop();
   b.textContent='';
   const wrap=mk('div','gm-play'),cv=mk('canvas','gm-cv');cv.setAttribute('role','img');cv.setAttribute('aria-label',T('Байт-прыгун'));
@@ -119,9 +126,11 @@ function load(){let raw={};try{raw=JSON.parse(GameCore.store.read(KEY)||'{}')}ca
    closeOv();ov=mk('div','gm-ov');const card=mk('div','gm-card');card.append(mk('h3','',title));
    lines.forEach(t=>card.append(mk('p','',t)));
    const row=mk('div','gm-row');buttons.forEach(x=>row.append(x));card.append(row);ov.append(card);wrap.append(ov)}
+  function pauseInfo(){return mode==='endless'?T('Бесконечный режим'):mode==='boss'?T('Босс главы')+' '+(Lv/10):T('Глава')+' '+chapterOf(Lv)+' · '+T('Уровень')+' '+Lv}
   function pause(on){
-   if(ended||!S)return;paused=on;
-   if(on)overlay(T('Пауза'),[],[btn(T('Продолжить'),()=>pause(false),'pri'),btn(T('Заново'),reset),btn(T('В меню'),()=>{stop();cur._inPlay=false;menu(b)},'ghost')]);
+   if(ended||!S)return;paused=on;GameMusic.duck(on);
+   if(on){overlay(T('Пауза'),[pauseInfo()],[btn(T('Продолжить'),()=>pause(false),'pri'),btn(T('Заново'),reset),btn(T('В меню'),()=>{stop();cur._inPlay=false;menu(b)},'ghost')]);
+    ov.dataset.ch=String(chapterOf(Lv));ov.querySelector('p').className='gm-sub'}
    else{closeOv();last=0}}
   function finish(){
    ended=true;const win=S.over==='win',stars=E.stars(S);
