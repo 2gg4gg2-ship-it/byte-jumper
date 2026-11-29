@@ -112,11 +112,21 @@ const GameLevelView=(()=>{
   if(k==='cp'){glow(ctx,x,y-8,30,'#ffffff',.25);ctx.fillStyle='#8a8c93';ctx.fillRect(x-1,y-26,3,38);ctx.fillStyle='#f1f2f4';ctx.beginPath();ctx.moveTo(x+2,y-26);ctx.lineTo(x+22,y-19+Math.sin(t*5)*2);ctx.lineTo(x+2,y-12);ctx.closePath();ctx.fill();return}
   if(k==='bin'){ctx.strokeStyle='#f1f2f4';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x-14,y-18);ctx.lineTo(x-10,y+16);ctx.lineTo(x+10,y+16);ctx.lineTo(x+14,y-18);ctx.stroke();ctx.fillStyle='#f1f2f4';ctx.fillRect(x-17,y-22,34,4);
    ctx.globalAlpha=.6+.4*Math.sin(t*5);ctx.beginPath();ctx.moveTo(x-5,y-8);ctx.lineTo(x+5,y-8);ctx.lineTo(x,y);ctx.closePath();ctx.fill();ctx.globalAlpha=1;return}
-  if(k==='lost'){const bl=Math.sin(t*6)>-.3;glow(ctx,x,gy-14,34,'#8fb6ff',dark?.4:.22);
-   ctx.save();ctx.translate(x,gy);ctx.fillStyle='#c4d0e8';ctx.beginPath();ctx.moveTo(-10,-30);ctx.lineTo(4,-30);ctx.lineTo(10,-24);ctx.lineTo(10,0);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();
-   ctx.strokeStyle='#0b1226';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#0b1226';ctx.fillRect(-6,-19,2,2);ctx.fillRect(4,-19,2,2);
-   ctx.beginPath();ctx.moveTo(-5,-10);ctx.quadraticCurveTo(0,-14,5,-10);ctx.lineWidth=1.3;ctx.stroke();ctx.restore();
-   ctx.globalAlpha=bl?1:.2;ctx.fillStyle=C.red;ctx.font='700 14px '+font;ctx.textAlign='center';ctx.fillText('!',x,gy-36);ctx.globalAlpha=1}}
+  if(k==='lost'){
+   /* Потеряшка: машет и дрожит, когда рядом Кенотаф; найденный радуется: подпрыгивает, поднимает руку, держит «спасибо» */
+   const happy=!!it.dead,age=happy&&it.ft!=null?S.t-it.ft:-1,near=!happy&&Math.abs(S.px-x)<130;
+   const dy=age>=0&&age<2.4?-Math.abs(Math.sin(age*9))*14*(1-age/2.4):0,dx=near?Math.sin(t*46)*1.4:0,bl=Math.sin(t*6)>-.3;
+   glow(ctx,x+dx,gy-14+dy,34,happy?'#ffd34d':'#8fb6ff',dark?.4:.22);
+   ctx.save();ctx.translate(x+dx,gy+dy);ctx.fillStyle='#c4d0e8';ctx.beginPath();ctx.moveTo(-10,-30);ctx.lineTo(4,-30);ctx.lineTo(10,-24);ctx.lineTo(10,0);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#0b1226';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#0b1226';
+   if(happy){ctx.beginPath();ctx.moveTo(-7,-19);ctx.lineTo(-5,-22);ctx.lineTo(-3,-19);ctx.moveTo(3,-19);ctx.lineTo(5,-22);ctx.lineTo(7,-19);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-5,-10);ctx.quadraticCurveTo(0,-6,5,-10);ctx.stroke()}
+   else{ctx.fillRect(-6,-19,2,2);ctx.fillRect(4,-19,2,2);ctx.beginPath();ctx.moveTo(-5,-10);ctx.quadraticCurveTo(0,-14,5,-10);ctx.lineWidth=1.3;ctx.stroke()}
+   /* рука: у живого машет, у найденного поднята вверх */
+   ctx.beginPath();ctx.moveTo(10,-16);ctx.lineTo(happy?16:17,happy?-34:-22+Math.sin(t*5)*4);ctx.lineWidth=1.6;ctx.strokeStyle='#c4d0e8';ctx.stroke();
+   ctx.restore();
+   if(!happy){ctx.globalAlpha=bl?1:.2;ctx.fillStyle=C.red;ctx.font='700 14px '+font;ctx.textAlign='center';ctx.fillText('!',x+dx,gy-36);ctx.globalAlpha=1}
+  }}
 
  /* ---------- «сок»: свет вокруг героя, частицы глубины, кольцо прыжка, праздник Потеряшки ----------
     Только косметика: слой рисуется без хитбоксов, количество частиц ограничено и зависит от GameCore.perf.q. */
@@ -157,6 +167,13 @@ const GameLevelView=(()=>{
      const fx=Math.max(90,Math.min(W-90,v.fx+70)),fy=v.fy-44-age*14;ctx.fillText('«'+lo[1]+'»',fx,fy);ctx.font='700 11px '+o.col.font;ctx.fillStyle='#ffffff';ctx.fillText(lo[0],fx,fy-16)}}}
   ctx.globalAlpha=1}
  /* ---------- главная функция ---------- */
+ /* байты-указатели: золотая дуга из девяти байтов показывает идеальный прыжок над ямой или багом (геометрия в GameEngine.pointers) */
+ function arcs(ctx,S,W,gy,t){
+  for(const pt of GameEngine.pointers(S)){
+   const sx=pt.x0-S.x;if(sx>W+40||sx+pt.R<-40)continue;
+   ctx.save();ctx.fillStyle='#ffd34d';ctx.font='700 10px monospace';ctx.textAlign='center';
+   for(let i=1;i<10;i++){const s=i/10,y=gy-pt.H*4*s*(1-s)-6;ctx.globalAlpha=.4+.3*Math.sin(t*4-i*.6);ctx.fillText(i%2?'1':'0',sx+s*pt.R,y)}
+   ctx.restore()}}
  function draw(ctx,S,o){
   const W=S.W,H=S.H,gy=S.gy,t=S.t,col=o.col,font=col.font,q=GameCore.perf.q,ch=Math.min(10,Math.ceil(o.Lv/10)),dark=!!(S.def&&S.def.dark);
   const th=GameArt.theme('level',o.Lv),C=GameArt.C;PE.PX=S.px;
@@ -172,6 +189,7 @@ const GameLevelView=(()=>{
   if(dark){const p=S.p,g=ctx.createRadialGradient(S.px,p.y+12,30,S.px,p.y+12,200);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.86)');ctx.fillStyle=g;ctx.fillRect(0,0,W,gy);
    for(const p2 of pits){const a=p2.a-S.x,b=p2.b-S.x;ctx.fillStyle=C.red;ctx.fillRect(a-2,gy,3,10);ctx.fillRect(b-1,gy,3,10)}}
   for(const pl of S.plats)plat(ctx,S,pl,W,gy,t);
+  arcs(ctx,S,W,gy,t);
   for(const it of S.items)if(it.t!=='tip')item(ctx,S,it,W,gy,t,font,dark,th);
   /* игрок: тень на земле или платформе, герой из spark.js */
   const p=S.p;let sy=gy;for(const pl of S.plats){if(pl.dead||pl.k==='fake'||S.px+8<pl.cx-S.x||S.px-8>pl.cx-S.x+pl.w)continue;const ty=gy-pl.cur;if(ty>=p.y+24-4&&ty<sy)sy=ty}

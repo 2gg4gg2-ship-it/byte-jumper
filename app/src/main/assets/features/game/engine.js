@@ -14,6 +14,10 @@ const GameEngine=(()=>{
  /* гравитация при удержании: растёт от HG к 1 плавно (степень 4) за время HMAX, без ступеньки в конце (раньше 0,42 → 1 скачком, и героя «роняло» у вершины: скачок 1102 px/с², теперь 11).
     Высоты те же (подбор перебором, docs/tests/parkour.test.js): тап 65,6; удержание 0,1 с 92,2 (было 92,3); полное 123,2 (было 123,8); в воздухе 0,772 с (было 0,769). Выше прежнего не бывает: уровни не упрощаются. hold = сколько осталось от HMAX */
  const gMul=h=>{const u=1-h/HMAX;return HG+(1-HG)*Math.pow(u<0?0:u>1?1:u,4)};
+ /* отскок от головы Потеряшки (как от врага в Red Ball 4): 625 → около 103 px, почти полный прыжок (123 px), чтобы достать тайный уступ */
+ const STOMP=Math.round(JV*1.25);
+ /* байты-указатели: пик и время полёта идеальных дуг (тап 65,8 px и 0,526 с; полное удержание 123,2 px и 0,772 с, docs/tests/parkour.test.js) */
+ const PEAK_TAP=JV*JV/(2*G),AIR_TAP=2*JV/G,PEAK_FULL=123.2,AIR_FULL=.772;
  const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  /* сложность d от 0 (уровень 1) до 1 (уровень 10): растёт плавно, размер героя, высота прыжка и управление не меняются */
@@ -243,8 +247,8 @@ function step(S,dt,inp){
      else{S.wt=0;S.note={text:'Лишнее сброшено: прыжок снова лёгкий',ttl:3,kind:'tip'};S.ev.push('power')}}}
    else if(k==='lost'){
     /* Потеряшка: безопасен, превращается в жителя, если приземлиться на него сверху */
-    if(Math.abs(it.x-pw)<10+PW/2&&py1>Y-22&&py0<Y&&p.vy>0&&feet0<=Y-12){
-     it.dead=1;S.found=true;p.vy=-340;p.on=false;p.stand=null;S.score+=200;S.ev.push('found');S.note={text:'Потеряшка стал жителем!',ttl:3,kind:'tip'}}}
+    if(!it.dead&&Math.abs(it.x-pw)<10+PW/2&&py1>Y-22&&py0<Y&&p.vy>0&&feet0<=Y-12){
+     it.dead=1;it.ft=S.t;S.found=true;p.vy=-STOMP;p.on=false;p.stand=null;S.score+=200;S.ev.push('found');S.note={text:'Потеряшка стал жителем!',ttl:3,kind:'tip'}}}
    else if(k==='bug'||k==='proj'||k==='wall'||k==='hop'||k==='gate'||k==='spike'||k==='mov'||k==='laser'||k==='drop'||k==='saw'){
     let w=8,h=14,Yb=Y;
     if(k==='bug'){w=it.big?11:9;h=it.big?30:22}
@@ -259,11 +263,20 @@ function step(S,dt,inp){
     if(px1>it.x-w&&px0<it.x+w&&py1>Yb-h&&py0<Yb)hit(S,it)}}
   /* зоны босса: красная полоса на земле, жжёт только когда горит */
   for(const it of S.items)if(it.t==='zone'&&it.age>1.2&&it.age<2.4&&p.y+PH>=gy-6&&Math.abs(it.x-pw)<it.w/2+PW/2)hit(S,it);
-  S.items=S.items.filter(it=>!it.dead&&(it.t==='mm'?it.x+it.w>S.x-80:it.x>S.x-80)&&!(it.t==='zone'&&it.age>2.6));
+  S.items=S.items.filter(it=>(!it.dead||it.t==='lost')&&(it.t==='mm'?it.x+it.w>S.x-80:it.x>S.x-80)&&!(it.t==='zone'&&it.age>2.6));
   S.pits=S.pits.filter(q=>q.b>S.x-80);
   if(lv&&S.locked&&!S.over){
    const dx=S.door-S.x;S.doorOpen=Math.max(0,Math.min(1,1-(dx-S.px-24)/150));
    if(S.px>=dx-16){S.over='win';S.ev.push('win')}}}
  const stars=S=>{if(S.over!=='win'||S.mode!=='level')return S.over==='win'?3:0;const pc=S.bytes/Math.max(1,S.spawned);return 1+(pc>=.7?1:0)+(pc>=.9&&S.lost<=1?1:0)};
  const dist=S=>Math.floor(S.x/10);
- return{create,step,stars,dist,target,prm,levelD,PX,PW,PH,GY,G,JV,HMAX,HG,gMul,solid,inPit,gateSt,hopE,CEIL,PADV}})();
+ /* байты-указатели (логика, без DOM): идеальные дуги для подсказки. Яма: полный прыжок от края (с запасом 14 px), если его хватает перелететь.
+    Баг на земле: короткий тап, вершина дуги ровно над багом. Геометрия только для отрисовки, на физику не влияет. */
+ const spdAt=(S,x)=>S.mode==='endless'?Math.min(230+x*.012,420):Math.min(S.P.v0+S.P.acc*x,S.P.vmax);
+ function pointers(S){
+  const out=[];if(S.mode!=='level'||!S.P)return out;
+  for(const q of S.pits){const x0=q.a-14,R=spdAt(S,x0)*AIR_FULL;if(R>=q.b-q.a+14)out.push({k:'pit',x0,R,H:PEAK_FULL})}
+  for(const it of S.items){if(it.t!=='bug'||it.dead||it.echo||it.decoy||it.h)continue;const R=spdAt(S,it.x)*AIR_TAP;out.push({k:'bug',x0:it.x-R/2,R,H:PEAK_TAP})}
+  return out;
+ }
+ return{create,step,stars,dist,target,prm,levelD,PX,PW,PH,GY,G,JV,HMAX,HG,gMul,solid,inPit,gateSt,hopE,CEIL,PADV,STOMP,PEAK_TAP,PEAK_FULL,pointers}})();
