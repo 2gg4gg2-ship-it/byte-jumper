@@ -178,11 +178,14 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
    ctx.save();ctx.fillStyle='#ffd34d';ctx.font='700 10px monospace';ctx.textAlign='center';
    for(let i=1;i<10;i++){const s=i/10,y=gy-pt.H*4*s*(1-s)-6;ctx.globalAlpha=.4+.3*Math.sin(t*4-i*.6);ctx.fillText(i%2?'1':'0',sx+s*pt.R,y)}
    ctx.restore()}}
- /* погоня за спиной (DEF.chase): красные глитч-полосы позади Кенотафа, к концу уровня подходят ближе. Только рисунок, не касаются героя */
+ /* стена глитча позади Кенотаф: ползёт от левого края к спине героя к концу уровня (25 и 27). Касания нет: только давление */
  function chase(ctx,S,H,t){
-  const ap=Math.max(0,Math.min(1,S.x/Math.max(1,S.target)));const edge=S.px-(240-150*ap);
-  for(let i=0;i<7;i++){const x=edge-i*16-((Math.sin(t*11+i*2.1)*5)|0);ctx.globalAlpha=.10+.08*Math.sin(t*17+i);ctx.fillStyle=i%2?'#ff2a3a':'#7a0f18';ctx.fillRect(x,0,10+(i%3)*4,H)}
-  for(let j=0;j<3;j++){const y=(t*90+j*157)%H;ctx.globalAlpha=.25;ctx.fillStyle='#ff2a3a';ctx.fillRect(edge-120,y,120,2)}
+  const ap=Math.max(0,Math.min(1,S.x/Math.max(1,S.target)));
+  const front=-60+(S.px-16+60)*ap+Math.sin(t*23)*1.5,back=front-46;
+  const g=ctx.createLinearGradient(back,0,front,0);g.addColorStop(0,'rgba(255,42,58,0)');g.addColorStop(1,'rgba(255,42,58,.55)');
+  ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(back,0,46,H);
+  for(let y=0,r=0;y<H;y+=12,r++){const sh=Math.sin(t*13+r*1.7)*(r%5===0?9:2);ctx.globalAlpha=r%3===0?.45:.2;ctx.fillStyle='#ffffff';ctx.fillRect(back+sh,y,46,3)}
+  ctx.globalAlpha=.85;ctx.fillStyle='#ff2a3a';ctx.fillRect(front-2,0,2,H);
   ctx.globalAlpha=1}
  function draw(ctx,S,o){
   const W=S.W,H=S.H,gy=S.gy,t=S.t,col=o.col,font=col.font,q=GameCore.perf.q,ch=Math.min(10,Math.ceil(o.Lv/10)),dark=!!(S.def&&S.def.dark);

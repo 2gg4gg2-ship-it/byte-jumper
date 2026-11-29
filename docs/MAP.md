@@ -32,7 +32,7 @@
 - Пути `app/src/main/assets/features/game/*` нельзя менять: игру позже вернут в Kairema (`docs/RETURN_TO_KAIREMA.md`).
 
 <!-- AUTO:START -->
-Версия в сборке: **0.17.23** (versionCode 81). Файл: `app/build.gradle.kts`.
+Версия в сборке: **0.17.24** (versionCode 82). Файл: `app/build.gradle.kts`.
 
 ### Индекс файлов игры и оболочки (`app/src/main/assets`)
 
@@ -52,7 +52,7 @@
 | `features/game/game.css` | 119 | Игра «Байт-прыгун»: меню, уровни, плашка «Нет сети». Цвета только из токенов, поэтому работает в тёмной и светлой теме. |
 | `features/game/game.js` | 376 | ИГРА «Байт-прыгун»: экраны, рисование, звук, сохранение ===== Офлайн-игра внутри приложения: пока нет сети или просто для отдыха. |
 | `features/game/levels.js` | 265 | УРОВНИ 1–29: сценарии, у каждого уровня своя изюминка (чистая логика, без DOM) ===== Уровень = строка блоков: f плоско, b/B баг, bb два бага, W высокая стена (держи прыжо |
-| `features/game/levelview.js` | 232 | РИСОВАНИЕ УРОВНЕЙ (режим «уровень»): новые препятствия, платформы, подсказки ===== Фон, земля, байты, баги, HUD и герой берутся из GameArt / GameSpark (общий стиль 0.7.x: |
+| `features/game/levelview.js` | 235 | РИСОВАНИЕ УРОВНЕЙ (режим «уровень»): новые препятствия, платформы, подсказки ===== Фон, земля, байты, баги, HUD и герой берутся из GameArt / GameSpark (общий стиль 0.7.x: |
 | `features/game/menu.css` | 204 | menu.css: главное меню и экран «Уровни» в направлении «Чертёж / Синий экран» (слой 3, рисуют menu.js и game.js). |
 | `features/game/menu.js` | 148 | menu.js: слой 3 (экраны). |
 | `features/game/music.js` | 153 | music.js: фоновая музыка (слой 3, звук). |
@@ -120,7 +120,7 @@
 - **`fx.js`**: `strength` L5, `glyph` L9, `draw` L10, `shake` L28
 - **`game.js`**: `mk` L11, `T` L12, `fxDraw` L16, `save` L18, `beep` L21, `buzz` L37, `open` L42, `btn` L50, `setForm` L52, `menu` L54, `play` L59, `archive` L63, `start` L111, `cs` L122, `size` L123, `reset` L131, `intro` L137, `lvIntro` L142, `closeOv` L147, `overlay` L148, `pauseInfo` L152, `pause` L153, `finish` L158, `finale` L185, `choose` L187, `loop` L193, `drawCopy` L209, `drawArena` L213, `draw` L269, `pd` L330, `pu` L331, `lp` L334, `pdA` L335, `pmA` L338, `puA` L339, `kd` L343, `ku` L345, `vis` L346, `rs` L347, `stop` L349, `hideChip` L355, `showChip` L356
 - **`levels.js`**: `countObs` L137, `has` L138, `num` L139, `build` L140, `tA` L147, `mod` L148, `byte` L149, `row` L150, `arc` L151, `plat` L152
-- **`levelview.js`**: `A` L6, `lines` L8, `wrapX` L13, `extra` L15, `dashed` L26, `plat` L28, `item` L41, `juiceBack` L137, `juiceFront` L145, `arcs` L175, `chase` L182, `draw` L187
+- **`levelview.js`**: `A` L6, `lines` L8, `wrapX` L13, `extra` L15, `dashed` L26, `plat` L28, `item` L41, `juiceBack` L137, `juiceFront` L145, `arcs` L175, `chase` L182, `draw` L190
 - **`menu.js`**: `mk` L10, `reduced` L11, `teeth` L15, `svg` L28, `fmt` L29, `btn` L31, `ib` L35, `count` L37, `info` L42, `background` L48, `chip` L51, `top` L52, `hero` L59, `stage` L61, `draw` L68, `segs` L70, `diag` L76, `playBtn` L89, `shellBtn` L91, `grid` L96, `footText` L102, `refreshFoot` L103, `sheet` L106, `close` L108, `row` L111, `sw` L112, `set` L114, `seg` L116, `upd` L118, `settings` L121, `shell` L125, `render` L138
 - **`music.js`**: `cfg` L41, `mid` L48, `ctx` L50, `note` L60, `piano` L65, `harpsi` L66, `hit` L68, `beat` L74, `dg` L78, `beatKick` L109, `sched` L115, `audible` L120, `fade` L121, `go` L126, `halt` L131, `sync` L132, `bgOff` L134, `bgOn` L135, `unlock` L141
 - **`skins.js`**: `of` L18
@@ -154,7 +154,7 @@
 - `boss12.test.js` (83 строк): Тест боссов 1 и 2 (v3, раздел 4) без браузера: node docs/tests/boss12.test.js
 - `bot.js` (40 строк): Тест-бот для уровней: поиск лучом по макро-действиям (отпустить / нажать / держать), шаг 5 кадров, горизонт 0,75 с.
 - `engine.test.js` (228 строк): Тест логики без браузера: node docs/tests/engine.test.js
-- `feel.test.js` (32 строк): Ощущение игры (0.17.22): облики за Потеряшек и звёзды, событие посадки на платформу (для проседания), погоня за спиной на 25 и 27.
+- `feel.test.js` (42 строк): Ощущение игры (0.17.22): облики за Потеряшек и звёзды, событие посадки на платформу (для проседания), погоня за спиной на 25 и 27.
 - `levels.test.js` (71 строк): Тесты уровней 1–29: node docs/tests/levels.test.js (долго: бот ищет путь лучом, ~1 мин)
 - `levels1117.test.js` (20 строк): Уровни 11–17 (0.13.7): «азартные» сценарии.
 - `levels15.test.js` (15 строк): Уровни 1–5 (0.13.2): препятствий не меньше чем в 1,5 раза больше, чем в 0.13.0, длина не больше прежней, полный бот проходит с потерей не больше одного сердца, простой бо

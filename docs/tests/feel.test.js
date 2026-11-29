@@ -28,4 +28,14 @@ for(const L of [4,5,6,7,8,9]){
   n++}}
 GE.step=step0;
 c('посадка на платформу быстрее порога даёт событие land (уровни 4–9)', lands>0);
+/* стена погони: на макете холста сначала за экраном, в конце уровня касается спины героя (x=80) */
+const LVS=fs.readFileSync(path.join(__dirname,'../../app/src/main/assets/features/game/levelview.js'),'utf8');
+const chaseSrc=LVS.slice(LVS.indexOf('function chase(ctx,S,H,t)'),LVS.indexOf('\n function draw(ctx,S,o)'));
+const chase=new Function(chaseSrc+';return chase')();
+function wallAt(ap){const ctx={globalAlpha:1,fillStyle:'',rects:[],fillRect(x,y,w,h){this.rects.push([x,y,w,h])},createLinearGradient(){return{addColorStop(){}}}};
+ chase(ctx,{x:ap*1000,target:1000,px:80},640,1.234);return ctx.rects}
+const maxX=rs=>Math.max(...rs.map(r=>r[0]+r[2]));
+c('стена: в начале уровня за левым краем, не видна', maxX(wallAt(0))<=0);
+c('стена: в середине уровня видна', maxX(wallAt(0.5))>0);
+c('стена: в конце касается спины героя (x=80)', maxX(wallAt(1))>=60);
 console.log('ИТОГ: '+ok+' ок, '+bad+' провалов');process.exit(bad?1:0);
