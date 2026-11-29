@@ -19,9 +19,14 @@ const hexes=[...new Set((cssAll+MENUJS+MUSIC).match(/#[0-9a-fA-F]{6}\b/g)||[])];
 const forbidden=hexes.filter(h=>{const {h:hu,s,l}=hsl(h);return s>.35&&l>.12&&((hu>=265&&hu<=340)||(hu>=165&&hu<=200))});
 c('палитра: нет фиолетового, сиреневого, розового и бирюзового ('+(forbidden.join(' ')||'нет')+')',forbidden.length===0);
 /* 2. синий допустим только как тон главы «Синий экран» (#2D62D6) и «Сокет» (#3E6A9E); проверяем, что других синих нет */
-const blues=hexes.filter(h=>{const {h:hu,s,l}=hsl(h);return s>.35&&hu>=195&&hu<265});
+const isBlue=h=>{const {h:hu,s}=hsl(h);return s>.35&&hu>=195&&hu<265};
 const allowedBlue=['#2D62D6','#3E6A9E'];
-c('синий только как тон глав ('+blues.filter(h=>!allowedBlue.includes(h)).join(' ')+')',blues.every(h=>allowedBlue.includes(h)));
+const blueUI=(UI.match(/#[0-9a-fA-F]{6}\b/g)||[]).filter(isBlue).filter(h=>!allowedBlue.includes(h.toUpperCase()));
+c('синий в ui.css только как тон глав ('+blueUI.join(' ')+')',blueUI.length===0);
+/* menu.css: направление «Чертёж / Синий экран» — синий только из палитры --bp-* (menu.css, см. её шапку) */
+const BP=['#151C2C','#1C2538','#243049','#34425C','#6E7F9C','#9CB0D6','#8393B2','#DDE5F2','#DCEBF8','#2C3550','#E0C878','#7FC48B','#FF5A36'];
+const blueMenu=(MENU.match(/#[0-9a-fA-F]{6}\b/g)||[]).filter(isBlue).filter(h=>!BP.includes(h.toUpperCase()));
+c('синий в menu.css только из палитры чертежа ('+blueMenu.join(' ')+')',blueMenu.length===0);
 /* 3. без свечения, блика, стекла и размытия */
 const fx=[/text-shadow/,/backdrop-filter/,/blur\(/,/filter\s*:/,/drop-shadow/,/box-shadow:[^;}]*rgba\(\s*(?!0,\s*0,\s*0)/];
 const fxHit=fx.filter(r=>r.test(cssAll)).map(String);
@@ -29,8 +34,8 @@ c('эффекты: нет свечения, блика, размытия и ст
 const gradLines=cssAll.split('\n').filter(l=>/gradient\(/.test(l));
 c('эффекты: градиенты только в клетке бумаги (.mn-paper), цветовых полей нет',gradLines.every(l=>l.includes('.mn-paper')));
 /* 4. шрифты: первый в каждом стеке — наш, системные только запасными */
-const fam=[...cssAll.matchAll(/--f-[a-z]+:\s*'([^']+)'/g)].map(m=>m[1]);
-c('шрифты: заголовок Lora, интерфейс Jura, числа JetBrains Mono ('+fam.join(', ')+')',fam.join()==='Lora,Jura,JetBrains Mono');
+const fam=[...new Set([...cssAll.matchAll(/--f-[a-z]+:\s*'([^']+)'/g)].map(m=>m[1]))];
+c('шрифты: только Lora, Jura и JetBrains Mono, без Geologica и Onest ('+fam.join(', ')+')',fam.join()==='Lora,Jura,JetBrains Mono');
 /* 5. токены совпадают с утверждённой палитрой брифа */
 const TOK={'--c-bg':'#14171A','--c-s1':'#1D2226','--c-s2':'#262D32','--c-line':'#3A444A','--c-tx':'#EDE8DC','--c-tx2':'#9AA39F','--c-amber':'#F2A93B','--c-danger':'#E35F50','--c-moss':'#8FB573'};
 const tokOk=Object.entries(TOK).every(([k,v])=>new RegExp(k+':\\s*'+v,'i').test(UI));

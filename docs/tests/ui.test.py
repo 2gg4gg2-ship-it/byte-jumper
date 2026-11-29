@@ -19,7 +19,7 @@ with sync_playwright() as p:
     pg.evaluate("localStorage.setItem('kairema.game.v1',JSON.stringify(%s))"%json.dumps(SAVE))
     pg.reload(); pg.wait_for_timeout(1400)
     def open_screen(text):
-        pg.evaluate("[...document.querySelectorAll('.mn-grid button')].find(x=>x.textContent.startsWith(%s)).click()"%json.dumps(text)); pg.wait_for_timeout(700)
+        pg.evaluate("[...document.querySelectorAll('.mn-grid button')].find(x=>(x.querySelector('.mn-lbl')||x).textContent.startsWith(%s)).click()"%json.dumps(text)); pg.wait_for_timeout(700)
     def sticky_top():
         return pg.evaluate("(()=>{const e=document.querySelector('.gm-b>.gm-lt');if(!e)return null;const b=document.querySelector('.gm-b');b.scrollTop=1200;return Math.round(e.getBoundingClientRect().top)})()")
     # 1. шапка остаётся видна после прокрутки на трёх экранах
