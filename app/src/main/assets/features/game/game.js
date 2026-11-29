@@ -50,7 +50,7 @@ function enter(b){b.classList.remove('gm-enter');void b.offsetWidth;b.classList.
  const setForm=v=>{sv.form=Math.max(0,Math.min(3,v|0));if(typeof GameSpark!=='undefined')GameSpark.form(sv.form);save()};
  /* меню рисует menu.js; здесь только данные и действия (что куда ведёт) */
  function menu(b){
-  b.classList.remove('bp-lv');
+  b.classList.remove('bp-lv','bp-pg');
   if(cur&&cur._stop)cur._stop();if(cur)cur._inPlay=false;
   GameMusic.play('menu',chapterOf(sv.u));
   const nx=sv.u,isB=nx%10===0;
@@ -59,14 +59,14 @@ function enter(b){b.classList.remove('gm-enter');void b.offsetWidth;b.classList.
    levels:()=>levels(b),endless:()=>start(b,'endless',1),archive:()=>archive(b),history:()=>{GameMusic.play('menu',chapterOf(sv.u));GameStoryUI.book(b,sv.bosses|0,()=>menu(b),sv)}})}
  /* Архив жителей: Потеряшки, найденные на уровнях (по одному на уровень) */
  function archive(b){
-  b.textContent='';GameMusic.play('menu',chapterOf(sv.u));
-  const top=mk('div','gm-lt'),back=btn('‹',()=>menu(b),'ghost sm');back.setAttribute('aria-label',T('В меню'));top.append(back,mk('h3','','Архив жителей'));b.append(top);
+  b.textContent='';b.classList.add('bp-pg');GameMusic.play('menu',chapterOf(sv.u));
+  const top=mk('div','gm-lt'),back=btn('‹',()=>menu(b),'ghost sm');back.setAttribute('aria-label',T('В меню'));const hd=mk('div','bp-hd');hd.append(mk('i','','[ARCHIVE] архив жителей'),mk('h3','','Архив жителей'));top.append(back,hd);b.append(top);
   b.append(mk('p','gm-hint','На каждом уровне прячется один Потеряшка: бледный баг с «!». Приземлись на него сверху, и он станет жителем. Найдено: '+sv.lfs.length+'.'));
   const LO=typeof GameLevels!=='undefined'?GameLevels.LOST:{};
   Object.keys(LO).map(Number).sort((x,y)=>x-y).forEach((n,k)=>{const got=sv.lfs.includes(n),d=mk('div','gm-bk'+(got?'':' lock'));d.style.setProperty('--i',String(k));d.append(mk('b','',got?LO[n][0]+' · уровень '+n:'Уровень '+n+': ???'),mk('small','',got?'«'+LO[n][1]+'»':'Ещё не найден'));b.append(d)});
   enter(b)}
 function levels(b){
-  b.textContent='';b.classList.add('bp-lv');GameMusic.play('menu',chapterOf(sv.u));
+  b.textContent='';b.classList.add('bp-lv','bp-pg');GameMusic.play('menu',chapterOf(sv.u));
   const top=mk('div','gm-lt'),hd=mk('div','bp-hd');
   const back=btn('‹',()=>menu(b),'ghost sm');back.setAttribute('aria-label',T('В меню'));
   hd.append(mk('i','','[SELECT] выбор уровня'),mk('h3','',T('Уровни')));top.append(back,hd);b.append(top);
@@ -106,7 +106,7 @@ function levels(b){
   enter(b)}
 /* ---------- игра ---------- */
  function start(b,mode,Lv){
-  b.classList.remove('bp-lv');
+  b.classList.remove('bp-lv','bp-pg');
   if(!cur)return;
   GameMusic.play(mode==='boss'?'boss':'play',chapterOf(Lv));
   if(cur._stop)cur._stop();
@@ -150,7 +150,7 @@ function levels(b){
   function pause(on){
    if(ended||!S)return;paused=on;GameMusic.duck(on);
    if(on){overlay(T('Пауза'),[pauseInfo()],[btn(T('Продолжить'),()=>pause(false),'pri'),btn(T('Заново'),reset),btn(T('В меню'),()=>{stop();cur._inPlay=false;menu(b)},'ghost')]);
-    ov.dataset.ch=String(chapterOf(Lv));ov.querySelector('p').className='gm-sub'}
+    ov.classList.add('bp-ov');ov.querySelector('h3').before(mk('i','bp-tag','[PAUSE] процесс остановлен'));ov.dataset.ch=String(chapterOf(Lv));ov.querySelector('p').className='gm-sub'}
    else{closeOv();last=0}}
   function finish(){
    ended=true;const win=S.over==='win',stars=E.stars(S);

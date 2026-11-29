@@ -32,7 +32,7 @@
 - Пути `app/src/main/assets/features/game/*` нельзя менять: игру позже вернут в Kairema (`docs/RETURN_TO_KAIREMA.md`).
 
 <!-- AUTO:START -->
-Версия в сборке: **0.17.16** (versionCode 74). Файл: `app/build.gradle.kts`.
+Версия в сборке: **0.17.17** (versionCode 75). Файл: `app/build.gradle.kts`.
 
 ### Индекс файлов игры и оболочки (`app/src/main/assets`)
 
@@ -53,13 +53,13 @@
 | `features/game/game.js` | 370 | ИГРА «Байт-прыгун»: экраны, рисование, звук, сохранение ===== Офлайн-игра внутри приложения: пока нет сети или просто для отдыха. |
 | `features/game/levels.js` | 265 | УРОВНИ 1–29: сценарии, у каждого уровня своя изюминка (чистая логика, без DOM) ===== Уровень = строка блоков: f плоско, b/B баг, bb два бага, W высокая стена (держи прыжо |
 | `features/game/levelview.js` | 193 | РИСОВАНИЕ УРОВНЕЙ (режим «уровень»): новые препятствия, платформы, подсказки ===== Фон, земля, байты, баги, HUD и герой берутся из GameArt / GameSpark (общий стиль 0.7.x: |
-| `features/game/menu.css` | 179 | menu.css: главное меню и экран «Уровни» в направлении «Чертёж / Синий экран» (слой 3, рисуют menu.js и game.js). |
+| `features/game/menu.css` | 204 | menu.css: главное меню и экран «Уровни» в направлении «Чертёж / Синий экран» (слой 3, рисуют menu.js и game.js). |
 | `features/game/menu.js` | 148 | menu.js: слой 3 (экраны). |
 | `features/game/music.js` | 69 | music.js: фоновая музыка (слой 3, звук). |
 | `features/game/skins.js` | 21 | skins.js — слой 2 (рисование). |
 | `features/game/spark.js` | 91 | ИСКРА: утверждённая графика героя (атлас spark/spark.png, чёрно-белая) и выбор кадра по состоянию ===== Кадры из утверждённых листов автора: idle, r0–r7 (бег), e0–e3 (эво |
 | `features/game/story.js` | 8 | ИСТОРИЯ «Кенотаф: Нулевой Ключ»: только данные, без DOM. Сгенерировано из docs/STORY_BIBLE.md (текст автора) |
-| `features/game/storyui.js` | 45 | ЭКРАНЫ ИСТОРИИ: читалка страниц (пролог) и «Книга истории» из меню ===== Спойлеры: главы и боссы, до которых игрок не дошёл, закрыты. |
+| `features/game/storyui.js` | 46 | ЭКРАНЫ ИСТОРИИ: читалка страниц (пролог) и «Книга истории» из меню ===== Спойлеры: главы и боссы, до которых игрок не дошёл, закрыты. |
 | `features/game/ui.css` | 125 | ui.css: оформление игровых экранов (уровни, история, архив, пауза, вступления, финал) в направлении «тёплая мастерская-архив». |
 | `index.html` | 39 |  |
 | `shim/shim.css` | 18 | shim.css: тёмная тема и каркас экрана, которые в Kairema даёт core. Для игры в Kairema не нужен. |
@@ -125,7 +125,7 @@
 - **`music.js`**: `mid` L16, `deg` L17, `ctx` L18, `note` L25, `beat` L31, `sched` L42, `audible` L48, `fade` L49, `go` L53, `halt` L58, `sync` L59, `unlock` L61
 - **`skins.js`**: `of` L18
 - **`spark.js`**: `has` L16, `put` L19, `state` L22, `burst` L24, `emo` L25, `trail` L29, `cracks` L39, `runPose` L48, `draw` L51, `portrait` L86, `icon` L88, `whenReady` L89
-- **`storyui.js`**: `mk` L4, `read` L5, `show` L10, `book` L17, `sec` L22, `card` L23, `lock` L24
+- **`storyui.js`**: `mk` L4, `read` L5, `show` L10, `book` L17, `sec` L23, `card` L24, `lock` L25
 
 ### Боссы: что где (id босса = уровень/10; тексты берутся из `story.js` ← `docs/STORY_BIBLE.md`, механика описана в `docs/BOSSES.md`)
 

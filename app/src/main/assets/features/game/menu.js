@@ -103,10 +103,10 @@ const GameMenu=(()=>{
  function refreshFoot(root,c){const f=root&&root.querySelector('.mn-foot');if(f)f.textContent=footText(c)}
 
  /* ---------- листы: настройки и «Оболочка» ---------- */
- function sheet(root,title,after){
+ function sheet(root,title,after,tag){
   const o=mk('div','mn-ov'),p=mk('div','mn-sheet'),h=mk('div','mn-sh');o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',title);
   const close=()=>{o.classList.remove('on');setTimeout(()=>{o.remove();if(after)after()},220)};
-  h.append(mk('b','',title),ib('close','Закрыть','mn-x',close));o.onclick=e=>{if(e.target===o)close()};
+  const tl=mk('div','mn-tl');if(tag)tl.append(mk('i','',tag));tl.append(mk('b','',title));h.append(tl,ib('close','Закрыть','mn-x',close));o.onclick=e=>{if(e.target===o)close()};
   p.append(h);o.append(p);root.append(o);requestAnimationFrame(()=>o.classList.add('on'));return{p,close}}
  function row(label,ctl){const r=mk('div','mn-row');r.append(mk('span','',label),ctl);return r}
  function sw(c){
@@ -119,11 +119,11 @@ const GameMenu=(()=>{
   GameFlags.MODES.forEach(m=>{const b=mk('button','',GameFlags.modeLabel(m));b.type='button';b.onclick=()=>{c.sv.mode=m;c.sv.gl=m!=='off';c.save();upd()};bs.push([m,b]);w.append(b)});
   upd();return w}
  function settings(root,c){
-  const s=sheet(root,c.T('Настройки'),()=>refreshFoot(root,c));
+  const s=sheet(root,c.T('Настройки'),()=>refreshFoot(root,c),'[SETTINGS] звук и помехи');
   const hb=btn(c.T('История'),'book','mn-hbtn',()=>{s.close();c.history()});hb.classList.remove('mn-in');
   s.p.append(row(c.T('Звук'),sw(c)),row(c.T('Помехи'),seg(c)),hb)}
  function shell(root,c){
-  const s=sheet(root,c.T('Оболочка')),g=mk('div','mn-forms');
+  const s=sheet(root,c.T('Оболочка'),null,'[SHELL] выбор формы'),g=mk('div','mn-forms');
   for(let i=0;i<4;i++){
    const b=mk('button','mn-form'),cv=mk('canvas');cv.width=cv.height=160;b.type='button';b.append(cv,mk('span','',c.T(SHELL_NAME[i])));
    const lock=(c.sv.bosses|0)<SHELL_NEED[i];b.disabled=lock;
