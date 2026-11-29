@@ -10,6 +10,7 @@ Android WebView game, pure JS + canvas, offline. Owner writes Russian from a pho
 5. Do not invent. Unknown = read the file or ask ONE short question. Never claim "tested" for what you did not run.
 6. Every delivery: tests green, `python3 -I docs/tools/check_arch.py`, `python3 -I docs/tools/make_map.py` (then `--check`), version bump in 3 places, CHANGELOG line, update `docs/ai/STATUS.md`.
 7. Do not rewrite story text (`docs/STORY_BIBLE.md` is the source; `story.js` is generated). No emoji, no network, no libraries, DOM text only via `textContent`.
+8. NEVER CHEAPEN THE LEVEL PROJECT. Do not remove or simplify mechanics, do not shorten levels or squeeze gaps to save tokens or to pass a test. Levels are hand-made and must be individual, interesting and complex (Red Ball 4 / Geometry Dash / Vector quality). Read `docs/ai/LEVEL_RAMP.md` before touching any level.
 
 ## 1. Token economy (you are probably a small model on a limited quota)
 - Do NOT read whole files. Use `docs/MAP.md` ("want to change X → file/function") and `grep -n`; then `Read` with offset/limit ≤ 60 lines.
@@ -24,6 +25,7 @@ Android WebView game, pure JS + canvas, offline. Owner writes Russian from a pho
 | owner slang / unclear word | `docs/ai/GLOSSARY.md` |
 | session procedure, delivery, self-update | `docs/ai/WORKFLOW.md` |
 | make/rebuild a level | `docs/ai/LEVELS.md` |
+| level ramp (speed, length, obstacles 11–29), no-cheapening rule | `docs/ai/LEVEL_RAMP.md` |
 | make a boss / boss attack | `docs/ai/BOSSES_HOWTO.md` |
 | new mechanic / block / obstacle / ability | `docs/ai/MECHANICS.md` |
 | clean code, file size, where code goes | `docs/ai/CODE_STYLE.md` |

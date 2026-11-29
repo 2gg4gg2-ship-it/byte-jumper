@@ -24,7 +24,7 @@ const GameEngine=(()=>{
  const prm=d=>({v0:200+126*d,vmax:270+126*d,acc:.012,bug:.3+.35*d,pit:d<.05?0:.18+.3*d,mov:d>.5?.6*(d-.5):0,gap:80+130*d,two:d>.3?.35:0,pow:.25});
  /* 100 уровней = 10 глав по 10 (10-й уровень главы = босс). Сложность d растёт по всей игре (0..1),
     в 1-м уровне главы чуть легче, в 9-м чётных глав передышка. Подробности: docs/BOSSES.md */
- const levelD=L=>{const c=Math.ceil(L/10),k=((L-1)%10)+1,i=(c-1)*9+Math.min(k,9)-1;let d=i/89;if(k===1)d-=.05;if(k===9&&c%2===0)d-=.12;return clamp(d,0,1)};
+ const levelD=L=>{const o=typeof GameLevels!=='undefined'&&GameLevels.DEF[L];if(o&&o.dif!=null)return clamp(o.dif,0,1);const c=Math.ceil(L/10),k=((L-1)%10)+1,i=(c-1)*9+Math.min(k,9)-1;let d=i/89;if(k===1)d-=.05;if(k===9&&c%2===0)d-=.12;return clamp(d,0,1)};
  const target=L=>6000+Math.round(9000*levelD(L));
  function create(o){
   const S={mode:o.mode||'level',L:o.L||1,W:o.W||360,H:o.H||640,rnd:mul(o.seed==null?(Math.random()*1e9)|0:o.seed),

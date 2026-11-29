@@ -19,7 +19,8 @@ function ghostsJump(S){const P=S.P,tA=x=>{x=Math.max(0,x-80);let t=0,xx=0;while(
 for(const L of LEVELS){
  const S0=GE.create({mode:'level',L,seed:1,W:360,H:640}),T=S0.target,ev=events(S0),o=OLD[L];
  if(o.manual){
-  c('уровень '+L+' (рукописный): длина '+Math.round(T)+' px не больше прежней '+o.len,T<=o.len);
+  if(L===25)c('уровень 25 (рукописный): длина '+Math.round(T)+' px не короче 9 уровня (6992 px, LEVEL_RAMP.md)',T>=6992);
+  else c('уровень '+L+' (рукописный): длина '+Math.round(T)+' px не больше прежней '+o.len,T<=o.len);
   c('уровень '+L+' (рукописный): препятствий '+ev+' не меньше 1,5× первой версии ('+Math.ceil(FIRST[L]*1.5)+')',ev>=Math.ceil(FIRST[L]*1.5));
   const g=ghostsJump(S0);if(g.n)c('уровень '+L+' (рукописный): призраков '+g.n+', из них надо перепрыгивать '+g.jump+' (не меньше 40%)',g.jump>=Math.ceil(g.n*.4));
   const r=B.run(L,1,{});c('уровень '+L+' (рукописный): полный бот проходит, потеряно '+r.lost+' (не больше 4)',r.over==='win'&&r.lost<=4);

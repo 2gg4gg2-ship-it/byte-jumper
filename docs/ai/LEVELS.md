@@ -1,4 +1,5 @@
 # LEVELS — how to build / rebuild a level (file: `features/game/levels.js`, logic layer, no DOM)
+> BINDING: never cheapen levels (no removed mechanics, no squeezed gaps to save tokens). Ramp rules: `docs/ai/LEVEL_RAMP.md`.
 A level = `DEF[N] = {seq:'token token …'}` + intro text `INTRO[N]` + Lost One `LOST[N]`. `build()` walks tokens left→right with cursor `c` (px, world coords, base screen 600 px). Unknown token throws. Levels 10,20,… are bosses (arena, not here). Hearts: 5 per level.
 
 ## Physics you design for (px, speed is automatic: player never controls x)
@@ -14,7 +15,7 @@ Legacy "spaced" tokens (with built-in margins, easy but boring): `x:n` spikes, `
 3. Rhythm: alternate easy beat / hard beat; end each section with a breath (flat 150+ px, `ba` reward), then escalate.
 4. Teach then twist: first use of a block alone (with `t:` tip), then combined. New block each ~level, never all at once.
 5. Fairness: every gap solvable with tap OR hold; no blind jumps; ≥ 0.5 s warning for timed things (already done by phases).
-6. Length: not longer than the old level unless the owner asks (L1 ≈ 20 s, L5 ≈ 45 s are the owner's reference; `levelD`/`target` in `engine.js` set difficulty/length for generated levels).
+6. Length: ramp rules in `LEVEL_RAMP.md` (levels 11–29 may be lengthened for the ramp; otherwise not longer than the old level unless the owner asks) (L1 ≈ 20 s, L5 ≈ 45 s are the owner's reference; `levelD`/`target` in `engine.js` set difficulty/length for generated levels).
 7. Owner targets: ≥ 1.5× obstacle count vs old; full bot (`bot.js`) clears 1–5 with ≤1 heart lost, 6–9 ≤2; simple bot (`simplebot.js`) must not clear.
 
 ## Procedure

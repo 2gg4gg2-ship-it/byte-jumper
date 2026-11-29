@@ -35,5 +35,5 @@ function run(L,seed,opt){
   else for(let i=0;i<3&&!S.over;i++){slice(S,b.first[i]||0)}
   n++}
  return S}
-module.exports={run,GE,GL,clone,slice};
+module.exports={run,GE,GL,clone,slice,pick};
 if(require.main===module){const Ls=process.argv.slice(2).map(Number);for(const L of Ls){const t=Date.now(),S=run(L,1);console.log('L'+L,S.over,'lost',S.lost,'hearts',S.hearts,'bytes',S.bytes+'/'+S.spawned,'lostfound',S.found,'t',Math.round(S.t)+'s','calc',Date.now()-t+'ms')}}
