@@ -67,14 +67,22 @@ const GameLevelView=(()=>{
    A().item(ctx,it,x,y,gy,t,S.H,th);
    if(k==='door'&&S.doorOpen>0){const op=S.doorOpen;glow(ctx,x,gy-32,70,'#ffffff',.25+.5*op);ctx.fillStyle='rgba(255,255,255,'+(.2+.6*op)+')';ctx.fillRect(x-20,gy-60,40,56)}
    return}
-  if(k==='wall'){const h=it.hh;glow(ctx,x,gy-h/2,h*.8,C.red,dark?.5:.28);ctx.fillStyle=C.red;ctx.fillRect(x-8,gy-h,16,h);ctx.fillStyle='rgba(5,5,6,.55)';for(let j=6;j<h;j+=14){ctx.beginPath();ctx.moveTo(x-8,gy-j);ctx.lineTo(x+8,gy-j-8);ctx.lineTo(x+8,gy-j-3);ctx.lineTo(x-8,gy-j+5);ctx.fill()}ctx.fillStyle='#f1f2f4';ctx.fillRect(x-10,gy-h-3,20,3);return}
+  if(k==='wall'){const h=it.hh,hw=9;glow(ctx,x,gy-h/2,h*.7,'#9fe3ff',dark?.35:.18);
+   ctx.save();ctx.beginPath();ctx.moveTo(x-hw,gy);ctx.lineTo(x-hw,gy-h+12);ctx.lineTo(x,gy-h);ctx.lineTo(x+hw,gy-h+12);ctx.lineTo(x+hw,gy);ctx.closePath();
+   const gg=ctx.createLinearGradient(x-hw,0,x+hw,0);gg.addColorStop(0,'#e8f6ff');gg.addColorStop(.5,'#6c8aa8');gg.addColorStop(1,'#1d2a38');ctx.fillStyle=gg;ctx.fill();
+   ctx.strokeStyle='rgba(180,230,255,.75)';ctx.lineWidth=1;ctx.stroke();
+   ctx.strokeStyle=C.red;ctx.lineWidth=1.5;ctx.beginPath();for(let j=0;j<3;j++){const yy=gy-h*(.28+.22*j);ctx.moveTo(x-hw+2,yy);ctx.lineTo(x+(j%2?2:-2),yy-6);ctx.lineTo(x+hw-2,yy-2)}ctx.stroke();
+   ctx.restore();return}
   /* шипы «битых файлов» и блок, который едет по рельсам (уровни 31+) */
   /* лазер: предупреждение пунктиром, вспышка — яркий луч; падающий блок: метка на земле, потом блок */
   if(k==='laser'){const ph=((S.t+it.ph)%it.per+it.per)%it.per;const L0=x-it.w,L1=x+it.w;
    if(it.act){glow(ctx,x,gy-it.h-9,it.w*1.2,C.red,.7);ctx.fillStyle=C.red;ctx.fillRect(L0,gy-it.h-9,it.w*2,18)}
    else if(ph<1.1){ctx.globalAlpha=.4+.4*Math.sin(t*20);ctx.fillStyle=C.red;ctx.fillRect(L0,gy-it.h-1,it.w*2,2);ctx.globalAlpha=1}
    return}
-  if(k==='saw'){glow(ctx,x,gy-8,24,C.red,dark?.45:.25);ctx.save();ctx.translate(x,gy-9);ctx.rotate(t*14);ctx.fillStyle='#8a8c93';ctx.beginPath();ctx.arc(0,0,9,0,TAU);ctx.fill();ctx.fillStyle=C.red;for(let i=0;i<6;i++){ctx.rotate(TAU/6);ctx.fillRect(7,-1.5,5,3)}ctx.fillStyle='#16161a';ctx.beginPath();ctx.arc(0,0,3,0,TAU);ctx.fill();ctx.restore();return}
+  if(k==='saw'){glow(ctx,x,gy-9,26,'#9fe3ff',dark?.4:.2);ctx.save();ctx.translate(x,gy-9);ctx.rotate(t*14);
+   ctx.fillStyle='#2b3a4a';ctx.beginPath();ctx.arc(0,0,10,0,TAU);ctx.fill();ctx.strokeStyle='#cfe9ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,10,0,TAU);ctx.stroke();
+   ctx.fillStyle=C.red;for(let i=0;i<6;i++){ctx.rotate(TAU/6);ctx.beginPath();ctx.moveTo(8,-2.5);ctx.lineTo(13,0);ctx.lineTo(8,2.5);ctx.fill()}
+   ctx.fillStyle='#e8f6ff';ctx.beginPath();ctx.arc(0,0,3,0,TAU);ctx.fill();ctx.restore();return}
   if(k==='drop'){const ph=((S.t+it.ph)%it.per+it.per)%it.per,wn=it.fast?.5:.8;
    if(ph<wn){ctx.globalAlpha=.5;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,gy+1,16,4,0,0,TAU);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=C.red;ctx.strokeRect(x-13,gy-26-0,26,26);ctx.globalAlpha=.4;ctx.strokeRect(x-13,gy-26,26,26);ctx.globalAlpha=1;return}
    if(!it.act)return;
