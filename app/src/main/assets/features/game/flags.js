@@ -45,10 +45,18 @@ const GameFlags=(()=>{
   if(!CHOICES[key]||!CHOICES[key].includes(value))return false;
   sv.fl=Object.assign({},sv.fl,{[key]:value});return true;
  }
+ /* облики Кенотафа: оттенок поверх выбранной оболочки. Новый облик за каждые 5 Потеряшек и за каждые 15 звёзд; всего 19 (базовый + 18) */
+ const LOOKS=[{n:'Базовый',f:''}].concat(Array.from({length:18},(_,i)=>({n:'Облик '+(i+1),f:'hue-rotate('+Math.round(i*190/17)+'deg) saturate('+(1+(i%3)*.15).toFixed(2)+')'})));
+ const starsOf=sv=>Object.keys(sv.st||{}).reduce((s,k)=>s+Math.min(3,(sv.st[k]|0)),0);
+ function unlocked(sv){return Math.min(LOOKS.length,1+Math.floor((sv.lfs||[]).length/5)+Math.floor(starsOf(sv)/15))}
+ function look(sv){return Math.max(0,Math.min(unlocked(sv)-1,sv.look|0))}
+ function lookFilter(sv){return LOOKS[look(sv)].f||'none'}
+ function lookName(i){return LOOKS[Math.max(0,Math.min(LOOKS.length-1,i))].n}
+ function nextLook(sv){return(look(sv)+1)%unlocked(sv)}
  function fixable(sv){return(sv.lfs||[]).length>=FIXABLE_MIN}
  function nextMode(m){const i=MODES.indexOf(m);return MODES[(i<0?0:i+1)%MODES.length]}
  /* качество эффектов помех: полные — как есть, мягкие — 35 %, выкл — 0 (не рисовать) */
  function fxQuality(mode,q){return mode==='off'?0:mode==='soft'?q*.35:q}
- return{VERSION,MODES,MODE_LABEL,CHOICES,FIXABLE_MIN,migrate,choose,fixable,nextMode,
+ return{VERSION,MODES,MODE_LABEL,CHOICES,FIXABLE_MIN,migrate,choose,fixable,LOOKS,unlocked,look,lookFilter,lookName,nextLook,nextMode,
   modeLabel:m=>MODE_LABEL[m]||MODE_LABEL.full,fxQuality};
 })();

@@ -64,6 +64,7 @@ function enter(b){b.classList.remove('gm-enter');void b.offsetWidth;b.classList.
   b.textContent='';b.classList.add('bp-pg');GameMusic.play('menu',chapterOf(sv.u));
   const top=mk('div','gm-lt'),back=btn('‹',()=>menu(b),'ghost sm');back.setAttribute('aria-label',T('В меню'));const hd=mk('div','bp-hd');hd.append(mk('i','','[ARCHIVE] архив жителей'),mk('h3','','Архив жителей'));top.append(back,hd);b.append(top);
   b.append(mk('p','gm-hint','На каждом уровне прячется один Потеряшка: бледный баг с «!». Приземлись на него сверху, и он станет жителем. Найдено: '+sv.lfs.length+'.'));
+  {const lk=mk('div','gm-bk'),LK=GameFlags.unlocked(sv);lk.append(mk('b','','Облик Кенотафа: '+GameFlags.lookName(GameFlags.look(sv))+' · открыто '+LK+' из '+GameFlags.LOOKS.length),mk('small','','Новый облик за каждые 5 Потеряшек и за каждые 15 звёзд.'));if(LK>1)lk.append(btn('Сменить облик',()=>{sv.look=GameFlags.nextLook(sv);save();archive(b)},'ghost sm'));b.append(lk)}
   const LO=typeof GameLevels!=='undefined'?GameLevels.LOST:{};
   Object.keys(LO).map(Number).sort((x,y)=>x-y).forEach((n,k)=>{const got=sv.lfs.includes(n),d=mk('div','gm-bk'+(got?'':' lock'));d.style.setProperty('--i',String(k));d.append(mk('b','',got?LO[n][0]+' · уровень '+n:'Уровень '+n+': ???'),mk('small','',got?'«'+LO[n][1]+'»':'Ещё не найден'));b.append(d)});
   enter(b)}
@@ -117,7 +118,7 @@ function levels(b){
   const pb=mk('button','gm-pb');pb.type='button';pb.setAttribute('aria-label',T('Пауза'));pb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>';
   wrap.append(cv,pb);b.append(wrap);if(cur)cur.classList.add('gm-fs');
   const ctx=cv.getContext('2d');
-  let stillN=0,ax=0,frz=false,stk=null,introOn=false,introLv=false,S=null,raf=0,last=0,acc=0,down=false,press=false,paused=false,ended=false,sc=1,dpr=1,col={},ov=null,gone=false,hint=3;
+  let stillN=0,ax=0,frz=false,stk=null,introOn=false,introLv=false,S=null,raf=0,last=0,acc=0,slowUntil=0,flashAt=-1e9,down=false,press=false,paused=false,ended=false,sc=1,dpr=1,col={},ov=null,gone=false,hint=3;
   const cs=()=>{const s=getComputedStyle(cur||document.documentElement);const g=n=>s.getPropertyValue(n).trim();col={bg:g('--bg')||'#0B0B0C',s1:g('--s1')||'#131315',s2:g('--s2')||'#1C1C1F',line:g('--line')||'#2B2B2F',tx:g('--tx')||'#EDEDEF',tx2:g('--tx2')||'#9A9AA2',err:g('--err')||'#e0262b'};col.font=getComputedStyle(document.body).fontFamily||'sans-serif'};
   function size(){
    const r=wrap.getBoundingClientRect(),w=Math.max(200,r.width),h=Math.max(200,r.height);
@@ -155,7 +156,7 @@ function levels(b){
     ov.classList.add('bp-ov');ov.querySelector('h3').before(mk('i','bp-tag','[PAUSE] процесс остановлен'));ov.dataset.ch=String(chapterOf(Lv));ov.querySelector('p').className='gm-sub'}
    else{closeOv();last=0}}
   function finish(){
-   ended=true;const win=S.over==='win',stars=E.stars(S);
+   ended=true;const win=S.over==='win',stars=E.stars(S);const lk0=GameFlags.unlocked(sv);
    sv.b+=S.bytes;
    if(mode==='level'&&win){sv.u=Math.max(sv.u,Math.min(100,Lv+1));sv.st[Lv]=Math.max(sv.st[Lv]|0,stars)}
    if(mode==='boss'&&win){sv.boss=true;sv.bosses=Math.max(sv.bosses|0,Lv/10);sv.u=Math.max(sv.u,Math.min(100,Lv+1))}
@@ -164,6 +165,7 @@ function levels(b){
    save();
    if(mode==='boss'&&win&&Lv===100){setTimeout(()=>{if(!gone)finale()},450);return}
    const lines=[T('Очки')+': '+S.score,T('Байты')+': '+S.bytes];
+   if(GameFlags.unlocked(sv)>lk0)lines.push('Новый облик Кенотафа: '+GameFlags.lookName(GameFlags.unlocked(sv)-1));
    if(mode!=='boss')lines.push(T('Путь')+': '+E.dist(S)+' м');
    if(mode==='endless')lines.push(T('Рекорд')+': '+sv.best);
    if(mode==='level'&&win&&typeof GameLevels!=='undefined'&&GameLevels.LOST[Lv]){const lo=GameLevels.LOST[Lv];
@@ -193,9 +195,9 @@ function levels(b){
    if(!last)last=ts;const raw=ts-last;let dt=Math.min(raw/1000,.05);GameCore.frame(raw||16.7);if(!paused&&!ended&&GameCore.tick(raw)){size();stillN=0}last=ts;
    if(GameCore.fatal()){paused=true;raf=0;overlay(T('Сбой'),[T('Игра остановлена из-за ошибки. Прогресс сохранён.')],[btn(T('В меню'),()=>{GameCore.resetErrors();stop();menu(b)},'pri')]);return}
    if(!paused&&!ended){GameCore.guard(()=>{
-    acc+=dt;let n=0;
+    acc+=dt*(performance.now()<slowUntil?.4:1);let n=0;
     while(acc>=1/60&&n<6){if(S.arena)GameArena.step(S,1/60,{ax,down,pressed:press,frz});else E.step(S,1/60,{down,pressed:press});press=false;acc-=1/60;n++;
-     for(const e of S.ev){if(SFX[e])SFX[e]();if(e==='hit'||e==='die')buzz(e==='die'?60:30)}S.ev.length=0;
+     for(const e of S.ev){if(e==='found'){slowUntil=performance.now()+200;flashAt=performance.now()}if(SFX[e])SFX[e]();if(e==='hit'||e==='die')buzz(e==='die'?60:30)}S.ev.length=0;
      if(S.over){finish();break}}
     if(hint>0)hint-=dt});}
    /* на паузе и после конца картинка не меняется: перерисовываем раз в 6 кадров (10 к/с) вместо 60 */
@@ -266,7 +268,7 @@ function levels(b){
    fxDraw(ctx,W,H,S.t,col)}
   function draw(){
    if(S.arena)return drawArena();
-   if(S.lv){lvOpt.dpr=dpr;lvOpt.sc=sc;return GameLevelView.draw(ctx,S,lvOpt)}
+   if(S.lv){lvOpt.dpr=dpr;lvOpt.sc=sc;lvOpt.look=GameFlags.lookFilter(sv);lvOpt.kick=typeof GameMusic!=='undefined'&&GameMusic.beatKick?GameMusic.beatKick():0;const r=GameLevelView.draw(ctx,S,lvOpt);const fa=Math.max(0,1-(performance.now()-flashAt)/250);if(fa>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.3*fa;ctx.fillStyle='#ffffff';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore()}return r}
    const W=S.W,H=S.H,gy=S.gy,pw=S.x+E.PX;
    ctx.setTransform(dpr*sc,0,0,dpr*sc,0,0);
    const th=GameArt.theme(mode,Lv);/* свой фон и цвет у каждого уровня (art.js) */

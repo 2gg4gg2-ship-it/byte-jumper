@@ -24,15 +24,17 @@ const GameLevelView=(()=>{
    ctx.globalAlpha=1}}
  /* ---------- платформы ---------- */
  function dashed(ctx,x,y,w,al){ctx.globalAlpha=al;ctx.strokeStyle='#b8bac0';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.strokeRect(x+.5,y+.5,w,12);ctx.setLineDash([]);ctx.globalAlpha=1}
+let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только рисунок */
  function plat(ctx,S,q,W,gy,t){
   let x=q.cx-S.x;const w=q.w,y=gy-q.cur;if(x>W+60||x+w<-60||q.dead)return;
   if(q.k==='fake'){dashed(ctx,x,y,w,.4);return}
-  let st='',al=1,oy=0;
+  let st='',al=1,oy=0;if(S.landQ===q){const kk=(S.t-S.landT)/.14;if(kk>=0&&kk<1)oy=3.5*Math.sin(kk*Math.PI)}
   if(q.k==='blink'){const c=(S.t+q.ph)%q.per;if(c>=q.on){dashed(ctx,x,y,w,.25);return}if(c>q.on-.7){st='warn';if(Math.sin(t*30)>0)al=.4}}
   if(q.fs===1){st='warn';x+=Math.sin(t*60)*1.6}
   if(q.fs===2)al=Math.max(0,1-q.drop/160);
   if(q.tone==='stale')st='stale';else if(q.tone==='fresh')st='lit';
   ctx.globalAlpha=al;A().plat(ctx,x,y+oy,w,10,st);
+  if(KICK>0){ctx.globalAlpha=KICK*.3*al;ctx.fillStyle='#ffffff';ctx.fillRect(x,y+oy-1,w,2)}
   if(q.k==='lift'||q.k==='mv'){ctx.fillStyle='rgba(241,242,244,.7)';const m=x+w/2;if(q.k==='lift'){ctx.fillRect(m-1,y+oy-9,2,6);ctx.beginPath();ctx.moveTo(m-4,y+oy-8);ctx.lineTo(m,y+oy-13);ctx.lineTo(m+4,y+oy-8);ctx.fill()}else ctx.fillRect(m-9,y+oy-8,18,2)}
   ctx.globalAlpha=1}
  /* ---------- предметы, которых нет в GameArt ---------- */
@@ -64,6 +66,7 @@ const GameLevelView=(()=>{
   if(k==='byte'||k==='gold'||k==='bug'||k==='door'||k==='shield'||k==='magnet'){
    if(k==='bug'&&dark)glow(ctx,x,gy-14,34,C.red,.5);
    if(k==='byte'&&dark)glow(ctx,x,y,30,'#ffffff',.35);
+   if(k==='gold'&&KICK>0)glow(ctx,x,y,22+10*KICK,'#ffd75a',.45*KICK);
    A().item(ctx,it,x,y,gy,t,S.H,th);
    if(k==='door'&&S.doorOpen>0){const op=S.doorOpen;glow(ctx,x,gy-32,70,'#ffffff',.25+.5*op);ctx.fillStyle='rgba(255,255,255,'+(.2+.6*op)+')';ctx.fillRect(x-20,gy-60,40,56)}
    return}
@@ -87,6 +90,7 @@ const GameLevelView=(()=>{
    if(ph<wn){ctx.globalAlpha=.5;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,gy+1,16,4,0,0,TAU);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=C.red;ctx.strokeRect(x-13,gy-26-0,26,26);ctx.globalAlpha=.4;ctx.strokeRect(x-13,gy-26,26,26);ctx.globalAlpha=1;return}
    if(!it.act)return;
    const by=gy-it.yy;glow(ctx,x,by-13,34,C.red,.35);ctx.fillStyle='#16161a';ctx.fillRect(x-13,by-26,26,26);ctx.fillStyle=C.red;ctx.fillRect(x-13,by-26,26,2);ctx.fillStyle='#8a8c93';ctx.fillRect(x-4,by-16,8,3);return}
+  if(k==='spike'&&KICK>0)glow(ctx,x,gy-8,16+8*KICK,C.red,.35*KICK);
   if(k==='spike'){const K=GameSkin.of(th),drawS=()=>{/* осколок Сбоя: форма и цвет по главе (skins.js), размер и хитбокс те же */
    const pu=.5+.5*Math.sin(t*4+x*.07);glow(ctx,x,gy-4,dark?30:20,K.hex,(dark?.5:.28)+.16*pu);
    const g=ctx.createLinearGradient(0,gy,0,gy-13);g.addColorStop(0,K.d0);g.addColorStop(.7,K.d0);g.addColorStop(1,K.d1);ctx.fillStyle=g;
@@ -174,11 +178,19 @@ const GameLevelView=(()=>{
    ctx.save();ctx.fillStyle='#ffd34d';ctx.font='700 10px monospace';ctx.textAlign='center';
    for(let i=1;i<10;i++){const s=i/10,y=gy-pt.H*4*s*(1-s)-6;ctx.globalAlpha=.4+.3*Math.sin(t*4-i*.6);ctx.fillText(i%2?'1':'0',sx+s*pt.R,y)}
    ctx.restore()}}
+ /* погоня за спиной (DEF.chase): красные глитч-полосы позади Кенотафа, к концу уровня подходят ближе. Только рисунок, не касаются героя */
+ function chase(ctx,S,H,t){
+  const ap=Math.max(0,Math.min(1,S.x/Math.max(1,S.target)));const edge=S.px-(240-150*ap);
+  for(let i=0;i<7;i++){const x=edge-i*16-((Math.sin(t*11+i*2.1)*5)|0);ctx.globalAlpha=.10+.08*Math.sin(t*17+i);ctx.fillStyle=i%2?'#ff2a3a':'#7a0f18';ctx.fillRect(x,0,10+(i%3)*4,H)}
+  for(let j=0;j<3;j++){const y=(t*90+j*157)%H;ctx.globalAlpha=.25;ctx.fillStyle='#ff2a3a';ctx.fillRect(edge-120,y,120,2)}
+  ctx.globalAlpha=1}
  function draw(ctx,S,o){
   const W=S.W,H=S.H,gy=S.gy,t=S.t,col=o.col,font=col.font,q=GameCore.perf.q,ch=Math.min(10,Math.ceil(o.Lv/10)),dark=!!(S.def&&S.def.dark);
   const th=GameArt.theme('level',o.Lv),C=GameArt.C;PE.PX=S.px;
+  KICK=o.kick||0;   /* удар бита передаёт экран (game.js): рисование не знает про музыку */
   ctx.setTransform(o.dpr*o.sc,0,0,o.dpr*o.sc,0,0);
   GameArt.bg(ctx,W,H,gy,S.x,t,th,q);extra(ctx,S,W,H,gy,t,ch);
+  if(S.def&&S.def.chase)chase(ctx,S,H,t);
   /* потолок: линия поверх, когда Кенотаф идёт по нему (портал-инвертор) */
   if(S.p.flip){ctx.fillStyle='rgba(241,242,244,.55)';ctx.fillRect(0,GameEngine.CEIL-2,W,2)}
   GameArt.voidFill(ctx,W,H,gy,th,t);
@@ -196,6 +208,7 @@ const GameLevelView=(()=>{
   GameArt.shadow(ctx,S.px,sy,p.y,24);
   {const bl=p.inv>0&&Math.floor(t*14)%2;
    if(!bl||GameSpark.ready()){ctx.save();if(bl)ctx.globalAlpha=.45;ctx.translate(S.px,p.y+12);if(p.flip)ctx.scale(1,-1);/* на потолке: вертикальный переворот, лицо смотрит по ходу бега */
+    ctx.filter=o.look||'none';
     if(!GameSpark.draw(ctx,S,t,'level',PE)){ctx.fillStyle=col.tx;ctx.fillRect(-12,-12,24,24);ctx.fillStyle=col.bg;ctx.fillRect(-6,-4,4,5);ctx.fillRect(3,-4,4,5)}
     if(p.sh){ctx.strokeStyle=col.tx;ctx.lineWidth=2;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(0,0,21,0,TAU);ctx.stroke()}
     ctx.restore()}}

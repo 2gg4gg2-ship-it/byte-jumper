@@ -29,3 +29,9 @@ Owner's words (translated): "Never make the levels cheaper. Levels must be indiv
 2. Add mechanics first (in the owner's style, see `LEVELS.md`), then add length by widening gaps.
 3. Run `node docs/tests/ramp.test.js` (5–8 min, run in background), `levels1117.test.js`, `levels2549.test.js`, `levels.test.js`.
 4. Report to the owner per level: obstacles, length, `dif`, full bot result, simple bot result.
+
+## 4. Scene recipe (three blocks, from the owner's notes)
+- Take one mechanic (e.g. flashing platforms on level 34). Build three mini-scenes of 5–7 s around it: simple (teach) -> medium (add an enemy) -> hard (timed or moving). Join them with flat platforms and bytes.
+- Hidden reward: the Lost One and gold bytes sit on an optional risky route (edge of a falling plate, upper byte arc, last-moment jump). The main path stays honest and passable.
+- Do not "cut to 25–30%" to make a level denser: that is a cheapening, see section 0. Make it denser by adding real obstacles and mechanics instead.
+- Not applied to levels yet (planned, owner to choose levels): risky placement of the Lost One and gold bytes.

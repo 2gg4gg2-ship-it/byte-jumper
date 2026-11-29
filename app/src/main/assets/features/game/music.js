@@ -46,6 +46,7 @@ const GameMusic=(()=>{
  const SHIFT=[0,2,-2,3,-3,5,-5,2,-4,-1];        /* лёгкий сдвиг тональности по главам */
  let ac=null,bus=null,lp=null,comp=null,nb=null,on=false,ducked=false,locked=false,name='menu',chap=1,timer=0,nextT=0,step=0,bgd=false;
  const mid=m=>440*Math.pow(2,(m-69)/12);
+ let beatQ=[],beatLast=null;   /* времена запланированных ударов (по часам аудио) — для рисунка */
  function ctx(){
   if(ac)return ac;
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
@@ -104,11 +105,18 @@ const GameMusic=(()=>{
     if(T.echo)note(t+b*.5,f,b*.6,T.lead,.035,.02)}}
   if(T.melo&&!T.motif&&!T.arp&&Math.random()<.4)note(t,mid(dg(c[Math.floor(Math.random()*3)])+12),b*1.4,'sine',.06,.04)}
  /* планировщик: раз в 120 мс ставит ноты на 0,35 с вперёд по часам контекста */
+ /* удар для рисунка: 1 в момент удара, гаснет за 0.18 с. Со звуком — по часам аудио (к биту), без звука — по часам стены */
+ function beatKick(){
+  if(bgd)return 0;
+  const T=cfg(name,chap)||{bpm:100},len=60/T.bpm;let since;
+  if(ac&&timer){const ct=ac.currentTime;while(beatQ.length&&beatQ[0]<=ct)beatLast=beatQ.shift();if(beatLast==null)return 0;since=ct-beatLast}
+  else since=(performance.now()/1000)%len;
+  return Math.max(0,1-since/.18)}
  function sched(){
   if(!ac||!on||bgd)return;
   const horizon=ac.currentTime+.35;
   if(nextT<ac.currentTime)nextT=ac.currentTime+.05;
-  while(nextT<horizon){beat(nextT,step);nextT+=60/(cfg(name,chap)||{bpm:80}).bpm;step++}}
+  while(nextT<horizon){beat(nextT,step);beatQ.push(nextT);if(beatQ.length>64)beatQ.shift();nextT+=60/(cfg(name,chap)||{bpm:80}).bpm;step++}}
  const audible=()=>on&&!bgd&&!!cfg(name,chap);
  function fade(){
   if(!bus)return;
@@ -140,4 +148,5 @@ const GameMusic=(()=>{
   lock(v){locked=!!v},
   setEnabled(v){on=!!v;sync()},
   duck(v){ducked=!!v;fade()},
+  beatKick,
   state(){return{ctx:!!ac,running:!!ac&&ac.state==='running',on,track:name,chap,locked,bgd,playing:!!timer}}}})();

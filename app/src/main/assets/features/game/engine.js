@@ -16,6 +16,7 @@ const GameEngine=(()=>{
  const gMul=h=>{const u=1-h/HMAX;return HG+(1-HG)*Math.pow(u<0?0:u>1?1:u,4)};
  /* отскок от головы Потеряшки (как от врага в Red Ball 4): 625 → около 103 px, почти полный прыжок (123 px), чтобы достать тайный уступ */
  const STOMP=Math.round(JV*1.25);
+const LANDV=300;  /* посадка быстрее этого (px/s) — событие land и проседание платформы (только рисунок) */
  /* байты-указатели: пик и время полёта идеальных дуг (тап 65,8 px и 0,526 с; полное удержание 123,2 px и 0,772 с, docs/tests/parkour.test.js) */
  const PEAK_TAP=JV*JV/(2*G),AIR_TAP=2*JV/G,PEAK_FULL=123.2,AIR_FULL=.772;
  const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -183,7 +184,7 @@ function step(S,dt,inp){
     else{p.vy=0;on=true;if(S.items.some(it=>it.t==='bo'&&!it.dead&&Math.abs(it.x-pw)<=it.w/2+PW/2)){S.boost=1.5;S.ev.push('boost')}}}
    else if(!p.flip)for(const q of S.plats){
     if(!pOn(S,q))continue;
-    if(pw+14>=q.cx&&pw-14<=q.cx+q.w&&f>=gy-q.cur&&feet0<=gy-q.p0+9){p.y=gy-q.cur-PH;p.vy=0;on=true;p.stand=q;if(q.k==='fall'&&!q.fs){q.fs=1;q.ft=0}break}}}
+    if(pw+14>=q.cx&&pw-14<=q.cx+q.w&&f>=gy-q.cur&&feet0<=gy-q.p0+9){if(Math.abs(p.vy)>=LANDV){S.ev.push('land');S.landQ=q;S.landT=S.t}p.y=gy-q.cur-PH;p.vy=0;on=true;p.stand=q;if(q.k==='fall'&&!q.fs){q.fs=1;q.ft=0}break}}}
   p.on=on;if(on)p.dj=0;
   if(!p.flip&&!p.on&&p.y+PH>gy+14&&inPit(S,pw)){fall(S);return}
   if(p.y>S.H+80){fall(S);return}
