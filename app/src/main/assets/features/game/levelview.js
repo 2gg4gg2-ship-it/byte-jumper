@@ -169,14 +169,30 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
    ctx.save();ctx.fillStyle='#ffd34d';ctx.font='700 10px monospace';ctx.textAlign='center';
    for(let i=1;i<10;i++){const s=i/10,y=gy-pt.H*4*s*(1-s)-6;ctx.globalAlpha=.4+.3*Math.sin(t*4-i*.6);ctx.fillText(i%2?'1':'0',sx+s*pt.R,y)}
    ctx.restore()}}
- /* стена глитча позади Кенотаф: ползёт от левого края к спине героя к концу уровня (25 и 27). Касания нет: только давление */
- function chase(ctx,S,H,t){
-  const ap=Math.max(0,Math.min(1,S.x/Math.max(1,S.target)));
-  const front=-60+(S.px-16+60)*ap+Math.sin(t*23)*1.5,back=front-46;
-  const g=ctx.createLinearGradient(back,0,front,0);g.addColorStop(0,'rgba(255,42,58,0)');g.addColorStop(1,'rgba(255,42,58,.55)');
-  ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(back,0,46,H);
-  for(let y=0,r=0;y<H;y+=12,r++){const sh=Math.sin(t*13+r*1.7)*(r%5===0?9:2);ctx.globalAlpha=r%3===0?.45:.2;ctx.fillStyle='#ffffff';ctx.fillRect(back+sh,y,46,3)}
-  ctx.globalAlpha=.85;ctx.fillStyle='#ff2a3a';ctx.fillRect(front-2,0,2,H);
+ /* погоня (0.18.0): преследователь — предмет 'chase' (логика в engine.js: chaseIt), рисунок только по его полям.
+    Тень (глава 2) — тёмный силуэт Кенотаф с красными глазами и двумя бледными копиями за спиной; стена Сбоя (глава 3) — глитч-стена от пола до высоты касания.
+    Слева краснеет предупреждение, когда он близко: видно, что гонится, даже когда он за экраном. */
+ function chasers(ctx,S,W,H,gy,t){
+  const pw=S.x+S.px,C=GameArt.C;
+  for(const it of S.items){
+   if(it.t!=='chase'||!it.on||it.dead)continue;
+   const gap=pw-it.x,near=Math.max(0,Math.min(1,1-gap/420)),fx=it.x-S.x;
+   if(near>0){const g=ctx.createLinearGradient(0,0,60,0);g.addColorStop(0,'rgba(255,42,58,'+(.5*near).toFixed(3)+')');g.addColorStop(1,'rgba(255,42,58,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(0,0,60,H)}
+   if(fx<-80||fx>W+20)continue;
+   if(it.kind==='glitch'){
+    const back=fx-it.body,top=gy-it.h;
+    const g=ctx.createLinearGradient(back,0,fx,0);g.addColorStop(0,'rgba(255,42,58,0)');g.addColorStop(1,'rgba(255,42,58,.55)');
+    ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(back,top,it.body,it.h);
+    for(let y=top,r=0;y<gy;y+=8,r++){const sh=Math.sin(t*13+r*1.7)*(r%5===0?9:2);ctx.globalAlpha=r%3===0?.45:.2;ctx.fillStyle='#ffffff';ctx.fillRect(back+sh,y,it.body,2)}
+    ctx.globalAlpha=.85;ctx.fillStyle='#ff2a3a';ctx.fillRect(fx-2,top,2,it.h);ctx.globalAlpha=1;
+   }else{
+    /* Тень: две бледные копии отстают на 8 и 16 px, сам силуэт 20×24 — по высоте касания */
+    for(const [dx,al] of [[-16,.1],[-8,.2]]){ctx.globalAlpha=al;ctx.fillStyle=C.red;ctx.fillRect(fx-20+dx,gy-24,20,24)}
+    ctx.globalAlpha=.9;ctx.fillStyle='#05050a';ctx.fillRect(fx-20,gy-24,20,24);
+    ctx.globalAlpha=.6+.4*Math.abs(Math.sin(t*9));ctx.fillStyle=C.red;ctx.fillRect(fx-16,gy-17,3,3);ctx.fillRect(fx-8,gy-17,3,3);
+    ctx.globalAlpha=1;
+   }
+  }
   ctx.globalAlpha=1}
  function draw(ctx,S,o){
   const W=S.W,H=S.H,gy=S.gy,t=S.t,col=o.col,font=col.font,q=GameCore.perf.q,ch=Math.min(10,Math.ceil(o.Lv/10)),dark=!!(S.def&&S.def.dark);
@@ -184,7 +200,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   KICK=o.kick||0;   /* удар бита передаёт экран (game.js): рисование не знает про музыку */
   ctx.setTransform(o.dpr*o.sc,0,0,o.dpr*o.sc,0,0);
   GameChapter.bg(ctx,W,H,gy,S.x,t,th,q);extra(ctx,S,W,H,gy,t,ch);
-  if(S.def&&S.def.chase)chase(ctx,S,H,t);
+  chasers(ctx,S,W,H,gy,t);
   /* потолок: линия поверх, когда Кенотаф идёт по нему (портал-инвертор) */
   if(S.p.flip){ctx.fillStyle='rgba(241,242,244,.55)';ctx.fillRect(0,GameEngine.CEIL-2,W,2)}
   GameArt.voidFill(ctx,W,H,gy,th,t);

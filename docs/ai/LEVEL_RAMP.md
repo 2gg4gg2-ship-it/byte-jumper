@@ -30,6 +30,13 @@ Owner's words (translated): "Never make the levels cheaper. Levels must be indiv
 3. Run `node docs/tests/ramp.test.js` (5–8 min, run in background), `levels1117.test.js`, `levels2549.test.js`, `levels.test.js`.
 4. Report to the owner per level: obstacles, length, `dif`, full bot result, simple bot result.
 
+## 5. Погоня и разнообразие (0.18.0)
+- Погоня делается токеном `ch kind,len,h,rate,body` внутри seq: отрезок длиной len px, где преследователь догоняет героя. `shadow` — Тень (глава 2, уровни 11–20, касание, если стоишь ниже 24 px); `glitch` — стена Сбоя (глава 3, уровни 21–30, ниже 40 px). Один вид на десяток уровней, как просил владелец.
+- Погоня меняет только сложность: касание спиной = удар (сердце), отскок на 300 px назад. Прыжок успевает, если он поднимает героя выше высоты преследователя, пока тот проносится под ним. Уровни 1–10 без погони (эталон).
+- Сейчас: Тень на 12 (rate .4), 15 и 18 (rate .5), отрезок 2600 px; Сбой на 22 и 28 (2200 px, rate .45) и 25 (2000 px, rate .45).
+- Разнообразие: шипы не должны быть основной массой препятствий. Замена одного шипа в кластере на `U` (баг) или `Fr:0` (хрупкий блок) сохраняет число препятствий и порядок токенов; длина растёт на 1–2 %. Выбор доли замен на каждом уровне — тестом (полный бот, бот 412 px, бот с задержкой): 11 и 12 без замен (с заменами не проходят правила), 15 и 25 — в половине кластеров, остальные — во всех.
+- Это не удешевление: ни одного механизма не убрано, промежутки не сжаты.
+
 ## 4. Scene recipe (three blocks, from the owner's notes)
 - Take one mechanic (e.g. flashing platforms on level 34). Build three mini-scenes of 5–7 s around it: simple (teach) -> medium (add an enemy) -> hard (timed or moving). Join them with flat platforms and bytes.
 - Hidden reward: the Lost One and gold bytes sit on an optional risky route (edge of a falling plate, upper byte arc, last-moment jump). The main path stays honest and passable.

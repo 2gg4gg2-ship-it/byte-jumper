@@ -1,7 +1,7 @@
 /* Ощущение игры (0.17.22): облики за Потеряшек и звёзды, событие посадки на платформу (для проседания), погоня за спиной на 25 и 27.
    Всё это рисунок или сохранение: физика и боты не меняются. Запуск: node docs/tests/feel.test.js (быстро). */
 const fs=require('fs'),path=require('path');
-const B=require('./bot.js');const GE=B.GE,GL=B.GL;
+const B=require('./bot.js');const GE=B.GE,GL=B.GL;const PH=24;
 const GF=new Function(fs.readFileSync(path.join(__dirname,'../../app/src/main/assets/features/game/flags.js'),'utf8')+';return GameFlags')();
 let ok=0,bad=0;const c=(n,v)=>{if(v){ok++;console.log('ok  '+n)}else{bad++;console.log('FAIL '+n)}};
 const st3=n=>Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,3]));
@@ -15,8 +15,11 @@ c('облик: выбор не выходит за открытые', GF.look({l
 c('облик: переключение по кругу', GF.nextLook({lfs:[1,2,3,4,5],st:{},look:0})===1&&GF.nextLook({lfs:[1,2,3,4,5],st:{},look:1})===0);
 c('облик: базовый без фильтра', GF.lookFilter({lfs:[],st:{}})==='none');
 c('облик: всего 19 при 45 Потеряшках и 45 звёздах', GF.unlocked({lfs:Array.from({length:45},(_,i)=>i+1),st:st3(45)})===19);
-c('погоня за спиной: флаг chase на 25 и 27', GL.DEF[25].chase===1&&GL.DEF[27].chase===1);
-c('погоня не стоит на уровнях 1–9 (эталон)', [1,2,3,4,5,6,7,8,9].every(L=>!GL.DEF[L].chase));
+/* погоня (0.18.0): настоящий преследователь — предмет 'chase' (токен ch), он на 12, 15, 18 (Тень) и 22, 25, 28 (Сбой); уровни 1–10 — эталон, без него */
+const chaseLevels=[];for(let L=1;L<=29;L++)if(GL.DEF[L]&&GL.DEF[L].seq.includes('ch:'))chaseLevels.push(L);
+c('погоня только на 12, 15, 18, 22, 25, 28', chaseLevels.join()==='12,15,18,22,25,28');
+c('погони нет на уровнях 1–9 (эталон)', [1,2,3,4,5,6,7,8,9].every(L=>!GL.DEF[L].seq.includes('ch:')));
+c('погоня: главы 2 и 3 получили разных преследователей (Тень и Сбой)', GE.create({mode:'level',L:12,seed:1,W:360,H:640}).items.some(i=>i.t==='chase'&&i.kind==='shadow')&&GE.create({mode:'level',L:22,seed:1,W:360,H:640}).items.some(i=>i.t==='chase'&&i.kind==='glitch'));
 /* bot.slice очищает S.ev после каждого шага, поэтому считаем событие сразу после GE.step */
 let lands=0;const step0=GE.step;GE.step=function(S,dt,a){step0.call(GE,S,dt,a);lands+=S.ev.filter(e=>e==='land').length};
 for(const L of [4,5,6,7,8,9]){
@@ -28,14 +31,34 @@ for(const L of [4,5,6,7,8,9]){
   n++}}
 GE.step=step0;
 c('посадка на платформу быстрее порога даёт событие land (уровни 4–9)', lands>0);
-/* стена погони: на макете холста сначала за экраном, в конце уровня касается спины героя (x=80) */
+/* погоня в движке: мир в точке теста, один преследователь, герой на земле */
+function mk(){const S=GE.create({mode:'level',L:1,seed:1,W:360,H:640});S.items=[];S.pits=[];S.plats=[];S.genX=Infinity;S.target=1e9;S.door=1e9;S.hearts=5;S.p.inv=0;return S}
+const chaser=(S,o)=>{const pw=S.x+S.px;const it=Object.assign({t:'chase',kind:'shadow',a:pw-10,b:pw+9000,x:pw,h:24,rate:.5,body:20,on:0},o||{});S.items.push(it);return it};
+{const S=mk(),pw=S.x+S.px,it=chaser(S);GE.step(S,1/60,{});
+ c('погоня: стартует, когда герой проходит её отметку a, и встаёт на CHASE_GAP=300 позади', it.on===1&&Math.abs((S.x+S.px-it.x)-300)<6)}
+{const S=mk(),it=chaser(S);it.a=S.x+S.px+500;GE.step(S,1/60,{});
+ c('погоня: до отметки a её нет в бою', it.on===0&&S.lost===0)}
+{const S=mk(),pw=S.x+S.px,it=chaser(S,{on:1,x:S.x+S.px-5});GE.step(S,1/60,{});
+ c('погоня: касание спиной на земле — удар (сердце)', S.lost===1&&S.hearts===4)
+ c('погоня: после удара отскакивает назад на 300 px', it.x<pw-300+6&&it.x>pw-300-40)}
+{const S=mk(),it=chaser(S,{on:1,x:0});S.p.y=S.gy-PH-100;S.p.on=false;S.p.vy=0;S.p.stand=null;
+ it.x=S.x+S.px-5;for(let i=0;i<12;i++)GE.step(S,1/60,{});
+ c('погоня: прыжок над ней — без удара, она проносится и отстаёт снова', S.lost===0&&it.x<S.x+S.px-200)}
+{const S=mk(),it=chaser(S,{on:1,x:0});it.b=S.x+S.px-1;GE.step(S,1/60,{});
+ c('погоня: кончился отрезок — пропадает', it.dead===1)}
+{const S=mk(),it=chaser(S,{on:1,x:0});GE.step(S,1/60,{});it.x=S.x+S.px+10;const lost=S.lost;GE.step(S,1/60,{});
+ c('погоня: когда отстала далеко, не бьёт сзади через экран', S.lost===lost)}
+/* рисунок погони на макете холста: предупреждение слева, Тень — силуэт, Сбой — стена до высоты касания */
 const LVS=fs.readFileSync(path.join(__dirname,'../../app/src/main/assets/features/game/levelview.js'),'utf8');
-const chaseSrc=LVS.slice(LVS.indexOf('function chase(ctx,S,H,t)'),LVS.indexOf('\n function draw(ctx,S,o)'));
-const chase=new Function(chaseSrc+';return chase')();
-function wallAt(ap){const ctx={globalAlpha:1,fillStyle:'',rects:[],fillRect(x,y,w,h){this.rects.push([x,y,w,h])},createLinearGradient(){return{addColorStop(){}}}};
- chase(ctx,{x:ap*1000,target:1000,px:80},640,1.234);return ctx.rects}
-const maxX=rs=>Math.max(...rs.map(r=>r[0]+r[2]));
-c('стена: в начале уровня за левым краем, не видна', maxX(wallAt(0))<=0);
-c('стена: в середине уровня видна', maxX(wallAt(0.5))>0);
-c('стена: в конце касается спины героя (x=80)', maxX(wallAt(1))>=60);
+const chasersSrc=LVS.slice(LVS.indexOf('function chasers(ctx,S,W,H,gy,t)'),LVS.indexOf('\n function draw(ctx,S,o)'));
+const chasers=new Function('GameArt',chasersSrc+';return chasers')({C:{red:'#ff2a3a'}});
+function paint(S,it){const ctx={globalAlpha:1,fillStyle:'',rects:[],fillRect(x,y,w,h){this.rects.push([x,y,w,h])},createLinearGradient(){return{addColorStop(){}}}};
+ S.items=[it];chasers(ctx,S,S.W,S.H,S.gy,1.2);return ctx.rects}
+{const S=mk();const pw=S.x+S.px;const it=chaser(S,{on:0});
+ c('рисунок: до старта погони ничего не рисуется', paint(S,it).length===0)}
+{const S=mk(),it=chaser(S,{on:1,kind:'shadow',x:S.x+S.px-5});const r=paint(S,it);
+ c('рисунок: Тень у спины — силуэт 20×24 у ног', r.some(q=>q[2]===20&&q[3]===24&&Math.abs(q[1]-(S.gy-24))<1))
+ c('рисунок: предупреждение у левого края, пока гонится', r.some(q=>q[0]===0&&q[2]===60))}
+{const S=mk(),it=chaser(S,{on:1,kind:'glitch',h:40,x:S.x+S.px-5});const r=paint(S,it);
+ c('рисунок: стена Сбоя поднята ровно до высоты касания (40 px)', r.some(q=>q[3]===40&&Math.abs(q[1]-(S.gy-40))<1))}
 console.log('ИТОГ: '+ok+' ок, '+bad+' провалов');process.exit(bad?1:0);
