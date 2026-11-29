@@ -27,8 +27,8 @@ function load(){let raw={};try{raw=JSON.parse(GameCore.store.read(KEY)||'{}')}ca
    o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
    g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
- const SFX={jump:()=>beep(380,.11,'square',.04,720),byte:()=>beep(900,.06,'triangle',.05),gold:()=>{beep(900,.08,'triangle',.06);setTimeout(()=>beep(1350,.1,'triangle',.06),70)},
-  tap:()=>beep(1100,.03,'square',.03,760),ui:()=>beep(1300,.025,'square',.028,980),pauseOn:()=>beep(620,.13,'triangle',.06,300),pauseOff:()=>beep(300,.13,'triangle',.06,620),
+ const SFX={jump:()=>beep(300,.12,'sine',.03,560),byte:()=>beep(900,.06,'triangle',.05),gold:()=>{beep(900,.08,'triangle',.06);setTimeout(()=>beep(1350,.1,'triangle',.06),70)},
+  tap:()=>beep(900,.04,'sine',.02,700),ui:()=>beep(1100,.035,'sine',.02,880),pauseOn:()=>beep(620,.14,'sine',.04,300),pauseOff:()=>beep(300,.14,'sine',.04,620),
   hit:()=>beep(160,.22,'sawtooth',.07,60),shield:()=>beep(300,.16,'sine',.07,120),die:()=>beep(220,.4,'sawtooth',.08,40),power:()=>beep(520,.14,'sine',.06,1040),
   fix:()=>{beep(600,.08,'triangle',.07);setTimeout(()=>beep(900,.12,'triangle',.07),60)},win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16,'triangle',.07),i*110)),
   found:()=>{beep(700,.08,'triangle',.07);setTimeout(()=>beep(1050,.14,'triangle',.07),70)},lore:()=>beep(560,.18,'sine',.06,840),
@@ -110,7 +110,7 @@ function levels(b){
  function start(b,mode,Lv){
   b.classList.remove('bp-lv','bp-pg');
   if(!cur)return;
-  GameMusic.play(mode==='boss'?'boss'+Math.round(Lv/10):'play',chapterOf(Lv));
+  GameMusic.lock(true);GameMusic.play(mode==='boss'?'boss'+Math.round(Lv/10):'play',chapterOf(Lv));
   if(cur._stop)cur._stop();
   b.textContent='';
   const wrap=mk('div','gm-play'),cv=mk('canvas','gm-cv');cv.setAttribute('role','img');cv.setAttribute('aria-label',T('Байт-прыгун'));
@@ -344,7 +344,7 @@ function levels(b){
   const vis=()=>{if(document.hidden)pause(true)};
   const rs=()=>{if(S){size();if(!raf)raf=requestAnimationFrame(loop)}};
   document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);document.addEventListener('visibilitychange',vis);window.addEventListener('resize',rs);
-  function stop(){if(cur)cur.classList.remove('gm-fs');gone=true;cancelAnimationFrame(raf);raf=0;document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);document.removeEventListener('visibilitychange',vis);window.removeEventListener('resize',rs)}
+  function stop(){if(cur)cur.classList.remove('gm-fs');GameMusic.lock(false);gone=true;cancelAnimationFrame(raf);raf=0;document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);document.removeEventListener('visibilitychange',vis);window.removeEventListener('resize',rs)}
   cur._stop=stop;cur._inPlay=true;
   requestAnimationFrame(()=>{if(!gone)reset()});
   return{stop}}

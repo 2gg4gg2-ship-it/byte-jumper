@@ -32,7 +32,7 @@
 - Пути `app/src/main/assets/features/game/*` нельзя менять: игру позже вернут в Kairema (`docs/RETURN_TO_KAIREMA.md`).
 
 <!-- AUTO:START -->
-Версия в сборке: **0.17.18** (versionCode 76). Файл: `app/build.gradle.kts`.
+Версия в сборке: **0.17.19** (versionCode 77). Файл: `app/build.gradle.kts`.
 
 ### Индекс файлов игры и оболочки (`app/src/main/assets`)
 
@@ -55,7 +55,7 @@
 | `features/game/levelview.js` | 201 | РИСОВАНИЕ УРОВНЕЙ (режим «уровень»): новые препятствия, платформы, подсказки ===== Фон, земля, байты, баги, HUD и герой берутся из GameArt / GameSpark (общий стиль 0.7.x: |
 | `features/game/menu.css` | 204 | menu.css: главное меню и экран «Уровни» в направлении «Чертёж / Синий экран» (слой 3, рисуют menu.js и game.js). |
 | `features/game/menu.js` | 148 | menu.js: слой 3 (экраны). |
-| `features/game/music.js` | 112 | music.js: фоновая музыка (слой 3, звук). |
+| `features/game/music.js` | 144 | music.js: фоновая музыка (слой 3, звук). |
 | `features/game/skins.js` | 21 | skins.js — слой 2 (рисование). |
 | `features/game/spark.js` | 91 | ИСКРА: утверждённая графика героя (атлас spark/spark.png, чёрно-белая) и выбор кадра по состоянию ===== Кадры из утверждённых листов автора: idle, r0–r7 (бег), e0–e3 (эво |
 | `features/game/story.js` | 8 | ИСТОРИЯ «Кенотаф: Нулевой Ключ»: только данные, без DOM. Сгенерировано из docs/STORY_BIBLE.md (текст автора) |
@@ -122,7 +122,7 @@
 - **`levels.js`**: `countObs` L137, `has` L138, `num` L139, `build` L140, `tA` L147, `mod` L148, `byte` L149, `row` L150, `arc` L151, `plat` L152
 - **`levelview.js`**: `A` L6, `lines` L8, `wrapX` L13, `extra` L15, `dashed` L26, `plat` L27, `item` L39, `juiceBack` L123, `juiceFront` L131, `draw` L160
 - **`menu.js`**: `mk` L10, `reduced` L11, `teeth` L15, `svg` L28, `fmt` L29, `btn` L31, `ib` L35, `count` L37, `info` L42, `background` L48, `chip` L51, `top` L52, `hero` L59, `stage` L61, `draw` L68, `segs` L70, `diag` L76, `playBtn` L89, `shellBtn` L91, `grid` L96, `footText` L102, `refreshFoot` L103, `sheet` L106, `close` L108, `row` L111, `sw` L112, `set` L114, `seg` L116, `upd` L118, `settings` L121, `shell` L125, `render` L138
-- **`music.js`**: `mid` L38, `ctx` L39, `note` L46, `hit` L52, `beat` L58, `dg` L61, `sched` L85, `audible` L91, `fade` L92, `go` L96, `halt` L101, `sync` L102, `unlock` L104
+- **`music.js`**: `cfg` L41, `mid` L48, `ctx` L49, `note` L59, `piano` L64, `harpsi` L65, `hit` L67, `beat` L73, `dg` L77, `sched` L107, `audible` L112, `fade` L113, `go` L118, `halt` L123, `sync` L124, `bgOff` L126, `bgOn` L127, `unlock` L133
 - **`skins.js`**: `of` L18
 - **`spark.js`**: `has` L16, `put` L19, `state` L22, `burst` L24, `emo` L25, `trail` L29, `cracks` L39, `runPose` L48, `draw` L51, `portrait` L86, `icon` L88, `whenReady` L89
 - **`storyui.js`**: `mk` L4, `read` L5, `show` L10, `book` L17, `sec` L23, `card` L24, `lock` L25
