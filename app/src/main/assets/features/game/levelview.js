@@ -91,16 +91,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
    if(!it.act)return;
    const by=gy-it.yy;glow(ctx,x,by-13,34,C.red,.35);ctx.fillStyle='#16161a';ctx.fillRect(x-13,by-26,26,26);ctx.fillStyle=C.red;ctx.fillRect(x-13,by-26,26,2);ctx.fillStyle='#8a8c93';ctx.fillRect(x-4,by-16,8,3);return}
   if(k==='spike'&&KICK>0)glow(ctx,x,gy-8,16+8*KICK,C.red,.35*KICK);
-  if(k==='spike'){const K=GameSkin.of(th),drawS=()=>{/* осколок Сбоя: форма и цвет по главе (skins.js), размер и хитбокс те же */
-   const pu=.5+.5*Math.sin(t*4+x*.07);glow(ctx,x,gy-4,dark?30:20,K.hex,(dark?.5:.28)+.16*pu);
-   const g=ctx.createLinearGradient(0,gy,0,gy-13);g.addColorStop(0,K.d0);g.addColorStop(.7,K.d0);g.addColorStop(1,K.d1);ctx.fillStyle=g;
-   ctx.beginPath();K.sp.forEach((q,n)=>n?ctx.lineTo(x+q[0],gy-q[1]):ctx.moveTo(x+q[0],gy-q[1]));ctx.closePath();ctx.fill();
-   ctx.strokeStyle=K.a((.75+.25*pu).toFixed(2));ctx.lineWidth=1.3;ctx.stroke();
-   ctx.strokeStyle='rgba(255,255,255,'+(.3+.3*pu).toFixed(2)+')';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,gy-11);ctx.lineTo(x-1.2,gy-6);ctx.lineTo(x+.8,gy-2.5);ctx.stroke();
-   if(((t*6+x)|0)%11===0){ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(x+2,gy-9,3,1)}};
-   drawS();/* испорченная память: чем дальше глава, тем чаще шип «рвётся» полосой со сдвигом */
-   {const cr=th&&th.i!=null?.2+.8*Math.floor(th.i/10)/9:.2,ph=(t*1.7+it.x*.013)%1;if(ph<.14+.2*cr){const by=gy-14+((t*53+it.x)%1)*9,dx=(((t*97+it.x)|0)%2?1:-1)*(3+4*cr);ctx.save();ctx.beginPath();ctx.rect(x-14,by,28,5);ctx.clip();ctx.translate(dx,0);ctx.globalAlpha=.6;drawS();ctx.restore()}}
-   return}
+  if(k==='spike'){GameChapter.spike(ctx,x,gy,it,th,t,dark);return}
   if(k==='mov'){glow(ctx,x,gy-15,40,C.red,dark?.45:.25);ctx.fillStyle='#16161a';ctx.fillRect(x-10,gy-30,20,30);ctx.fillStyle=C.red;ctx.fillRect(x-10,gy-30,20,2);ctx.fillRect(x-10,gy-2,20,2);ctx.fillStyle='#8a8c93';ctx.fillRect(x-1,gy-22,2,14);return}
   if(k==='proj'){glow(ctx,x,y,24,C.red,.5);ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*9)*.12);ctx.fillStyle='#e8e9ec';ctx.fillRect(-10,-7,20,14);ctx.fillStyle='#5a5c63';ctx.fillRect(-7,-3,11,2);ctx.fillRect(-7,1,8,2);ctx.fillStyle=C.red;ctx.beginPath();ctx.arc(6,3,3,0,TAU);ctx.fill();ctx.restore();return}
   if(k==='hop'){const e=GameEngine.hopE(S,it),by=gy-e;
@@ -192,7 +183,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   const th=GameArt.theme('level',o.Lv),C=GameArt.C;PE.PX=S.px;
   KICK=o.kick||0;   /* удар бита передаёт экран (game.js): рисование не знает про музыку */
   ctx.setTransform(o.dpr*o.sc,0,0,o.dpr*o.sc,0,0);
-  GameArt.bg(ctx,W,H,gy,S.x,t,th,q);extra(ctx,S,W,H,gy,t,ch);
+  GameChapter.bg(ctx,W,H,gy,S.x,t,th,q);extra(ctx,S,W,H,gy,t,ch);
   if(S.def&&S.def.chase)chase(ctx,S,H,t);
   /* потолок: линия поверх, когда Кенотаф идёт по нему (портал-инвертор) */
   if(S.p.flip){ctx.fillStyle='rgba(241,242,244,.55)';ctx.fillRect(0,GameEngine.CEIL-2,W,2)}

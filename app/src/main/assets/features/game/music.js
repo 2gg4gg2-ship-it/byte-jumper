@@ -13,16 +13,26 @@ const GameMusic=(()=>{
  const LOUD=1.8;                               /* громкость всей музыки (как было), плюс MUS и компрессор */
  /* темы глав 1–10: по строке «Музыка» из story.js */
  const CH={
-  1:{bpm:76,scale:'min',chords:[[0,2,4],[5,0,2],[3,5,0],[4,6,1]],pulse:0,vol:.5,lead:'piano',bass:'triangle',motif:[0,2,4,null,2,0,-1,null],rain:1},            /* одинокое пианино и лёгкий шум */
-  2:{bpm:112,scale:'dor',chords:[[0,2,4],[3,5,0],[4,6,1],[0,2,4]],pulse:2,vol:.55,lead:'square',bass:'sawtooth',motif:[0,null,2,4,null,2,0,null],hat:1,stomp:1},   /* ритмичный пульс */
-  3:{bpm:96,scale:'lyd',chords:[[0,2,4],[4,6,1],[3,5,0],[0,2,4]],pulse:0,vol:.5,lead:'sine',bass:'sine',motif:[4,2,0,null,2,4,6,null],echo:1,bell:1},        /* эхо и стеклянные звуки */
-  4:{bpm:120,scale:'min',chords:[[0,2,4],[0,2,4],[5,0,2],[4,6,1]],pulse:1,vol:.55,lead:'square',bass:'square',motif:[0,0,null,0,null,2,0,null],hat:1,gaps:1}, /* электронный пульс с паузами */
-  5:{bpm:84,scale:'mix',chords:[[0,2,4],[5,0,2],[3,5,0],[1,3,5]],pulse:0,vol:.55,lead:'triangle',bass:'sawtooth',chordWave:'sawtooth',motif:[0,2,4,6,4,2,0,null],long:1,drone:1},  /* торжественные струнные */
-  6:{bpm:92,scale:'min',chords:[[0,2,4],[3,5,0],[0,2,4],[4,6,1]],pulse:0,vol:.5,lead:'harpsi',bass:'triangle',motif:[0,null,2,null,4,2,0,null],drone:1,choir:1}, /* клавесин, к концу хор */
-  7:{bpm:66,scale:'phry',chords:[[0,1,3],[0,1,3],[5,0,2],[0,1,3]],pulse:0,vol:.4,lead:'sine',bass:'sine',motif:[0,null,null,1,null,null,0,null],drone:1,long:1,whisper:1}, /* приглушённая, под ней шёпот */
-  8:{bpm:104,scale:'hmin',chords:[[0,2,4],[0,-2,-4],[0,2,4],[-1,1,3]],pulse:2,vol:.6,lead:'sawtooth',bass:'sawtooth',motif:[0,null,0,2,0,null,-1,0],tick:1,stomp:1,hat:1}, /* терминальные клики и тяжёлый бас */
-  9:{bpm:90,scale:'chrom',chords:[[0,2,4],[1,3,5],[0,2,4],[3,5,0]],pulse:0,vol:.5,lead:'sine',bass:'sine',motif:[0,3,1,5,2,4,0,6],glitch:1,drone:1},   /* гул, ломающийся на ходу */
-  10:{bpm:110,scale:'dor',chords:[[0,2,4],[3,5,0],[4,6,1],[0,2,4]],pulse:2,vol:.6,lead:'triangle',bass:'sawtooth',motif:[0,4,2,4,6,4,2,0],echo:1,hat:1,medley:1} /* все темы прошлых глав сразу */
+  /* 1 Корзина — одинокое пианино: редкие ноты, долгие паузы, мотив с падением */
+  1:{bpm:72,scale:'min',chords:[[0,2,4],[5,0,2],[3,5,0],[4,6,1]],pulse:0,vol:.5,lead:'piano',bass:'triangle',motif:[0,null,2,4,null,2,0,null,-1,null,0,2,null,-2,null,null],rain:1},
+  /* 2 Стек — ритмичный пульс: восьмые, квадратный лид, дорийский лад, удары по полу */
+  2:{bpm:116,scale:'dor',chords:[[0,2,4],[3,5,0],[4,6,1],[0,2,4]],pulse:2,vol:.55,lead:'square',bass:'sawtooth',motif:[0,2,3,2,0,null,-1,0,2,4,3,2,0,-2,0,null],hat:1,stomp:1},
+  /* 3 Кэш — эхо и стекло: синусовый лид, долгие отражения, колокольчики, лидийский лад */
+  3:{bpm:92,scale:'lyd',chords:[[0,2,4],[4,6,1],[3,5,0],[0,2,4]],pulse:0,vol:.5,lead:'sine',bass:'sine',motif:[4,null,6,null,7,null,6,4,null,2,4,null,6,7,8,null],echo:1,bell:1},
+  /* 4 Сокет — электронный пульс с паузами: квадрат, провалы в ритме, минор */
+  4:{bpm:124,scale:'min',chords:[[0,2,4],[0,2,4],[5,0,2],[4,6,1]],pulse:1,vol:.55,lead:'square',bass:'square',motif:[0,null,null,2,4,null,2,0,null,null,-1,0,2,null,null,null],hat:1,gaps:1},
+  /* 5 Облачные Дома — торжественные струнные: длинные ноты, миксолидийский лад, колонна басов */
+  5:{bpm:80,scale:'mix',chords:[[0,2,4],[5,0,2],[3,5,0],[1,3,5]],pulse:0,vol:.55,lead:'triangle',bass:'sawtooth',chordWave:'sawtooth',motif:[0,null,null,null,4,null,null,null,5,null,4,null,2,null,null,null],long:1,drone:1},
+  /* 6 Реестр — клавесин с хором: короткие щипки, минор, хоровой пэд в конце такта */
+  6:{bpm:96,scale:'min',chords:[[0,2,4],[3,5,0],[0,2,4],[4,6,1]],pulse:0,vol:.5,lead:'harpsi',bass:'triangle',motif:[0,null,2,null,4,2,0,null,-1,0,2,null,4,2,0,null],drone:1,choir:1},
+  /* 7 Изнанка — приглушённая, фригийский лад, шёпот: мотив почти без ритма, низкие тона */
+  7:{bpm:64,scale:'phry',chords:[[0,1,3],[0,1,3],[5,0,2],[0,1,3]],pulse:0,vol:.4,lead:'sine',bass:'sine',motif:[0,null,1,null,0,null,-2,null,1,null,0,null,-1,null,0,null],drone:1,long:1,whisper:1},
+  /* 8 Журнал — терминальные клики и тяжёлый бас: пилообразный лид, стаккато, гармонический минор */
+  8:{bpm:108,scale:'hmin',chords:[[0,2,4],[0,-2,-4],[0,2,4],[-1,1,3]],pulse:2,vol:.6,lead:'sawtooth',bass:'sawtooth',motif:[0,0,null,-1,0,2,null,0,-1,null,-2,0,null,-1,0,null],tick:1,stomp:1,hat:1,stacc:1},
+  /* 9 Синий экран — гул, ломающийся на ходу: хроматика, глиссандо-сбои, дрон */
+  9:{bpm:88,scale:'chrom',chords:[[0,2,4],[1,3,5],[0,2,4],[3,5,0]],pulse:0,vol:.5,lead:'sine',bass:'sine',motif:[0,1,null,4,null,1,0,null,5,4,null,1,0,null,null,null],glitch:1,drone:1},
+  /* 10 Нулевая точка — все темы прошлых глав сразу: мотив собран из кусков первых глав (см. MEDLEY) */
+  10:{bpm:110,scale:'dor',chords:[[0,2,4],[3,5,0],[4,6,1],[0,2,4]],pulse:2,vol:.6,lead:'triangle',bass:'sawtooth',motif:[0,null,2,4,0,2,3,2,0,null,-1,0,2,null,5,4],echo:1,hat:1,medley:1}
  };
  /* боссы: описание из story.js — у каждого свой лад, темп, тембр, мотив */
  const BOSS={
