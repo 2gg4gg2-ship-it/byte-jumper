@@ -341,7 +341,7 @@ const GameArt=(()=>{
     ctx.save();ctx.beginPath();ctx.rect(x-30,by,60,bh);ctx.clip();ctx.translate(dx,0);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55;item(ctx,gl,x,y,gy,t,H,th);ctx.restore();
     ctx.save();ctx.globalAlpha=.28+.2*cr;ctx.globalCompositeOperation='lighter';ctx.translate(-2-2*cr,0);item(ctx,gl,x,y,gy,t,H,th);ctx.restore();
     ctx.save();ctx.beginPath();ctx.rect(x-30,by,60,bh);ctx.clip();ctx.fillStyle='rgba(90,210,255,'+(.1+.1*cr).toFixed(2)+')';ctx.fillRect(x-30,by,60,bh);ctx.restore()}
-   if(cr>.35){ctx.save();ctx.font='600 6px monospace';ctx.textAlign='center';ctx.fillStyle='rgba(255,120,128,'+(.35+.3*Math.sin(t*3+it.x)).toFixed(2)+')';ctx.fillText(['null','404','???','~','0x00'][((it.x|0)%5+5)%5],x,gy-(it.big?13:10)*2-10);ctx.restore()}}
+  }
   if(k==='bug'){GameChapter.bug(ctx,x,gy,it,th,t);return true}
   if(k==='door'){const dh=64,pulse=.5+.5*Math.sin(t*3);glowDot(ctx,x,gy-dh/2,84,'#ffffff',.12+.1*pulse);ctx.save();ctx.translate(x,gy);
    ctx.fillStyle='#08080a';ctx.fillRect(-24,-dh,48,dh);const g=ctx.createLinearGradient(0,-dh,0,0);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,.04)');ctx.fillStyle=g;ctx.fillRect(-20,-dh+4,40,dh-4);
@@ -372,15 +372,36 @@ const GameArt=(()=>{
  function icon(ctx,x,y,s){ctx.save();ctx.translate(x,y);ctx.fillStyle='#f1f2f4';crystal(ctx,s);ctx.fill();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.moveTo(0,s*.1);ctx.lineTo(s*.9,-s*.2);ctx.lineTo(s*.55,s*.95);ctx.lineTo(0,s*.95);ctx.closePath();ctx.fill();ctx.restore()}
  /* герой в рамке: основной кадр Кенотафа, если картинка уже загрузилась */
  function face(ctx,x,y,s){if(typeof GameSpark!=='undefined'&&GameSpark.icon&&GameSpark.icon(ctx,x,y,s))return;ctx.fillStyle='#f1f2f4';ctx.fillRect(x-s*.3,y-s*.8,s*.6,s*.6)}
+ function goldIcon(ctx,x,y,s){ctx.save();ctx.translate(x,y);const g=ctx.createLinearGradient(-s,-s,s,s);g.addColorStop(0,'#fff3c4');g.addColorStop(.5,'#ffd44a');g.addColorStop(1,'#b8860b');ctx.fillStyle=g;crystal(ctx,s);ctx.fill();ctx.restore()}
+ /* окно в стиле старых ОС (эталон v9): синий заголовок, кнопка закрытия, светлое тело, тень; side — текст справа в заголовке */
+ function winXP(ctx,x,y,w,h,title,acc,side){
+  ctx.save();ctx.translate(x,y);
+  ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=4;ctx.shadowOffsetY=2;ctx.fillStyle='#0a3fbf';ctx.fillRect(0,0,w,h);
+  ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  const g=ctx.createLinearGradient(0,0,0,11);g.addColorStop(0,'#3d8bff');g.addColorStop(1,'#0550d8');ctx.fillStyle=g;ctx.fillRect(1,1,w-2,10);
+  ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(1,1,w-2,2);
+  ctx.font='700 7px system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#ffffff';ctx.fillText(title,5,6.5);
+  if(side){ctx.textAlign='right';ctx.fillText(side,w-14,6.5)}
+  ctx.fillStyle='#d9573b';ctx.fillRect(w-10,2.5,8,7);ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.fillText('x',w-6,6.2);
+  ctx.fillStyle='#ece6cf';ctx.fillRect(2,12,w-4,h-14);
+  ctx.fillStyle='rgba(0,0,0,.08)';for(let yy=13;yy<h-2;yy+=2)ctx.fillRect(2,yy,w-4,.5);
+  ctx.strokeStyle=acc;ctx.lineWidth=.8;ctx.strokeRect(-.4,-.4,w+.8,h+.8);
+  ctx.restore()}
+ function winHearts(ctx,x,y,S,t){
+  for(let i=0;i<(S.maxHearts||5);i++){const on=i<S.hearts,low=S.hearts===1&&on;heart(ctx,x+i*15,y,3.6);
+   ctx.fillStyle=on?(low?(Math.sin(t*8)>0?'#e03a3a':'#a81a1f'):'#e03a3a'):'#b9b4a6';ctx.fill()}}
  function hud(ctx,S,W,H,t,o){
   const f=o.f;ctx.save();
-  panel(ctx,8,8,o.hearts?168:112,60,11);
-  face(ctx,30,56,40);
-  ctx.textAlign='left';
-  if(o.hearts)hearts(ctx,60,26,S,t);
-  icon(ctx,o.hearts?66:34,50,7);ctx.fillStyle='#f1f2f4';ctx.font='700 15px '+o.font;ctx.fillText(String(S.bytes),o.hearts?78:46,55);
-  ctx.fillStyle='#9a9ca3';ctx.font='600 11px '+o.font;ctx.textAlign='right';ctx.fillText(String(S.score),o.hearts?166:106,54);
-  if(S.combo>=10){cham(ctx,118,38,30,16,5);ctx.fillStyle=C.red;ctx.fill();ctx.fillStyle='#fff';ctx.font='800 11px '+o.font;ctx.textAlign='center';ctx.fillText('×2',133,50)}
+  /* слева: окно «ЖИЗНИ» с сердцами; в режиме без сердец — окно «ИСКРА» с лицом */
+  const lw=o.hearts?112:84;
+  winXP(ctx,8,8,lw,34,o.hearts?'ЖИЗНИ':'ИСКРА','#9fe3ff');
+  if(o.hearts)winHearts(ctx,21,30,S,t);else face(ctx,8+lw/2,30,14);
+  /* справа: окно «БАЙТЫ» с золотым ромбом; счёт — в заголовке окна */
+  const bw=108,bx=W-64-bw;/* левее кнопки паузы (.gm-pb: 44 px от правого края, 12 px отступ) */
+  winXP(ctx,bx,8,bw,34,'БАЙТЫ','#9fe3ff',String(S.score));
+  goldIcon(ctx,bx+14,25,6);
+  ctx.save();ctx.fillStyle='#1b2430';ctx.font='700 15px '+o.font;ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(String(S.bytes||0).padStart(3,'0'),bx+bw-8,29);ctx.restore();
+  if(S.combo>=10){cham(ctx,bx-38,38,30,16,5);ctx.fillStyle=C.red;ctx.fill();ctx.fillStyle='#fff';ctx.font='800 11px '+o.font;ctx.textAlign='center';ctx.fillText('×2',bx-23,50)}
   /* название уровня по центру под верхним рядом */
   ctx.textAlign='center';ctx.font='700 11px '+o.font;ctx.fillStyle='rgba(241,242,244,.8)';ctx.fillText(String(o.label).toUpperCase(),W/2,86);
   ctx.fillStyle='rgba(241,242,244,.25)';const tw=Math.min(W*.4,String(o.label).length*3.6+6);ctx.fillRect(W/2-tw-70,82,70,1);ctx.fillRect(W/2+tw,82,70,1);
@@ -451,4 +472,4 @@ const GameArt=(()=>{
  function errPops(ctx,W,gy,sx,t,sd,n){
   for(let i=0;i<n;i++){const k=(i+sd)%2,span=W+240,x=(((i*197+sd*61)-sx*.2+t*6)%span+span)%span-120,y=gy*(.36+.26*hs(i*5+sd))+Math.sin(t*.8+i)*2;
    glowDot(ctx,x+58,y+23,70,'#3d7bff',.2);blit(ctx,'err|'+k,x,y,116,46,q=>errWin(q,k))}}
- return{theme,bg,voidFill,seg,item,shadow,parts,hud,arenaHud,arenaBg,plat,joy,jump,rejectBtn,glowDot,cham,panel,rgba,hs,TH,C,SC,WH}})();
+ return{theme,bg,voidFill,seg,item,shadow,parts,hud,arenaHud,arenaBg,plat,joy,jump,rejectBtn,glowDot,cham,panel,rgba,hs,TH,C,SC,WH,errPops}})();

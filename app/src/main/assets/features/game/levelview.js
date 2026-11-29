@@ -78,14 +78,11 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
    ctx.restore();return}
   /* шипы «битых файлов» и блок, который едет по рельсам (уровни 31+) */
   /* лазер: предупреждение пунктиром, вспышка — яркий луч; падающий блок: метка на земле, потом блок */
-  if(k==='laser'){const ph=((S.t+it.ph)%it.per+it.per)%it.per;const L0=x-it.w,L1=x+it.w;
-   if(it.act){glow(ctx,x,gy-it.h-9,it.w*1.2,C.red,.7);ctx.fillStyle=C.red;ctx.fillRect(L0,gy-it.h-9,it.w*2,18)}
-   else if(ph<1.1){ctx.globalAlpha=.4+.4*Math.sin(t*20);ctx.fillStyle=C.red;ctx.fillRect(L0,gy-it.h-1,it.w*2,2);ctx.globalAlpha=1}
+  if(k==='laser'){const ph=((S.t+it.ph)%it.per+it.per)%it.per,st=it.act?'on':(ph<1.1?'warn':'off');
+   glow(ctx,x,gy-it.h-9,it.w*(it.act?1.2:.6),C.red,it.act?.7:.2);
+   GameChapter.bus(ctx,x,gy,th,it.w,-it.h-9,st,t);
    return}
-  if(k==='saw'){glow(ctx,x,gy-9,26,'#9fe3ff',dark?.4:.2);ctx.save();ctx.translate(x,gy-9);ctx.rotate(t*14);
-   ctx.fillStyle='#2b3a4a';ctx.beginPath();ctx.arc(0,0,10,0,TAU);ctx.fill();ctx.strokeStyle='#cfe9ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,10,0,TAU);ctx.stroke();
-   ctx.fillStyle=C.red;for(let i=0;i<6;i++){ctx.rotate(TAU/6);ctx.beginPath();ctx.moveTo(8,-2.5);ctx.lineTo(13,0);ctx.lineTo(8,2.5);ctx.fill()}
-   ctx.fillStyle='#e8f6ff';ctx.beginPath();ctx.arc(0,0,3,0,TAU);ctx.fill();ctx.restore();return}
+  if(k==='saw'){glow(ctx,x,gy-9,26,'#9fe3ff',dark?.4:.2);GameChapter.cooler(ctx,x,gy-9,th,t,true,14,.76);return}
   if(k==='drop'){const ph=((S.t+it.ph)%it.per+it.per)%it.per,wn=it.fast?.5:.8;
    if(ph<wn){ctx.globalAlpha=.5;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,gy+1,16,4,0,0,TAU);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=C.red;ctx.strokeRect(x-13,gy-26-0,26,26);ctx.globalAlpha=.4;ctx.strokeRect(x-13,gy-26,26,26);ctx.globalAlpha=1;return}
    if(!it.act)return;
@@ -93,11 +90,10 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   if(k==='spike'&&KICK>0)glow(ctx,x,gy-8,16+8*KICK,C.red,.35*KICK);
   if(k==='spike'){GameChapter.spike(ctx,x,gy,it,th,t,dark);return}
   if(k==='mov'){glow(ctx,x,gy-15,40,C.red,dark?.45:.25);ctx.fillStyle='#16161a';ctx.fillRect(x-10,gy-30,20,30);ctx.fillStyle=C.red;ctx.fillRect(x-10,gy-30,20,2);ctx.fillRect(x-10,gy-2,20,2);ctx.fillStyle='#8a8c93';ctx.fillRect(x-1,gy-22,2,14);return}
-  if(k==='proj'){glow(ctx,x,y,24,C.red,.5);ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*9)*.12);ctx.fillStyle='#e8e9ec';ctx.fillRect(-10,-7,20,14);ctx.fillStyle='#5a5c63';ctx.fillRect(-7,-3,11,2);ctx.fillRect(-7,1,8,2);ctx.fillStyle=C.red;ctx.beginPath();ctx.arc(6,3,3,0,TAU);ctx.fill();ctx.restore();return}
+  if(k==='proj'){glow(ctx,x,y,22,C.red,.45);GameChapter.proj(ctx,x,y,th,t);return}
   if(k==='hop'){const e=GameEngine.hopE(S,it),by=gy-e;
-   ctx.globalAlpha=.3;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,gy+1,10*(1-e/140),3,0,0,TAU);ctx.fill();
-   glow(ctx,x,by-12,28,'#ffffff',.2);ctx.globalAlpha=.85;ctx.fillStyle='#d4d6db';ctx.beginPath();ctx.moveTo(x-9,by);ctx.lineTo(x-9,by-14);ctx.quadraticCurveTo(x,by-28,x+9,by-14);ctx.lineTo(x+9,by);ctx.lineTo(x+4,by-4);ctx.lineTo(x,by);ctx.lineTo(x-4,by-4);ctx.closePath();ctx.fill();
-   ctx.fillStyle=C.red;ctx.fillRect(x-5,by-15,3,4);ctx.fillRect(x+2,by-15,3,4);ctx.globalAlpha=1;return}
+   ctx.globalAlpha=.3;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,gy+1,10*(1-e/140),3,0,0,TAU);ctx.fill();ctx.globalAlpha=1;
+   glow(ctx,x,by-12,28,'#9fe3ff',.2);GameChapter.ram(ctx,x,by,th,t);return}
   if(k==='gate'){const st=GameEngine.gateSt(S,it),h=it.hh;
    ctx.fillStyle='#8a8c93';ctx.fillRect(x-12,gy-h-8,5,h+8);ctx.fillRect(x+7,gy-h-8,5,h+8);ctx.fillRect(x-14,gy-h-10,28,3);
    if(st===2){glow(ctx,x,gy-h/2,40,C.red,.45);ctx.fillStyle=C.red;ctx.fillRect(x-7,gy-h,14,h);ctx.fillStyle='rgba(5,5,6,.5)';for(let j=4;j<h;j+=10)ctx.fillRect(x-7,gy-j,14,3)}
@@ -203,7 +199,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   const th=GameArt.theme('level',o.Lv),C=GameArt.C;PE.PX=S.px;
   KICK=o.kick||0;   /* удар бита передаёт экран (game.js): рисование не знает про музыку */
   ctx.setTransform(o.dpr*o.sc,0,0,o.dpr*o.sc,0,0);
-  GameChapter.bg(ctx,W,H,gy,S.x,t,th,q);extra(ctx,S,W,H,gy,t,ch);
+  GameChapter.bg(ctx,W,H,gy,S.x,t,th,q);if(q>.5)GameArt.errPops(ctx,W,gy,S.x,t,ch%2,2);GameChapter.retro(ctx,W,H,gy,t,th,q);extra(ctx,S,W,H,gy,t,ch);GameChapter.ambient(ctx,W,gy,S.x,t,th,q);
   chasers(ctx,S,W,H,gy,t);
   lagzones(ctx,S,W,H,gy,t);
   /* потолок: линия поверх, когда Кенотаф идёт по нему (портал-инвертор) */
