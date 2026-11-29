@@ -15,11 +15,12 @@ c('облик: выбор не выходит за открытые', GF.look({l
 c('облик: переключение по кругу', GF.nextLook({lfs:[1,2,3,4,5],st:{},look:0})===1&&GF.nextLook({lfs:[1,2,3,4,5],st:{},look:1})===0);
 c('облик: базовый без фильтра', GF.lookFilter({lfs:[],st:{}})==='none');
 c('облик: всего 19 при 45 Потеряшках и 45 звёздах', GF.unlocked({lfs:Array.from({length:45},(_,i)=>i+1),st:st3(45)})===19);
-/* погоня (0.18.0): настоящий преследователь — предмет 'chase' (токен ch), он на 12, 15, 18 (Тень) и 22, 25, 28 (Сбой); уровни 1–10 — эталон, без него */
+/* погоня (0.18.1): один преследователь — стена Сбоя (предмет 'chase', токен ch glitch) на 22, 25, 28; уровни 1–10 — эталон, без него. Тени-копии больше нет */
 const chaseLevels=[];for(let L=1;L<=29;L++)if(GL.DEF[L]&&GL.DEF[L].seq.includes('ch:'))chaseLevels.push(L);
-c('погоня только на 12, 15, 18, 22, 25, 28', chaseLevels.join()==='12,15,18,22,25,28');
+c('погоня только на 22, 25, 28 (стена Сбоя)', chaseLevels.join()==='22,25,28');
+c('тени-копии в коде нет: ни одного ch с kind, кроме glitch', Object.keys(GL.DEF).every(L=>!/ch:(?!glitch)/.test(GL.DEF[L].seq)));
 c('погони нет на уровнях 1–9 (эталон)', [1,2,3,4,5,6,7,8,9].every(L=>!GL.DEF[L].seq.includes('ch:')));
-c('погоня: главы 2 и 3 получили разных преследователей (Тень и Сбой)', GE.create({mode:'level',L:12,seed:1,W:360,H:640}).items.some(i=>i.t==='chase'&&i.kind==='shadow')&&GE.create({mode:'level',L:22,seed:1,W:360,H:640}).items.some(i=>i.t==='chase'&&i.kind==='glitch'));
+c('погоня: на 22 стоит стена Сбоя (kind glitch)', GE.create({mode:'level',L:22,seed:1,W:360,H:640}).items.some(i=>i.t==='chase'&&i.kind==='glitch'));
 /* bot.slice очищает S.ev после каждого шага, поэтому считаем событие сразу после GE.step */
 let lands=0;const step0=GE.step;GE.step=function(S,dt,a){step0.call(GE,S,dt,a);lands+=S.ev.filter(e=>e==='land').length};
 for(const L of [4,5,6,7,8,9]){
@@ -33,7 +34,7 @@ GE.step=step0;
 c('посадка на платформу быстрее порога даёт событие land (уровни 4–9)', lands>0);
 /* погоня в движке: мир в точке теста, один преследователь, герой на земле */
 function mk(){const S=GE.create({mode:'level',L:1,seed:1,W:360,H:640});S.items=[];S.pits=[];S.plats=[];S.genX=Infinity;S.target=1e9;S.door=1e9;S.hearts=5;S.p.inv=0;return S}
-const chaser=(S,o)=>{const pw=S.x+S.px;const it=Object.assign({t:'chase',kind:'shadow',a:pw-10,b:pw+9000,x:pw,h:24,rate:.5,body:20,on:0},o||{});S.items.push(it);return it};
+const chaser=(S,o)=>{const pw=S.x+S.px;const it=Object.assign({t:'chase',kind:'glitch',a:pw-10,b:pw+9000,x:pw,h:40,rate:.45,body:40,on:0},o||{});S.items.push(it);return it};
 {const S=mk(),pw=S.x+S.px,it=chaser(S);GE.step(S,1/60,{});
  c('погоня: стартует, когда герой проходит её отметку a, и встаёт на CHASE_GAP=300 позади', it.on===1&&Math.abs((S.x+S.px-it.x)-300)<6)}
 {const S=mk(),it=chaser(S);it.a=S.x+S.px+500;GE.step(S,1/60,{});
@@ -48,7 +49,7 @@ const chaser=(S,o)=>{const pw=S.x+S.px;const it=Object.assign({t:'chase',kind:'s
  c('погоня: кончился отрезок — пропадает', it.dead===1)}
 {const S=mk(),it=chaser(S,{on:1,x:0});GE.step(S,1/60,{});it.x=S.x+S.px+10;const lost=S.lost;GE.step(S,1/60,{});
  c('погоня: когда отстала далеко, не бьёт сзади через экран', S.lost===lost)}
-/* рисунок погони на макете холста: предупреждение слева, Тень — силуэт, Сбой — стена до высоты касания */
+/* рисунок погони на макете холста: предупреждение слева, стена Сбоя — до высоты касания */
 const LVS=fs.readFileSync(path.join(__dirname,'../../app/src/main/assets/features/game/levelview.js'),'utf8');
 const chasersSrc=LVS.slice(LVS.indexOf('function chasers(ctx,S,W,H,gy,t)'),LVS.indexOf('\n function draw(ctx,S,o)'));
 const chasers=new Function('GameArt',chasersSrc+';return chasers')({C:{red:'#ff2a3a'}});
@@ -56,9 +57,17 @@ function paint(S,it){const ctx={globalAlpha:1,fillStyle:'',rects:[],fillRect(x,y
  S.items=[it];chasers(ctx,S,S.W,S.H,S.gy,1.2);return ctx.rects}
 {const S=mk();const pw=S.x+S.px;const it=chaser(S,{on:0});
  c('рисунок: до старта погони ничего не рисуется', paint(S,it).length===0)}
-{const S=mk(),it=chaser(S,{on:1,kind:'shadow',x:S.x+S.px-5});const r=paint(S,it);
- c('рисунок: Тень у спины — силуэт 20×24 у ног', r.some(q=>q[2]===20&&q[3]===24&&Math.abs(q[1]-(S.gy-24))<1))
+{const S=mk(),it=chaser(S,{on:1,x:S.x+S.px-5});const r=paint(S,it);
  c('рисунок: предупреждение у левого края, пока гонится', r.some(q=>q[0]===0&&q[2]===60))}
-{const S=mk(),it=chaser(S,{on:1,kind:'glitch',h:40,x:S.x+S.px-5});const r=paint(S,it);
+{const S=mk(),it=chaser(S,{on:1,x:S.x+S.px-5});const r=paint(S,it);
  c('рисунок: стена Сбоя поднята ровно до высоты касания (40 px)', r.some(q=>q[3]===40&&Math.abs(q[1]-(S.gy-40))<1))}
+/* зона лага (0.18.1): дымка рисуется только на отрезке зоны, видимом на экране */
+const lagzones=new Function('GameArt',chasersSrc+';return lagzones')({C:{red:'#ff2a3a'}});
+function paintLag(S,it){const ctx={globalAlpha:1,fillStyle:'',rects:[],fillRect(x,y,w,h){this.rects.push([x,y,w,h])},createLinearGradient(){return{addColorStop(){}}},beginPath(){},fill(){}};
+ S.items=[it];lagzones(ctx,S,S.W,S.H,S.gy,1.2);return ctx.rects}
+{const S=mk();const pw=S.x+S.px;const r=paintLag(S,{t:'lagz',a:pw+100,b:pw+250});
+ const haze=r.filter(q=>q[2]===150);
+ c('рисунок: зона лага 150 px рисует дымку ровно на её отрезке', haze.length>=1&&Math.abs(haze[0][0]-(pw+100-S.x))<1)}
+{const S=mk();const pw=S.x+S.px;const r=paintLag(S,{t:'lagz',a:pw-500,b:pw-100});
+ c('рисунок: зона позади героя не рисуется', r.length===0)}
 console.log('ИТОГ: '+ok+' ок, '+bad+' провалов');process.exit(bad?1:0);

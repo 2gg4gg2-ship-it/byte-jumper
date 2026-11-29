@@ -81,5 +81,20 @@ const gy=world([]).gy,PH=GE.PH,CEIL=GE.CEIL,PADV=GE.PADV;
  for(const v of [900,1500,2500])for(const off of [0,7,15,23,31,39]){S.p.y=gy-PH-300-off;S.p.vy=v;S.p.on=false;S.p.stand=null;S.hearts=9;const h0=S.hearts;
   let sunk=0;for(let i=0;i<40;i++){GE.step(S,DT,{});if(S.ev.includes('fall'))sunk=1;if(S.p.y>gy-PH+2)sunk=1;S.ev.length=0}
   c('падение со скоростью '+v+' (сдвиг '+off+'): стоит на полу, не телепортирован, без урона',S.p.on&&Math.abs(S.p.y-(gy-PH))<1&&S.hearts===h0&&!sunk)}}
+/* 0.18.1 зона лага (токен Lg): внутри зоны герой проходит 0.7 пути за то же время; снаружи — полный ход; зона лежит в уровне 34 */
+const mk=(items)=>world(items,false);
+{
+ const S1=mk([]),pw1=S1.x+S1.px;
+ const S2=mk([{t:'lagz',x:pw1-100,a:pw1-100,b:pw1+1000}]);
+ const x1=S1.x,x2=S2.x;GE.step(S1,DT,{});GE.step(S2,DT,{});S1.ev.length=0;S2.ev.length=0;
+ const d1=S1.x-x1,d2=S2.x-x2;
+ c('лаг: внутри зоны герой проходит 0.7 пути ('+(d2/d1).toFixed(3)+')',d1>0&&Math.abs(d2/d1-0.7)<1e-6)}
+{const pwA=0;const S1=mk([]),pw1=S1.x+S1.px;
+ const S2=mk([{t:'lagz',x:pw1+500,a:pw1+500,b:pw1+1500}]);
+ const x1=S1.x,x2=S2.x;GE.step(S1,DT,{});GE.step(S2,DT,{});
+ c('лаг: до зоны (впереди 500 px) ход полный',Math.abs((S2.x-x2)-(S1.x-x1))<1e-9)}
+{const L34=GE.create({mode:'level',L:34,seed:1,W:360,H:640});
+ const z=L34.items.filter(i=>i.t==='lagz').map(i=>Math.round(i.b-i.a));
+ c('уровень 34: две зоны лага 900 и 800 px ('+z.join('/')+')',z.length===2&&z[0]===900&&z[1]===800)}
 console.log('\nИТОГ: '+ok+' ок, '+bad.length+' провалов'+(bad.length?': '+bad.join('; '):''));
 if(bad.length)process.exitCode=1;

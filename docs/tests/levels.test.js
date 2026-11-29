@@ -38,14 +38,16 @@ for(const W of [360,412]){const S=GE.create({mode:'level',L:2,seed:1,W,H:640});S
  const T=GE.create({mode:'level',L:19,seed:1,W:360,H:640});T.wt=.1;const bin=T.items.find(i=>i.t==='bin');T.items=[{t:'bin',x:T.x+T.px+5,h:20}];GE.step(T,.016,{});c('контейнер сбрасывает вес',T.wt===0)}
 /* чекпоинт лечит, запись показывается */
 {const S=GE.create({mode:'level',L:13,seed:1,W:360,H:640});S.hearts=3;S.items=[{t:'cp',x:S.x+S.px+2,h:20},{t:'lore',x:S.x+S.px+2,h:30,text:'x'}];GE.step(S,.016,{});c('чекпоинт +1 сердце, запись открывается',S.hearts===4&&S.note&&S.note.kind==='lore')}
+/* зона лага (0.18.1, токен Lg): внутри неё герой идёт на 0.7 хода; тесты времени прихода учитывают её так же, как tA в levels.js и lagF в engine.js */
+const LAGF=(items,px,xx)=>items.some(i=>i.t==='lagz'&&xx+px>=i.a&&xx+px<i.b)?0.7:1;
 /* ворота и прыгуны: у прихода игрока состояние устойчиво (≥ 0,5 с до смены) */
-{let okg=true;for(const L of LV){const S=GE.create({mode:'level',L,seed:1,W:360,H:640});for(const g of S.items.filter(i=>i.t==='gate')){let t=0,xx=0;const P=S.P,x=g.x-S.px;while(xx<x){const v=Math.min(P.v0+P.acc*xx,P.vmax);xx+=5;t+=5/v}
+{let okg=true;for(const L of LV){const S=GE.create({mode:'level',L,seed:1,W:360,H:640});for(const g of S.items.filter(i=>i.t==='gate')){let t=0,xx=0;const P=S.P,x=g.x-S.px;while(xx<x){const v=Math.min(P.v0+P.acc*xx,P.vmax)*LAGF(S.items,S.px,xx);xx+=5;t+=5/v}
    const cyc=(t+g.ph)%g.per;const edge=Math.min(Math.abs(cyc-g.open),Math.abs(cyc),Math.abs(cyc-g.per));if(edge<.5)okg=false}}
  c('ворота: к приходу игрока состояние не меняется ±0,5 с',okg)}
 /* «неточный игрок»: тап у края с ошибкой по месту, цепочки платформ проходятся при любой ошибке в диапазоне */
 {let all=true,fails=[];for(const L of LV){const S0=GE.create({mode:'level',L,seed:1,W:360,H:640});
   for(const pit of S0.pits.filter(p=>p.retry))for(const e1 of [0,10,20,30])for(const e2 of [14,22,30,40]){
-   const S=GE.create({mode:'level',L,seed:1,W:360,H:640});S.items=S.items.filter(i=>i.t==='door');S.x=pit.a-200;let t=0,xx=0;const P=S.P;while(xx<pit.a-200){const v=Math.min(P.v0+P.acc*xx,P.vmax);xx+=5;t+=5/v}S.t=t;
+   const S=GE.create({mode:'level',L,seed:1,W:360,H:640});S.items=S.items.filter(i=>i.t==='door');S.x=pit.a-200;let t=0,xx=0;const P=S.P;while(xx<pit.a-200){const v=Math.min(P.v0+P.acc*xx,P.vmax)*LAGF(S0.items,S0.px,xx);xx+=5;t+=5/v}S.t=t;
    let n=0;while(n<900&&!S.over&&S.lost===0&&S.x+S.px<pit.b+60){const pw=S.x+S.px;let pr=false;
     if(S.p.on){if(S.p.stand){if(pw>=S.p.stand.cx+S.p.stand.w-e2||(S.p.stand.tone==='stale'&&S.p.stand.fs===1))pr=true}else if(pw>=pit.a-e1&&pw<pit.b)pr=true}
     GE.step(S,1/60,{pressed:pr,down:false});n++}

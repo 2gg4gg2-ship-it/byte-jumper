@@ -169,29 +169,33 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
    ctx.save();ctx.fillStyle='#ffd34d';ctx.font='700 10px monospace';ctx.textAlign='center';
    for(let i=1;i<10;i++){const s=i/10,y=gy-pt.H*4*s*(1-s)-6;ctx.globalAlpha=.4+.3*Math.sin(t*4-i*.6);ctx.fillText(i%2?'1':'0',sx+s*pt.R,y)}
    ctx.restore()}}
- /* погоня (0.18.0): преследователь — предмет 'chase' (логика в engine.js: chaseIt), рисунок только по его полям.
-    Тень (глава 2) — тёмный силуэт Кенотаф с красными глазами и двумя бледными копиями за спиной; стена Сбоя (глава 3) — глитч-стена от пола до высоты касания.
-    Слева краснеет предупреждение, когда он близко: видно, что гонится, даже когда он за экраном. */
+ /* погоня (0.18.1): единственный преследователь — стена Сбоя (предмет 'chase', логика engine.js chaseIt). Ползёт от левого края к спине героя;
+    высота и толщина берутся из предмета. Слева краснеет предупреждение, когда она близко: видно, что гонится, даже когда она за экраном. Тень-копия убрана. */
  function chasers(ctx,S,W,H,gy,t){
-  const pw=S.x+S.px,C=GameArt.C;
+  const pw=S.x+S.px;
   for(const it of S.items){
    if(it.t!=='chase'||!it.on||it.dead)continue;
    const gap=pw-it.x,near=Math.max(0,Math.min(1,1-gap/420)),fx=it.x-S.x;
    if(near>0){const g=ctx.createLinearGradient(0,0,60,0);g.addColorStop(0,'rgba(255,42,58,'+(.5*near).toFixed(3)+')');g.addColorStop(1,'rgba(255,42,58,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(0,0,60,H)}
    if(fx<-80||fx>W+20)continue;
-   if(it.kind==='glitch'){
-    const back=fx-it.body,top=gy-it.h;
-    const g=ctx.createLinearGradient(back,0,fx,0);g.addColorStop(0,'rgba(255,42,58,0)');g.addColorStop(1,'rgba(255,42,58,.55)');
-    ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(back,top,it.body,it.h);
-    for(let y=top,r=0;y<gy;y+=8,r++){const sh=Math.sin(t*13+r*1.7)*(r%5===0?9:2);ctx.globalAlpha=r%3===0?.45:.2;ctx.fillStyle='#ffffff';ctx.fillRect(back+sh,y,it.body,2)}
-    ctx.globalAlpha=.85;ctx.fillStyle='#ff2a3a';ctx.fillRect(fx-2,top,2,it.h);ctx.globalAlpha=1;
-   }else{
-    /* Тень: две бледные копии отстают на 8 и 16 px, сам силуэт 20×24 — по высоте касания */
-    for(const [dx,al] of [[-16,.1],[-8,.2]]){ctx.globalAlpha=al;ctx.fillStyle=C.red;ctx.fillRect(fx-20+dx,gy-24,20,24)}
-    ctx.globalAlpha=.9;ctx.fillStyle='#05050a';ctx.fillRect(fx-20,gy-24,20,24);
-    ctx.globalAlpha=.6+.4*Math.abs(Math.sin(t*9));ctx.fillStyle=C.red;ctx.fillRect(fx-16,gy-17,3,3);ctx.fillRect(fx-8,gy-17,3,3);
-    ctx.globalAlpha=1;
-   }
+   const back=fx-it.body,top=gy-it.h;
+   const g=ctx.createLinearGradient(back,0,fx,0);g.addColorStop(0,'rgba(255,42,58,0)');g.addColorStop(1,'rgba(255,42,58,.55)');
+   ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(back,top,it.body,it.h);
+   for(let y=top,r=0;y<gy;y+=8,r++){const sh=Math.sin(t*13+r*1.7)*(r%5===0?9:2);ctx.globalAlpha=r%3===0?.45:.2;ctx.fillStyle='#ffffff';ctx.fillRect(back+sh,y,it.body,2)}
+   ctx.globalAlpha=.85;ctx.fillStyle='#ff2a3a';ctx.fillRect(fx-2,top,2,it.h);ctx.globalAlpha=1;
+  }
+  ctx.globalAlpha=1}
+ /* зона лага (токен Lg, 0.18.1): дымка над полом на всю длину зоны и плывущие точки. Видно, где герой идёт медленнее (engine.js lagF) */
+ function lagzones(ctx,S,W,H,gy,t){
+  for(const it of S.items){
+   if(it.t!=='lagz')continue;
+   const x0=Math.max(0,it.a-S.x),x1=Math.min(W,it.b-S.x);
+   if(x1<=x0)continue;
+   const g=ctx.createLinearGradient(0,gy-H*.35,0,gy);g.addColorStop(0,'rgba(140,150,170,0)');g.addColorStop(1,'rgba(140,150,170,.28)');
+   ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(x0,gy-H*.35,x1-x0,H*.35);
+   ctx.fillStyle='rgba(220,226,235,.5)';
+   const span=Math.max(1,x1-x0);
+   for(let k=0;k<12;k++){const px=x0+((k*97+t*40*(1+k%3))%span),py=gy-20-((k*53)%(H*.3));ctx.globalAlpha=.25+.2*Math.sin(t*3+k);ctx.fillRect(px,py,2,2)}
   }
   ctx.globalAlpha=1}
  function draw(ctx,S,o){
@@ -201,6 +205,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   ctx.setTransform(o.dpr*o.sc,0,0,o.dpr*o.sc,0,0);
   GameChapter.bg(ctx,W,H,gy,S.x,t,th,q);extra(ctx,S,W,H,gy,t,ch);
   chasers(ctx,S,W,H,gy,t);
+  lagzones(ctx,S,W,H,gy,t);
   /* потолок: линия поверх, когда Кенотаф идёт по нему (портал-инвертор) */
   if(S.p.flip){ctx.fillStyle='rgba(241,242,244,.55)';ctx.fillRect(0,GameEngine.CEIL-2,W,2)}
   GameArt.voidFill(ctx,W,H,gy,th,t);

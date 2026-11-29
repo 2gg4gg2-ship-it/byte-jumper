@@ -13,6 +13,8 @@ const GameEngine=(()=>{
  const CEIL=70,PADV=780;
  /* погоня (токен ch в levels.js): преследователь отстаёт на CHASE_GAP px и догоняет героя со скоростью rate·скорость относительно героя (он быстрее героя на (1+rate)); прыжок над ним успевает, когда он проносится под героем. CHASE_PASS — на сколько он должен проскочить героя, чтобы отстать снова */
  const CHASE_GAP=300,CHASE_BODY=20,CHASE_PASS=10;
+ /* зона лага (токен Lg): внутри скорость героя ×LAG_F (0.7 — «на 30% медленнее») */
+ const LAG_F=0.7;
  /* гравитация при удержании: растёт от HG к 1 плавно (степень 4) за время HMAX, без ступеньки в конце (раньше 0,42 → 1 скачком, и героя «роняло» у вершины: скачок 1102 px/с², теперь 11).
     Высоты те же (подбор перебором, docs/tests/parkour.test.js): тап 65,6; удержание 0,1 с 92,2 (было 92,3); полное 123,2 (было 123,8); в воздухе 0,772 с (было 0,769). Выше прежнего не бывает: уровни не упрощаются. hold = сколько осталось от HMAX */
  const gMul=h=>{const u=1-h/HMAX;return HG+(1-HG)*Math.pow(u<0?0:u>1?1:u,4)};
@@ -126,6 +128,8 @@ function echoSpawn(S){
  S.items.push({t:'bug',x,h:0,big:false,echo:1})}
 /* погоня: касание спиной (it.body — толщина назад), пока герой стоит ниже верха преследователя (it.h), — удар (сердце) и отскок назад на CHASE_GAP;
    перепрыгнул — он проносится под героем и отстаёт снова; отрезок кончился — отстаёт насовсем. Рисует levelview.js */
+/* скорость внутри зоны лага; вне зон 1 */
+function lagF(S){const pw=S.x+S.px;for(const it of S.items)if(it.t==='lagz'&&pw>=it.a&&pw<it.b)return LAG_F;return 1}
 function chaseIt(S,it,dt,pw,px0,px1,py1){
  if(it.dead)return;
  if(!it.on){if(pw<it.a)return;it.on=1;it.x=pw-CHASE_GAP}
@@ -141,7 +145,7 @@ function step(S,dt,inp){
   if(p.zip)S.speed*=1.25;if(S.boost>0)S.speed*=1.4;S.boost=Math.max(0,(S.boost||0)-dt);
   /* конец уровня: камера останавливается, когда дверь целиком в правом углу экрана, и Кенотаф сам идёт к двери */
   if(lv){
-   if(!S.locked){S.x+=S.speed*dt;const endX=S.door-(S.W-58);if(S.x>=endX){S.x=endX;S.locked=true}}
+   if(!S.locked){S.x+=S.speed*dt*lagF(S);const endX=S.door-(S.W-58);if(S.x>=endX){S.x=endX;S.locked=true}}
    else S.px+=S.speed*.8*dt}
   else S.x+=S.speed*dt;
   if(S.mode==='endless')S.d=clamp(.25+S.x/20000,.25,1),S.P=prm(S.d);
@@ -205,6 +209,7 @@ function step(S,dt,inp){
   for(const it of S.items){
     if(it.decoy)continue;/* ложный блок: только картинка, не бьёт */
    const k=it.t;
+   if(k==='lagz')continue;
    if(k==='chase'){chaseIt(S,it,dt,pw,px0,px1,py1);continue}
    /* потолочные баги и шипы (после портала-инвертора): бьют, только когда Кенотаф идёт по потолку */
    if(it.ceil){if(p.flip){const hh=k==='spike'?12:22,w=k==='spike'?7:9;if(px1>it.x-w&&px0<it.x+w&&py0<CEIL+hh&&py1>CEIL)hit(S,it)}continue}
@@ -276,7 +281,7 @@ function step(S,dt,inp){
     if(px1>it.x-w&&px0<it.x+w&&py1>Yb-h&&py0<Yb)hit(S,it)}}
   /* зоны босса: красная полоса на земле, жжёт только когда горит */
   for(const it of S.items)if(it.t==='zone'&&it.age>1.2&&it.age<2.4&&p.y+PH>=gy-6&&Math.abs(it.x-pw)<it.w/2+PW/2)hit(S,it);
-  S.items=S.items.filter(it=>(!it.dead||it.t==='lost')&&(it.t==='mm'?it.x+it.w>S.x-80:it.t==='chase'?true:it.x>S.x-80)&&!(it.t==='zone'&&it.age>2.6));
+  S.items=S.items.filter(it=>(!it.dead||it.t==='lost')&&(it.t==='mm'?it.x+it.w>S.x-80:it.t==='chase'?true:it.t==='lagz'?it.b>S.x-80:it.x>S.x-80)&&!(it.t==='zone'&&it.age>2.6));
   S.pits=S.pits.filter(q=>q.b>S.x-80);
   if(lv&&S.locked&&!S.over){
    const dx=S.door-S.x;S.doorOpen=Math.max(0,Math.min(1,1-(dx-S.px-24)/150));
