@@ -95,8 +95,9 @@ const GameChapter=(()=>{
  function H_(gy){return gy*1.4}
  function bg(ctx,W,H,gy,sx,t,th,q){
   const ch=chOf(th),p=PAL[ch-1];gy=Math.round(gy);
+  if(ch===2){bg2(ctx,W,H,gy,sx,t,th,q);return}
   const g=ctx.createLinearGradient(0,0,0,gy);g.addColorStop(0,p.top);g.addColorStop(1,p.bot);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  ctx.save();ctx.beginPath();ctx.rect(0,0,W,gy);ctx.clip();PAINT[ch](ctx,W,H,gy,sx,t,p,q);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,gy);ctx.clip();field(ctx,W,gy,sx,t,th,q);PAINT[ch](ctx,W,H,gy,sx,t,p,q);ctx.restore();
   ctx.fillStyle=p.bot;ctx.fillRect(0,gy,W,H-gy);
   ctx.globalAlpha=1}
  /* ---------- баги: по одному облику на главу, один и тот же размер ---------- */
@@ -110,18 +111,34 @@ const GameChapter=(()=>{
  const cdot=(c,x,y,r,col,a)=>{c.save();c.globalAlpha=a==null?1:a;c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=col;c.fill();c.restore()};
  /* шип-осколок у земли (0,0): плита, две грани, блик, полоска-грань, красный кончик */
  function shard(c,K,h,w){
-  const tip=w*.15;
+  const tip=w*.15,a0=c.globalAlpha;
   const tri=()=>{c.beginPath();c.moveTo(-w,0);c.lineTo(tip,-h);c.lineTo(w,0);c.closePath()};
   c.save();
   c.fillStyle=cmetal(c,K,-w-1,0,w+1,1.6);c.fillRect(-w-1.4,-1.2,2*w+2.8,2);
   tri();c.fillStyle=cmetal(c,K,-w,-h,w,0);c.fill();
   c.beginPath();c.moveTo(tip,-h);c.lineTo(w,0);c.lineTo(tip,0);c.closePath();c.fillStyle='rgba(0,0,0,.42)';c.fill();
   c.beginPath();c.moveTo(-w*.75,-h*.3);c.lineTo(tip,-h);c.lineTo(-w*.25,-h*.2);c.closePath();c.fillStyle='rgba(255,255,255,.3)';c.fill();
-  c.beginPath();c.moveTo(-w*.4,-h*.12);c.lineTo(tip*.6,-h*.7);c.strokeStyle=K.hi;c.globalAlpha=.35;c.lineWidth=.6;c.stroke();c.globalAlpha=1;
+  c.beginPath();c.moveTo(-w*.4,-h*.12);c.lineTo(tip*.6,-h*.7);c.strokeStyle=K.hi;c.globalAlpha=a0*.35;c.lineWidth=.6;c.stroke();c.globalAlpha=a0;
   c.beginPath();c.moveTo(tip-1,-h+2.8);c.lineTo(tip,-h);c.lineTo(tip+1,-h+2.8);c.closePath();c.fillStyle=K.red;c.fill();
   tri();cedge(c,K,.9);
   c.restore()}
- function spike(c,x,gy,it,th,t,dark){
+ /* фон «лес осколков» (0.18.10): далёкие и средние шипы того же вида, что шип на полу (плита, грани, блик, красный кончик), с ореолом акцента главы и параллаксом по sx. При низком качестве (q<=.5) только средний ряд. Только рисунок */
+function field(c,W,gy,sx,t,th,q){
+ const K=kit(th);
+ for(let L=q>.5?0:1;L<2;L++){
+  const par=L?.45:.2,step=L?150:112,seed=L*7.3,off=(sx*par)%step;
+  for(let k=-1;k<=Math.ceil(W/step)+1;k++){
+   const h=L?gy*(.2+.15*rnd(k+seed)):gy*(.14+.1*rnd(k+seed)),w=(L?8:5)+rnd(k+seed+3)*4,x=k*step-off;
+   c.save();c.translate(x,gy);c.globalAlpha=L?.5:.28;
+   const gl=c.createRadialGradient(0,-h*.35,2,0,-h*.35,h*.9);gl.addColorStop(0,K.acc);gl.addColorStop(1,'rgba(0,0,0,0)');
+   c.fillStyle=gl;c.fillRect(-h,-h*1.3,h*2,h*1.3);
+   shard(c,K,h,w);
+   c.restore();
+  }
+ }
+ c.globalAlpha=1;
+}
+function spike(c,x,gy,it,th,t,dark){
   const K=kit(th),pu=.5+.5*Math.sin(t*4+x*.07);
   c.save();
   c.globalAlpha=(dark?.5:.28)+.16*pu;c.fillStyle=K.acc;c.beginPath();c.arc(x,gy-4,dark?18:12,0,TAU);c.fill();c.globalAlpha=1;
@@ -300,13 +317,23 @@ function wall(c,th,back,top,body,h,fx,gy,t){
 /* монетка (0.18.7): одного красного цвета — видна на любом фоне (вместо жёлтой и цвета главы); форма своя у каждой главы (квадрат, шестиугольник, треугольник, восьмиугольник, круг). x,y — центр */
 const COIN_SIDES=[4,6,3,8,0,5,4,6,3,0];
 function coin(c,th,x,y,t,rad){
- const n=COIN_SIDES[chOf(th)-1],r=rad||7,cy=y+Math.sin(t*4+x*.05)*1.2;
- c.save();c.beginPath();
- if(!n)c.arc(x,cy,r,0,TAU);
- else{for(let i=0;i<n;i++){const a=-Math.PI/2+i*TAU/n+(n===4?Math.PI/4:0),px=x+Math.cos(a)*r,py=cy+Math.sin(a)*r;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()}
+ const ch=chOf(th),n=COIN_SIDES[ch-1],r=rad||7,cy=y+Math.sin(t*4+x*.05)*1.2,m=ch%3;
+ const path=rr=>{c.beginPath();if(!n)c.arc(x,cy,rr,0,TAU);else{for(let i=0;i<n;i++){const a=-Math.PI/2+i*TAU/n+(n===4?Math.PI/4:0),px=x+Math.cos(a)*rr,py=cy+Math.sin(a)*rr;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()}};
+ c.save();
+ cdot(c,x,cy,r*1.5,'#ff4d57',.16);
+ path(r);
  const g=c.createLinearGradient(x-r,cy-r,x+r,cy+r);g.addColorStop(0,'#ffd6d6');g.addColorStop(.5,'#ff4d57');g.addColorStop(1,'#a3121f');
  c.fillStyle=g;c.fill();c.lineWidth=1.2;c.strokeStyle='#2a0408';c.lineJoin='round';c.stroke();
- cdot(c,x-r*.3,cy-r*.3,r*.22,'#ffffff',.9);
+ path(r*.8);c.lineWidth=.9;c.strokeStyle='rgba(255,236,236,.5)';c.stroke();
+ c.lineCap='round';c.lineWidth=1.1;c.strokeStyle='rgba(110,6,18,.8)';c.beginPath();
+ if(m===0){c.moveTo(x-r*.34,cy);c.lineTo(x+r*.34,cy);c.moveTo(x,cy-r*.34);c.lineTo(x,cy+r*.34)}
+ else if(m===1){c.moveTo(x-r*.32,cy-r*.16);c.lineTo(x,cy+r*.2);c.lineTo(x+r*.32,cy-r*.16)}
+ else{c.moveTo(x-r*.34,cy-r*.12);c.lineTo(x+r*.34,cy-r*.12);c.moveTo(x-r*.34,cy+r*.16);c.lineTo(x+r*.18,cy+r*.16)}
+ c.stroke();
+ c.beginPath();c.arc(x,cy,r*.58,Math.PI*1.1,Math.PI*1.42);c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1;c.stroke();
+ const sa=t*2.4+x*.1,ex=x+Math.cos(sa)*r*.7,ey=cy+Math.sin(sa)*r*.7;
+ cdot(c,ex,ey,.9+.3*Math.sin(t*6+x),'#ffffff',.6);
+ cdot(c,x-r*.32,cy-r*.32,r*.14,'#ffffff',.95);
  c.restore();
 }
 /* стена (wall, 0.18.7): призма главы — металл в цвете главы, без красных шевронов; по ней бежит светлая полоса и узор главы (ch%3). Контур как прежде: острие на gy-h, плечи на gy-h+12, ширина ±9 */
@@ -328,15 +355,49 @@ function wallPillar(c,th,x,gy,h,t,dark){
 }
 /* архивный житель — Потеряшка (0.18.7, вместо бледного призрака): маленький «файл» главы — тело в цвете главы, силуэт свой у каждой главы (ch%3: страница с загнутым углом, капля, кубик). Машет рукой; найденный подпрыгивает и поднимает руку. x — центр по ногам, dy/dx — сдвиги анимации */
 function resident(c,th,x,gy,t,happy,dy,dx,bl){
- const K=kit(th),m=chOf(th)%3;
- c.save();c.translate(x+dx,gy+dy);c.lineWidth=1.2;c.strokeStyle=K.ink;
- if(m===0){c.beginPath();c.moveTo(-9,-28);c.lineTo(3,-28);c.lineTo(9,-22);c.lineTo(9,0);c.lineTo(-9,0);c.closePath();c.fillStyle=cmetal(c,K,-9,-28,9,0);c.fill();c.stroke();c.beginPath();c.moveTo(3,-28);c.lineTo(3,-22);c.lineTo(9,-22);c.stroke()}
- else if(m===1){c.beginPath();c.moveTo(0,-30);c.quadraticCurveTo(11,-16,9,-7);c.quadraticCurveTo(7,0,0,0);c.quadraticCurveTo(-7,0,-9,-7);c.quadraticCurveTo(-11,-16,0,-30);c.closePath();c.fillStyle=cmetal(c,K,-9,-30,9,0);c.fill();c.stroke()}
- else{c.fillStyle=K.mid;c.fillRect(-9,-24,18,24);c.strokeRect(-9,-24,18,24);c.fillStyle=K.light;c.beginPath();c.moveTo(-9,-24);c.lineTo(-4,-29);c.lineTo(14,-29);c.lineTo(9,-24);c.closePath();c.fill();c.stroke()}
+ const K=kit(th),m=chOf(th)%3,wv=Math.sin(t*6),bob=happy?-Math.abs(Math.sin(t*9))*3:0,top=m===1?-30:-28;
+ c.save();c.translate(x+dx,gy+dy+bob);
+ cdot(c,0,-14,15,K.acc,.1);
+ c.save();c.globalAlpha=.3;c.fillStyle='#000';c.beginPath();c.ellipse(0,1,9,2.4,0,0,TAU);c.fill();c.restore();
+ c.lineWidth=1.1;c.strokeStyle=K.ink;c.lineJoin='round';c.lineCap='round';
+ c.beginPath();c.moveTo(0,top);c.lineTo(0,top-4);c.stroke();
+ cdot(c,0,top-4,1.6,K.red,1);
+ if(m===0){
+  c.beginPath();c.moveTo(-9,-27);c.lineTo(3,-27);c.lineTo(9,-21);c.lineTo(9,0);c.lineTo(-9,0);c.closePath();
+  c.fillStyle=cmetal(c,K,-9,-27,9,0);c.fill();c.stroke();
+  c.beginPath();c.moveTo(3,-27);c.lineTo(3,-21);c.lineTo(9,-21);c.stroke();
+  c.fillStyle=K.hi;c.fillRect(-7,-25,6,1.4);
+  c.fillStyle=K.light;c.globalAlpha=.7;c.fillRect(-7,-4.5,13,1.2);c.fillRect(-7,-2,9,1.2);c.globalAlpha=1;
+ }else if(m===1){
+  c.beginPath();c.moveTo(0,-30);c.quadraticCurveTo(11,-16,9,-7);c.quadraticCurveTo(7,0,0,0);c.quadraticCurveTo(-7,0,-9,-7);c.quadraticCurveTo(-11,-16,0,-30);c.closePath();
+  c.fillStyle=cmetal(c,K,-9,-30,9,0);c.fill();c.stroke();
+  c.beginPath();c.moveTo(-6,-14);c.quadraticCurveTo(-7.5,-8,-4,-4);c.strokeStyle=K.hi;c.lineWidth=1.2;c.stroke();c.strokeStyle=K.ink;c.lineWidth=1.1;
+  cdot(c,-4,-23,1.2,K.hi,.9);cdot(c,4,-26,.8,K.hi,.8);
+ }else{
+  c.fillStyle=K.mid;c.fillRect(-9,-24,18,24);c.strokeRect(-9,-24,18,24);
+  c.beginPath();c.moveTo(9,-24);c.lineTo(13,-28);c.lineTo(13,-4);c.lineTo(9,0);c.closePath();c.fillStyle=K.dark;c.fill();c.stroke();
+  c.beginPath();c.moveTo(-9,-24);c.lineTo(-5,-28);c.lineTo(13,-28);c.lineTo(9,-24);c.closePath();c.fillStyle=K.light;c.fill();c.stroke();
+  c.fillStyle=K.acc;c.fillRect(-7,-8,14,1.5);
+ }
  c.fillStyle=K.ink;c.strokeStyle=K.ink;
- if(happy){c.beginPath();c.moveTo(-5,-17);c.lineTo(-3,-20);c.lineTo(-1,-17);c.moveTo(3,-17);c.lineTo(5,-20);c.lineTo(7,-17);c.stroke();c.beginPath();c.moveTo(-4,-9);c.quadraticCurveTo(0,-5,4,-9);c.stroke()}
- else{c.fillRect(-5,-17,2,2);c.fillRect(3,-17,2,2);c.beginPath();c.moveTo(-4,-9);c.quadraticCurveTo(0,-13,4,-9);c.lineWidth=1.3;c.stroke()}
- c.strokeStyle=K.hi;c.lineWidth=1.8;c.beginPath();c.moveTo(9,-14);c.lineTo(happy?15:16,happy?-34:-20+Math.sin(t*5)*4);c.stroke();
+ if(happy){
+  c.beginPath();c.moveTo(-5,-17);c.lineTo(-3,-20);c.lineTo(-1,-17);c.moveTo(3,-17);c.lineTo(5,-20);c.lineTo(7,-17);c.stroke();
+  c.beginPath();c.moveTo(-4,-10);c.quadraticCurveTo(0,-5,4,-10);c.lineWidth=1.3;c.stroke();
+  cdot(c,-6.5,-11,1.3,K.red,.85);cdot(c,6.5,-11,1.3,K.red,.85);
+ }else{
+  c.fillRect(-5,-18,2,2.2);c.fillRect(3,-18,2,2.2);
+  c.beginPath();c.moveTo(-4,-10);c.quadraticCurveTo(0,-13,4,-10);c.lineWidth=1.3;c.stroke();
+ }
+ const limb=(p,col)=>{c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[2],p[3]);c.lineTo(p[4],p[5]);c.lineWidth=2.6;c.strokeStyle=K.ink;c.stroke();c.lineWidth=1.3;c.strokeStyle=col;c.stroke()};
+ if(happy){
+  limb([9,-14,14,-22,12,-32],K.hi);limb([-9,-14,-14,-22,-12,-32],K.hi);
+  cdot(c,12,-32,1.8,K.hi,1);cdot(c,-12,-32,1.8,K.hi,1);
+  cdot(c,-14,-38+wv*1.5,1.1,'#ffffff',.9);cdot(c,15,-40-wv*1.5,1.1,K.red,.9);
+ }else{
+  limb([-9,-12,-12,-7,-13,-2],K.light);
+  limb([9,-14,13,-18+wv*1.5,15+wv*2,-25+wv*2],K.hi);
+  cdot(c,15+wv*2,-25+wv*2,1.8,K.hi,1);
+ }
  c.restore();
 }
 /* падающий блок (drop, 0.18.7): предупреждение — пунктирная рамка главы на полу; сам блок — тяжёлый металл главы с зубьями снизу, вместо красного квадрата */
@@ -386,6 +447,7 @@ function bg2(c,W,H,gy,sx,t,th,q){
  layer(.25,gy-30,60,130,.5,1,52);
  layer(.5,gy-14,90,180,.75,2.4,44);
  c.globalAlpha=1;
+ field(c,W,gy,sx,t,th,q);
  if(q>.4){
   c.font='600 9px monospace';c.textAlign='center';
   for(let i=0;i<6;i++){const x=((i*83-sx*.4)%W+W)%W,y=gy-60-((t*14+i*37)%140),txt=i%2?'POP':'PUSH',w=c.measureText(txt).width+8;

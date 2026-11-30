@@ -192,7 +192,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   const th=GameArt.theme('level',o.Lv),C=GameArt.C;PE.PX=S.px;
   KICK=o.kick||0;   /* удар бита передаёт экран (game.js): рисование не знает про музыку */
   ctx.setTransform(o.dpr*o.sc,0,0,o.dpr*o.sc,0,0);
-  (GameChapter.chOf(th)===2?GameChapter.bg2:GameArt.bg)(ctx,W,H,gy,S.x,t,th,q);GameChapter.retro(ctx,W,H,gy,t,th,q);extra(ctx,S,W,H,gy,t,ch);GameChapter.ambient(ctx,W,gy,S.x,t,th,q);
+  GameChapter.bg(ctx,W,H,gy,S.x,t,th,q);GameChapter.retro(ctx,W,H,gy,t,th,q);extra(ctx,S,W,H,gy,t,ch);GameChapter.ambient(ctx,W,gy,S.x,t,th,q);
   chasers(ctx,S,W,H,gy,t,th);
   lagzones(ctx,S,W,H,gy,t);
   /* потолок: линия поверх, когда Кенотаф идёт по нему (портал-инвертор) */

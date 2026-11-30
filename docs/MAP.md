@@ -32,7 +32,7 @@
 - Пути `app/src/main/assets/features/game/*` нельзя менять: игру позже вернут в Kairema (`docs/RETURN_TO_KAIREMA.md`).
 
 <!-- AUTO:START -->
-Версия в сборке: **0.18.9** (versionCode 93). Файл: `app/build.gradle.kts`.
+Версия в сборке: **0.18.10** (versionCode 94). Файл: `app/build.gradle.kts`.
 
 ### Индекс файлов игры и оболочки (`app/src/main/assets`)
 
@@ -45,7 +45,7 @@
 | `features/game/boss12.js` | 227 | БОССЫ 1 и 2 по документу v3 (раздел 4): «404» в шахте из файлов и «Колосс» в башне из ярусов. |
 | `features/game/boss12view.js` | 59 | РИСОВАНИЕ БОССОВ 1–2 (боссы 404 и Колосс): только canvas, без логики. |
 | `features/game/bossart.js` | 73 | РИСУНКИ БОССОВ (0.7.1): десять тел в одной палитре: серый металл, красное око, белые блики ===== Только рисование (canvas), без логики и DOM. |
-| `features/game/chapterart.js` | 431 | chapterart.js: облик уровней по главам (слой 2, рисование). |
+| `features/game/chapterart.js` | 493 | chapterart.js: облик уровней по главам (слой 2, рисование). |
 | `features/game/core.js` | 43 | ЯДРО ИГРЫ (слой 0): фиксированный шаг, авто-качество, страж ошибок, безопасное хранилище, статистика кадров ===== Ядро ничего не знает об игре и не трогает DOM. |
 | `features/game/engine.js` | 309 | ИГРА «Байт-прыгун»: движок (чистая логика, без DOM) ===== Тут физика, уровни, генератор участков, баги, бонусы и босс «Ошибка 404». |
 | `features/game/flags.js` | 64 | СОХРАНЕНИЕ, ФЛАГИ И РЕЖИМ ПОМЕХ (слой 1, логика): только данные, без DOM, без localStorage ===== Версия сохранения 2. |
@@ -116,7 +116,7 @@
 - **`boss12.js`**: `clamp` L7, `rng` L8, `create` L11, `say` L25, `BY` L28, `buildShaft` L29, `buildTower` L45, `hit` L54, `fall` L57, `over` L62, `addWarn` L63, `pushPlayer` L64, `movePlayer` L67, `trackStand` L92, `tickPlats` L96, `bossPos` L102, `shard` L105, `step1` L110, `tierY` L155, `PHASE2` L156, `step2` L157, `popBlock` L212, `step` L218, `layout` L222, `reject` L224
 - **`boss12view.js`**: `draw` L5
 - **`bossart.js`**: `box` L7, `grad` L11, `glow` L12, `eyeGlow` L13, `slit` L14, `draw` L15
-- **`chapterart.js`**: `wr` L8, `rnd` L9, `chOf` L10, `H_` L95, `bg` L96, `cmix` L105, `kit` L106, `cmetal` L108, `cedge` L109, `cdot` L110, `shard` L112, `tri` L114, `spike` L124, `motif` L132, `box` L134, `bar` L135, `bug` L179, `dart` L187, `proj` L195, `cooler` L197, `bus` L212, `ram` L236, `ambient` L246, `retro` L259, `layer` L377
+- **`chapterart.js`**: `wr` L8, `rnd` L9, `chOf` L10, `H_` L95, `bg` L96, `cmix` L106, `kit` L107, `cmetal` L109, `cedge` L110, `cdot` L111, `shard` L113, `tri` L115, `motif` L149, `box` L151, `bar` L152, `bug` L196, `dart` L204, `proj` L212, `cooler` L214, `bus` L229, `ram` L253, `ambient` L263, `retro` L276, `path` L321, `limb` L391, `layer` L438
 - **`core.js`**: `level` L11, `settle` L12, `tick` L13, `dprFor` L23, `steps` L25, `frame` L28, `guard` L31, `fatal` L34, `resetErrors` L35
 - **`engine.js`**: `gMul` L22, `mul` L28, `clamp` L29, `prm` L31, `levelD` L34, `target` L35, `create` L36, `byte` L52, `place` L53, `gen` L55, `inPit` L80, `solid` L81, `nearMiss` L84, `hit` L88, `lose` L94, `fall` L96, `pts` L104, `bossStep` L106, `pOn` L118, `gateSt` L120, `hopE` L122, `platStep` L123, `stars` L297, `dist` L298, `spdAt` L301, `pointers` L302
 - **`flags.js`**: `isObj` L11, `uniqInts` L12, `glitchMode` L14, `migrate` L18, `choose` L44, `starsOf` L50, `unlocked` L51, `look` L52, `lookFilter` L54, `lookName` L55, `nextLook` L56, `fixable` L57, `nextMode` L58, `fxQuality` L60
