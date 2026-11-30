@@ -21,6 +21,7 @@ const GameMenu=(()=>{
   gear:'<g fill="currentColor">'+teeth()+'<path fill-rule="evenodd" d="M12 6.3a5.7 5.7 0 100 11.4 5.7 5.7 0 000-11.4zm0 3.4a2.3 2.3 0 110 4.6 2.3 2.3 0 010-4.6z"/></g>',
   play:'<path d="M7.5 4.6v14.8L19.8 12z" fill="currentColor"/>',
   folder:'<path d="M3 6.6A1.6 1.6 0 014.6 5h4.1l2.1 2.3h8.6A1.6 1.6 0 0121 8.9V18a1.6 1.6 0 01-1.6 1.6H4.6A1.6 1.6 0 013 18z" fill="currentColor"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   infinity:'<path d="M12 12c-1.6-2.4-3.2-3.8-5-3.8a3.8 3.8 0 100 7.6c1.8 0 3.4-1.4 5-3.8zm0 0c1.6 2.4 3.2 3.8 5 3.8a3.8 3.8 0 100-7.6c-1.8 0-3.4 1.4-5 3.8z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/>',
   book:'<path d="M5 4.8A1.8 1.8 0 016.8 3H19v15.5H6.8A1.8 1.8 0 005 20.3z" fill="currentColor"/><path d="M5 20.3A1.8 1.8 0 006.8 21H19v-2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 7.6h6.5M9 10.8h6.5" stroke="rgba(21,28,44,.55)" stroke-width="1.5" stroke-linecap="round"/>',
   doc:'<path d="M6 2.8h8.2L19 7.6V21H6z" fill="currentColor"/><path d="M14 2.8v5h5" fill="rgba(21,28,44,.35)"/><path d="M9 12h7M9 15.2h7M9 18.4h4.5" stroke="rgba(21,28,44,.55)" stroke-width="1.5" stroke-linecap="round"/>',
@@ -95,7 +96,7 @@ const GameMenu=(()=>{
   b.onclick=()=>shell(b.closest('.mn-root'),c);return b}
  function grid(c){
   const g=mk('div','mn-grid');
-  g.append(btn(c.T('Уровни'),'folder','',c.levels,'M-01'),btn(c.T('Бесконечный'),'infinity','',c.endless,'M-02'),
+  g.append(btn(c.T('Уровни'),'folder','',c.levels,'M-01'),btn(c.T('Бесконечный'),'infinity','',c.endless,'M-02'),btn(c.T('Забег дня'),'bolt','',c.daily,'M-05'),
    btn(c.T('История'),'book','',c.history,'M-03'),btn('Архив · '+(c.sv.lfs.length),'doc','',c.archive,'M-04'),shellBtn(c));
   return g}
  /* строка состояния: звук и режим помех (обновляется после настроек) */

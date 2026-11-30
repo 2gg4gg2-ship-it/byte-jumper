@@ -180,6 +180,8 @@ const GameChapter=(()=>{
   const K=kit(th),ch=chOf(th),R=it.big?13:10,j=Math.sin(t*14+it.x)*1,pu=.5+.5*Math.sin(t*5+it.x),s=2*R/24;
   c.save();c.globalAlpha=.25+.2*pu;c.fillStyle=K.acc;c.beginPath();c.arc(x+j,gy-R-1,R*1.9,0,TAU);c.fill();c.globalAlpha=1;
   c.translate(x+j,gy);c.scale(s,s);motif(c,K,ch);
+  /* хмурится, когда Кенотаф рядом (it.ang 0..1): две наклонённые брови над мотивом, без текста */
+  if(it.ang>.02){c.globalAlpha=Math.min(1,it.ang);c.strokeStyle=K.red;c.lineWidth=2.2;c.lineCap='round';c.beginPath();c.moveTo(-9,-31);c.lineTo(-3,-28);c.moveTo(9,-31);c.lineTo(3,-28);c.stroke()}
   c.restore()}
  /* бросок: стрелка с плавниками и красным сердечником, в цветах главы */
  function dart(c,K,t){

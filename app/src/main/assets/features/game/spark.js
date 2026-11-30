@@ -19,7 +19,7 @@ const GameSpark=(()=>{
  function put(ctx,n,fx,sx,sy,al){const f=ATL.f[n];if(!f||!ok)return false;const k=DH/ATL.th;ctx.save();if(al!=null)ctx.globalAlpha*=al;ctx.scale((fx||1)*k*(sx||1),k*(sy||1));
   if(f.length>6){const i=+n[1],dx=-(f[6]-EYEX),dy=-(HEAD+BOB[i])-f[5];ctx.drawImage(GameSpark_img,f[0],f[1],f[2],f[3],dx,dy,f[2],f[3])}/* бег: голова в одной точке, плавный подъём */
   else ctx.drawImage(GameSpark_img,f[0],f[1],f[2],f[3],-f[4],-f[3],f[2],f[3]);ctx.restore();return true}
- function state(S){return S._sp||(S._sp={hearts:S.hearts,bytes:S.bytes,tel:0,ph:1,on:true,landT:-9,hurtT:-9,emo:null,emoT:-9,parts:[],face:1,t0:S.t,after:null})}
+ function state(S){return S._sp||(S._sp={hearts:S.hearts,bytes:S.bytes,tel:0,ph:1,on:true,landT:-9,sqT:-9,hurtT:-9,emo:null,emoT:-9,parts:[],face:1,t0:S.t,after:null})}
  /* частицы урона: светлые осколки разлетаются от героя на 0,5 с; героя они не двигают */
  function burst(m){for(let i=0;i<10;i++){const a=-1.2+i*.26+Math.random()*.2;m.parts.push({x:6,y:-16,vx:Math.cos(a)*(40+Math.random()*50),vy:Math.sin(a)*(40+Math.random()*50)-10,l:.5})}}
  function emo(m,n,t,len){m.emo=n;m.emoT=t+len}
@@ -54,11 +54,13 @@ const GameSpark=(()=>{
   if(S.hearts<m.hearts){m.hurtT=t;burst(m);m.after=S.hearts===1?'sad':null}m.hearts=S.hearts;
   if(S.bytes>m.bytes&&(arena||S.bytes%10===0))emo(m,'h',t,.55);m.bytes=S.bytes;
   if(arena&&S.boss.phase>m.ph)emo(m,'a',t,.8);if(arena)m.ph=S.boss.phase;
-  if(p.on&&!m.on)m.landT=t;m.on=p.on;
+  if(p.on&&!m.on){m.landT=t;m.sqT=t}m.on=p.on;
   if(Math.abs(p.vx||0)>1)m.face=p.vx>0?1:-1;
   if(win&&!m.won){m.won=1;emo(m,'h',t,99)}
   const hurt=t-m.hurtT,hit=hurt>=0&&hurt<.45;let name,fx=1;
-  const foot=E.PH/2+1;ctx.translate(0,foot);ctx.scale(HS,HS);
+  /* сплющивание при приземлении (0.18.4) и вытягивание в прыжке и падении */
+  const foot=E.PH/2+1,ld=t-m.sqT,sq=ld<.12?(1-ld/.12)*.2:0,st=p.on?0:p.vy<-150?.09:p.vy>150?.05:0;
+  ctx.translate(0,foot);ctx.scale(HS*(1+sq)*(1-st*.8),HS*(1-sq)*(1+st));
   if(form>0&&has('e'+form)){name='e'+form;fx=arena?m.face:1}/* эволюция: один кадр */
   else{
    const dist=arena?Math.abs(p.vx||0)*dt:S.speed*dt;m.run=(m.run||0)+dist;

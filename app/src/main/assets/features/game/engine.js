@@ -77,6 +77,12 @@ const LANDV=300;  /* посадка быстрее этого (px/s) — соб�
  /* ---------- столкновения ---------- */
  const inPit=(S,x)=>S.pits.some(p=>x>=p.a&&x<=p.b);
  const solid=(S,pw)=>!inPit(S,pw-FOOT)||!inPit(S,pw+FOOT);
+ /* опасное сближение (0.18.4): Кенотаф прошёл впритирку к шипу или врагу и не задел: бонус очков и сигнал (game.js: замедление) */
+ const NEAR_K=['spike','bug','saw','proj','mov','hop'];
+ function nearMiss(S,it,w,h,Yb,px0,px1,py0,py1){
+  const sep=Math.max(it.x-w-px1,px0-it.x-w,Yb-h-py1,py0-Yb);
+  if(it.nm||sep<0||sep>=8)return;
+  it.nm=1;pts(S,12);S.nearT=S.t;S.ev.push('near')}
  function hit(S,it){
   const p=S.p;
   if(p.inv>0)return;
@@ -278,7 +284,7 @@ function step(S,dt,inp){
     else if(k==='wall'){h=it.hh}
     else if(k==='hop'){w=9;h=22;Yb=gy-hopE(S,it)}
     else if(k==='gate'){if(gateSt(S,it)!==2)continue;h=it.hh}
-    if(px1>it.x-w&&px0<it.x+w&&py1>Yb-h&&py0<Yb)hit(S,it)}}
+    if(px1>it.x-w&&px0<it.x+w&&py1>Yb-h&&py0<Yb)hit(S,it);else if(NEAR_K.includes(k))nearMiss(S,it,w,h,Yb,px0,px1,py0,py1)}}
   /* зоны босса: красная полоса на земле, жжёт только когда горит */
   for(const it of S.items)if(it.t==='zone'&&it.age>1.2&&it.age<2.4&&p.y+PH>=gy-6&&Math.abs(it.x-pw)<it.w/2+PW/2)hit(S,it);
   S.items=S.items.filter(it=>(!it.dead||it.t==='lost')&&(it.t==='mm'?it.x+it.w>S.x-80:it.t==='chase'?true:it.t==='lagz'?it.b>S.x-80:it.x>S.x-80)&&!(it.t==='zone'&&it.age>2.6));

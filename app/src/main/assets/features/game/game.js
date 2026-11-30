@@ -29,12 +29,16 @@ function load(){let raw={};try{raw=JSON.parse(GameCore.store.read(KEY)||'{}')}ca
    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
  const SFX={jump:()=>beep(300,.12,'sine',.03,560),byte:()=>beep(900,.06,'triangle',.05),gold:()=>{beep(900,.08,'triangle',.06);setTimeout(()=>beep(1350,.1,'triangle',.06),70)},
   tap:()=>beep(900,.04,'sine',.02,700),ui:()=>beep(1100,.035,'sine',.02,880),pauseOn:()=>beep(620,.14,'sine',.04,300),pauseOff:()=>beep(300,.14,'sine',.04,620),
-  hit:()=>beep(160,.22,'sawtooth',.07,60),shield:()=>beep(300,.16,'sine',.07,120),die:()=>beep(220,.4,'sawtooth',.08,40),power:()=>beep(520,.14,'sine',.06,1040),
+  hit:()=>beep(160,.22,'sawtooth',.07,60),near:()=>beep(1400,.035,'sine',.018,1900),shield:()=>beep(300,.16,'sine',.07,120),die:()=>beep(220,.4,'sawtooth',.08,40),power:()=>beep(520,.14,'sine',.06,1040),
   fix:()=>{beep(600,.08,'triangle',.07);setTimeout(()=>beep(900,.12,'triangle',.07),60)},win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16,'triangle',.07),i*110)),
   found:()=>{beep(700,.08,'triangle',.07);setTimeout(()=>beep(1050,.14,'triangle',.07),70)},lore:()=>beep(560,.18,'sine',.06,840),
   shot:()=>beep(200,.1,'square',.03,140),warn:()=>beep(440,.12,'square',.03),phase:()=>beep(330,.3,'sawtooth',.06,660)};
 document.addEventListener('pointerdown',e=>{const t=e.target&&e.target.closest?e.target.closest('button'):null;if(t&&!t.disabled&&!t.closest('.gm-play'))SFX.ui()},{passive:true,capture:true});
  const buzz=n=>{try{if(sv.snd&&navigator.vibrate)navigator.vibrate(n)}catch(e){}};
+/* вибро-отклик (0.18.4): короткий стук при приземлении и байте, нарастающий сигнал перед атакой босса */
+const VIB={land:6,gold:12,near:4,warn:[15,40,25,40,40]};
+/* дата числом: «забег дня» одинаковый у всех в этот день */
+const dayKey=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
  /* ---------- экраны ---------- */
 const chapterOf=n=>Math.min(10,Math.ceil(((n|0)||1)/10));
 function enter(b){b.classList.remove('gm-enter');void b.offsetWidth;b.classList.add('gm-enter')}
@@ -58,7 +62,7 @@ function enter(b){b.classList.remove('gm-enter');void b.offsetWidth;b.classList.
   const nx=sv.u,isB=nx%10===0;
   const play=()=>{const run=()=>start(b,isB?'boss':'level',nx);if(sv.seen)run();else{sv.seen=true;save();GameStoryUI.read(b,GameStory.prologue,run)}};
   GameMenu.render(b,{sv,T,save,sfx:()=>SFX.byte(),music:on=>GameMusic.setEnabled(on),back:()=>cur.querySelector('[data-bk]').click(),play,setForm,
-   levels:()=>levels(b),endless:()=>start(b,'endless',1),archive:()=>archive(b),history:()=>{GameMusic.play('menu',chapterOf(sv.u));GameStoryUI.book(b,sv.bosses|0,()=>menu(b),sv)}})}
+   levels:()=>levels(b),endless:()=>start(b,'endless',1),daily:()=>start(b,'endless',1,{daily:true}),archive:()=>archive(b),history:()=>{GameMusic.play('menu',chapterOf(sv.u));GameStoryUI.book(b,sv.bosses|0,()=>menu(b),sv)}})}
  /* Архив жителей: Потеряшки, найденные на уровнях (по одному на уровень) */
  function archive(b){
   b.textContent='';b.classList.add('bp-pg');GameMusic.play('menu',chapterOf(sv.u));
@@ -108,7 +112,8 @@ function levels(b){
    mk('div','bp-foot','[INFO] дальше: уровень '+sv.u+' · восстановлено '+now+' / 27'));
   enter(b)}
 /* ---------- игра ---------- */
- function start(b,mode,Lv){
+ function start(b,mode,Lv,opt){
+  const dayRun=opt&&opt.daily?{seed:dayKey()}:null;
   b.classList.remove('bp-lv','bp-pg');
   if(!cur)return;
   GameMusic.lock(true);GameMusic.play(mode==='boss'?'boss'+Math.round(Lv/10):'play',chapterOf(Lv));
@@ -118,7 +123,7 @@ function levels(b){
   const pb=mk('button','gm-pb');pb.type='button';pb.setAttribute('aria-label',T('Пауза'));pb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>';
   wrap.append(cv,pb);b.append(wrap);if(cur)cur.classList.add('gm-fs');
   const ctx=cv.getContext('2d');
-  let stillN=0,ax=0,frz=false,stk=null,introOn=false,introLv=false,S=null,raf=0,last=0,acc=0,slowUntil=0,flashAt=-1e9,down=false,press=false,paused=false,ended=false,sc=1,dpr=1,col={},ov=null,gone=false,hint=3;
+  let stillN=0,ax=0,frz=false,stk=null,introOn=false,introLv=false,S=null,raf=0,last=0,acc=0,slowUntil=0,slowF=.4,flashAt=-1e9,down=false,press=false,paused=false,ended=false,sc=1,dpr=1,col={},ov=null,gone=false,hint=3;
   const cs=()=>{const s=getComputedStyle(cur||document.documentElement);const g=n=>s.getPropertyValue(n).trim();col={bg:g('--bg')||'#0B0B0C',s1:g('--s1')||'#131315',s2:g('--s2')||'#1C1C1F',line:g('--line')||'#2B2B2F',tx:g('--tx')||'#EDEDEF',tx2:g('--tx2')||'#9A9AA2',err:g('--err')||'#e0262b'};col.font=getComputedStyle(document.body).fontFamily||'sans-serif'};
   function size(){
    const r=wrap.getBoundingClientRect(),w=Math.max(200,r.width),h=Math.max(200,r.height);
@@ -129,7 +134,7 @@ function levels(b){
   const lvOpt={Lv,mode,get col(){return col},font:null,fx:()=>fxDraw(ctx,S.W,S.H,S.t,col)};
   cur._S=()=>S;
   function reset(){
-   closeOv();cs();const z=size();GameCore.settle();stillN=0;S=mode==='boss'?GameArena.create({W:z.W,H:z.H,id:Lv/10,seed:(Date.now()&0xffff)||7,bytes:sv.b}):E.create({mode,L:Lv,W:z.W,H:z.H});S.ab={double:GameAbilities.opened(sv.bosses).includes('double'),fall:GameAbilities.opened(sv.bosses).includes('fall')};ax=0;frz=false;stk=null;acc=0;last=0;ended=false;paused=false;down=false;press=false;hint=3;
+   closeOv();cs();const z=size();GameCore.settle();stillN=0;S=mode==='boss'?GameArena.create({W:z.W,H:z.H,id:Lv/10,seed:(Date.now()&0xffff)||7,bytes:sv.b}):E.create({mode,L:Lv,W:z.W,H:z.H,seed:dayRun?dayRun.seed:undefined});S.ab={double:GameAbilities.opened(sv.bosses).includes('double'),fall:GameAbilities.opened(sv.bosses).includes('fall')};ax=0;frz=false;stk=null;acc=0;last=0;ended=false;paused=false;down=false;press=false;hint=3;
    if(mode==='boss'&&!introOn){introOn=true;paused=true;intro()}
    if(mode==='level'&&!introLv){introLv=true;paused=true;lvIntro()}
    if(!raf)raf=requestAnimationFrame(loop)}
@@ -149,7 +154,7 @@ function levels(b){
    closeOv();ov=mk('div','gm-ov');const card=mk('div','gm-card');card.append(mk('h3','',title));
    lines.forEach(t=>card.append(mk('p','',t)));
    const row=mk('div','gm-row');buttons.forEach(x=>row.append(x));card.append(row);ov.append(card);wrap.append(ov)}
-  function pauseInfo(){return mode==='endless'?T('Бесконечный режим'):mode==='boss'?T('Босс главы')+' '+(Lv/10):T('Глава')+' '+chapterOf(Lv)+' · '+T('Уровень')+' '+Lv}
+  function pauseInfo(){return dayRun?T('Забег дня'):mode==='endless'?T('Бесконечный режим'):mode==='boss'?T('Босс главы')+' '+(Lv/10):T('Глава')+' '+chapterOf(Lv)+' · '+T('Уровень')+' '+Lv}
   function pause(on){
    if(ended||!S)return;paused=on;GameMusic.duck(on);SFX[on?'pauseOn':'pauseOff']();
    if(on){overlay(T('Пауза'),[pauseInfo()],[btn(T('Продолжить'),()=>pause(false),'pri'),btn(T('Заново'),reset),btn(T('В меню'),()=>{stop();cur._inPlay=false;menu(b)},'ghost')]);
@@ -162,12 +167,15 @@ function levels(b){
    if(mode==='boss'&&win){sv.boss=true;sv.bosses=Math.max(sv.bosses|0,Lv/10);sv.u=Math.max(sv.u,Math.min(100,Lv+1))}
    if(mode==='level'&&win&&S.found&&!sv.lfs.includes(Lv)){sv.lfs.push(Lv);sv.lf=sv.lfs.length}
    if(mode==='endless')sv.best=Math.max(sv.best,S.score);
+   if(mode==='level'&&S.over==='dead'&&S.x+S.px>200){sv.gh=sv.gh||{};sv.gh[Lv]=Math.round(S.x+S.px)}
+   if(dayRun){if(!sv.daily||sv.daily.d!==dayRun.seed)sv.daily={d:dayRun.seed,best:0};sv.daily.best=Math.max(sv.daily.best,S.score)}
    save();
    if(mode==='boss'&&win&&Lv===100){setTimeout(()=>{if(!gone)finale()},450);return}
    const lines=[T('Очки')+': '+S.score,T('Байты')+': '+S.bytes];
    if(GameFlags.unlocked(sv)>lk0)lines.push('Новый облик Кенотафа: '+GameFlags.lookName(GameFlags.unlocked(sv)-1));
    if(mode!=='boss')lines.push(T('Путь')+': '+E.dist(S)+' м');
    if(mode==='endless')lines.push(T('Рекорд')+': '+sv.best);
+   if(dayRun)lines.push(T('Рекорд дня')+': '+sv.daily.best);
    if(mode==='level'&&win&&typeof GameLevels!=='undefined'&&GameLevels.LOST[Lv]){const lo=GameLevels.LOST[Lv];
     if(S.found)lines.push('Найден житель: '+lo[0]+' «'+lo[1]+'»');
     else lines.push(sv.lfs.includes(Lv)?'Житель этого уровня уже в Архиве.':'На уровне прячется Потеряшка: бледный баг с «!». Приземлись на него сверху.')}
@@ -195,9 +203,9 @@ function levels(b){
    if(!last)last=ts;const raw=ts-last;let dt=Math.min(raw/1000,.05);GameCore.frame(raw||16.7);if(!paused&&!ended&&GameCore.tick(raw)){size();stillN=0}last=ts;
    if(GameCore.fatal()){paused=true;raf=0;overlay(T('Сбой'),[T('Игра остановлена из-за ошибки. Прогресс сохранён.')],[btn(T('В меню'),()=>{GameCore.resetErrors();stop();menu(b)},'pri')]);return}
    if(!paused&&!ended){GameCore.guard(()=>{
-    acc+=dt*(performance.now()<slowUntil?.4:1);let n=0;
+    acc+=dt*(performance.now()<slowUntil?slowF:1);let n=0;
     while(acc>=1/60&&n<6){if(S.arena)GameArena.step(S,1/60,{ax,down,pressed:press,frz});else E.step(S,1/60,{down,pressed:press});press=false;acc-=1/60;n++;
-     for(const e of S.ev){if(e==='found'){slowUntil=performance.now()+200;flashAt=performance.now()}if(SFX[e])SFX[e]();if(e==='hit'||e==='die')buzz(e==='die'?60:30)}S.ev.length=0;
+     for(const e of S.ev){if(e==='found'){slowUntil=performance.now()+200;slowF=.4;flashAt=performance.now()}if(e==='near'){slowUntil=performance.now()+110;slowF=.6}if(SFX[e])SFX[e]();if(VIB[e])buzz(VIB[e]);if(e==='hit'||e==='die')buzz(e==='die'?60:30)}S.ev.length=0;
      if(S.over){finish();break}}
     if(hint>0)hint-=dt});}
    /* на паузе и после конца картинка не меняется: перерисовываем раз в 6 кадров (10 к/с) вместо 60 */
@@ -268,7 +276,7 @@ function levels(b){
    fxDraw(ctx,W,H,S.t,col)}
   function draw(){
    if(S.arena)return drawArena();
-   if(S.lv){lvOpt.dpr=dpr;lvOpt.sc=sc;lvOpt.look=GameFlags.lookFilter(sv);lvOpt.kick=typeof GameMusic!=='undefined'&&GameMusic.beatKick?GameMusic.beatKick():0;const r=GameLevelView.draw(ctx,S,lvOpt);const fa=Math.max(0,1-(performance.now()-flashAt)/250);if(fa>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.3*fa;ctx.fillStyle='#ffffff';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore()}return r}
+   if(S.lv){lvOpt.dpr=dpr;lvOpt.sc=sc;lvOpt.look=GameFlags.lookFilter(sv);lvOpt.kick=typeof GameMusic!=='undefined'&&GameMusic.beatKick?GameMusic.beatKick():0;lvOpt.ghost=mode==='level'&&sv.gh&&sv.gh[Lv]!=null?sv.gh[Lv]:null;const r=GameLevelView.draw(ctx,S,lvOpt);const fa=Math.max(0,1-(performance.now()-flashAt)/250);if(fa>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.3*fa;ctx.fillStyle='#ffffff';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore()}return r}
    const W=S.W,H=S.H,gy=S.gy,pw=S.x+E.PX;
    ctx.setTransform(dpr*sc,0,0,dpr*sc,0,0);
    const th=GameArt.theme(mode,Lv);/* свой фон и цвет у каждого уровня (art.js) */
@@ -323,7 +331,7 @@ function levels(b){
      ctx.restore()}}
    GameArt.parts(ctx,S,S.t,th,GameCore.perf.q,E);
    /* HUD */
-   GameArt.hud(ctx,S,W,H,S.t,{th,font:col.font,hearts:S.maxHearts>0,f:mode==='level'?Math.min(1,S.x/S.target):-1,label:mode==='boss'?T('Босс'):mode==='endless'?T('Бесконечный режим'):Lv+' · '+th.name});
+   GameArt.hud(ctx,S,W,H,S.t,{th,font:col.font,hearts:S.maxHearts>0,f:mode==='level'?Math.min(1,S.x/S.target):-1,label:dayRun?T('Забег дня'):mode==='boss'?T('Босс'):mode==='endless'?T('Бесконечный режим'):Lv+' · '+th.name});
    fxDraw(ctx,W,H,S.t,col)
    if(hint>0&&mode!=='boss'&&Lv<=1){ctx.globalAlpha=Math.min(1,hint);ctx.fillStyle=col.tx;ctx.textAlign='center';ctx.font='600 14px '+col.font;ctx.fillText(T('Один тап — прыжок. Держи — прыгнешь выше.'),W/2,gy+60);ctx.globalAlpha=1}}
   /* ---------- управление ---------- */

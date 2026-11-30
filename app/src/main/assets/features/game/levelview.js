@@ -67,7 +67,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
    if(k==='bug'&&dark)glow(ctx,x,gy-14,34,C.red,.5);
    if(k==='byte'&&dark)glow(ctx,x,y,30,'#ffffff',.35);
    if(k==='gold'&&KICK>0)glow(ctx,x,y,22+10*KICK,'#ffd75a',.45*KICK);
-   A().item(ctx,it,x,y,gy,t,S.H,th);
+   A().item(ctx,k==='bug'?Object.assign({},it,{ang:Math.max(0,1-Math.abs(it.x-S.x-S.px)/150)}):it,x,y,gy,t,S.H,th);
    if(k==='door'&&S.doorOpen>0){const op=S.doorOpen;glow(ctx,x,gy-32,70,'#ffffff',.25+.5*op);ctx.fillStyle='rgba(255,255,255,'+(.2+.6*op)+')';ctx.fillRect(x-20,gy-60,40,56)}
    return}
   if(k==='wall'){const h=it.hh,hw=9;glow(ctx,x,gy-h/2,h*.7,'#9fe3ff',dark?.35:.18);
@@ -194,6 +194,18 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
    for(let k=0;k<12;k++){const px=x0+((k*97+t*40*(1+k%3))%span),py=gy-20-((k*53)%(H*.3));ctx.globalAlpha=.25+.2*Math.sin(t*3+k);ctx.fillRect(px,py,2,2)}
   }
   ctx.globalAlpha=1}
+ /* голограмма прошлой смерти (0.18.4): призрак Кенотафа там, где игрок погиб в прошлый раз */
+ function ghostAt(ctx,x,gy,t,W){
+  if(x<-30||x>W+30)return;
+  ctx.save();ctx.globalAlpha=.3+.12*Math.sin(t*7);ctx.strokeStyle='#9fe3ff';ctx.fillStyle='rgba(159,227,255,.18)';ctx.lineWidth=1;
+  ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x,gy-34);ctx.lineTo(x,gy);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(x,gy-12,9,0,TAU);ctx.fill();ctx.stroke();
+  for(let y=gy-22;y<gy-2;y+=3)ctx.fillRect(x-9,y+Math.sin(t*9+y)*.6,18,1);
+  ctx.restore()}
+ /* короткое кольцо-вспышка у героя при опасном сближении (0.18.4) */
+ function nearRing(ctx,S,gy){
+  if(S.nearT==null)return;const a=(S.t-S.nearT)/.22;if(a<0||a>=1)return;
+  ctx.save();ctx.globalAlpha=(1-a)*.8;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(S.px,gy-12,14+12*a,0,TAU);ctx.stroke();ctx.restore()}
  function draw(ctx,S,o){
   const W=S.W,H=S.H,gy=S.gy,t=S.t,col=o.col,font=col.font,q=GameCore.perf.q,ch=Math.min(10,Math.ceil(o.Lv/10)),dark=!!(S.def&&S.def.dark);
   const th=GameArt.theme('level',o.Lv),C=GameArt.C;PE.PX=S.px;
@@ -213,7 +225,9 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
    for(const p2 of pits){const a=p2.a-S.x,b=p2.b-S.x;ctx.fillStyle=C.red;ctx.fillRect(a-2,gy,3,10);ctx.fillRect(b-1,gy,3,10)}}
   for(const pl of S.plats)plat(ctx,S,pl,W,gy,t);
   arcs(ctx,S,W,gy,t);
+  if(o.ghost!=null)ghostAt(ctx,o.ghost-S.x,gy,t,W);
   for(const it of S.items)if(it.t!=='tip')item(ctx,S,it,W,gy,t,font,dark,th);
+  nearRing(ctx,S,gy);
   /* игрок: тень на земле или платформе, герой из spark.js */
   const p=S.p;let sy=gy;for(const pl of S.plats){if(pl.dead||pl.k==='fake'||S.px+8<pl.cx-S.x||S.px-8>pl.cx-S.x+pl.w)continue;const ty=gy-pl.cur;if(ty>=p.y+24-4&&ty<sy)sy=ty}
   GameArt.shadow(ctx,S.px,sy,p.y,24);

@@ -14,7 +14,7 @@ with sync_playwright() as p:
     pg.goto('file://' + UI); pg.wait_for_timeout(1200)
     check('меню открывается само: заголовок «Байт-прыгун»', pg.evaluate("(document.querySelector('.mn-title')||{}).textContent") == 'Байт-прыгун')
     btns = pg.evaluate("[...document.querySelectorAll('.gm-b button')].map(x=>(x.querySelector('.mn-lbl')||x).textContent.trim()).filter(Boolean)")
-    check('в меню: Играть, Уровни, Бесконечный, История, Архив, Оболочка', len(btns) == 6 and 'Архив' in btns[4] and btns[0].startswith('Играть') and btns[1] == 'Уровни' and 'История' in btns and btns[5].startswith('Оболочка'), btns)
+    check('в меню: Играть, Уровни, Бесконечный, Забег дня, История, Архив, Оболочка', len(btns) == 7 and 'Архив' in btns[5] and btns[0].startswith('Играть') and btns[1] == 'Уровни' and 'Забег дня' in btns[3] and 'История' in btns[4] and btns[6].startswith('Оболочка'), btns)
     pg.locator('.gm-b .gm-btn').first.click(); pg.wait_for_timeout(700)
     check('первый запуск: показан пролог', pg.evaluate("!!document.querySelector('.gm-story')") and 'Сеть Кайрема' in pg.evaluate("document.querySelector('.gm-st-t').textContent"))
     for _ in range(5): pg.locator('.gm-story .gm-btn.pri').click(); pg.wait_for_timeout(120)
