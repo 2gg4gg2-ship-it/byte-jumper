@@ -4,13 +4,17 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.Color
 import android.os.Bundle
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 
 /**
- * Оболочка игры: показывает assets/index.html в WebView. Никакого моста и сети нет.
+ * Оболочка игры: показывает assets/index.html в WebView. Сети нет.
+ * Мост «Android»: exit() закрывает приложение; vibrate(ms) и pattern("a,b,c") дают вибрацию
+ * (WebView сам navigator.vibrate не отдаёт). Вибрация только если игрок включил звук/вибро.
  * Кнопка «Назад» сначала закрывает экран игры (window.__back в shim.js), и только потом приложение.
  */
 class MainActivity : Activity() {
@@ -39,6 +43,29 @@ class MainActivity : Activity() {
             fun exit() {
                 runOnUiThread { finish() }
             }
+
+            /* одна вибрация, ms от 1 до 200 */
+            @JavascriptInterface
+            fun vibrate(ms: Int) {
+                val v = vibrator() ?: return
+                try {
+                    v.vibrate(VibrationEffect.createOneShot(ms.coerceIn(1, 200).toLong(), VibrationEffect.DEFAULT_AMPLITUDE))
+                } catch (e: Exception) {
+                }
+            }
+
+            /* серия: «пауза,вибро,пауза,вибро» в миллисекундах */
+            @JavascriptInterface
+            fun pattern(p: String) {
+                val v = vibrator() ?: return
+                try {
+                    val t = p.split(",").map { it.trim().toLong().coerceIn(0L, 400L) }.toLongArray()
+                    if (t.isNotEmpty()) v.vibrate(VibrationEffect.createWaveform(t, -1))
+                } catch (e: Exception) {
+                }
+            }
+
+            private fun vibrator(): Vibrator? = getSystemService(Vibrator::class.java)
         }, "Android")
         setContentView(web)
         web.loadUrl("file:///android_asset/index.html")

@@ -32,7 +32,7 @@
 - Пути `app/src/main/assets/features/game/*` нельзя менять: игру позже вернут в Kairema (`docs/RETURN_TO_KAIREMA.md`).
 
 <!-- AUTO:START -->
-Версия в сборке: **0.18.10** (versionCode 94). Файл: `app/build.gradle.kts`.
+Версия в сборке: **0.18.11** (versionCode 95). Файл: `app/build.gradle.kts`.
 
 ### Индекс файлов игры и оболочки (`app/src/main/assets`)
 
@@ -51,7 +51,7 @@
 | `features/game/flags.js` | 64 | СОХРАНЕНИЕ, ФЛАГИ И РЕЖИМ ПОМЕХ (слой 1, логика): только данные, без DOM, без localStorage ===== Версия сохранения 2. |
 | `features/game/fx.js` | 30 | ЭФФЕКТ «ПОМЕХИ»: с каждым побеждённым боссом на экране больше глюков |
 | `features/game/game.css` | 119 | Игра «Байт-прыгун»: меню, уровни, плашка «Нет сети». Цвета только из токенов, поэтому работает в тёмной и светлой теме. |
-| `features/game/game.js` | 383 | ИГРА «Байт-прыгун»: экраны, рисование, звук, сохранение ===== Офлайн-игра внутри приложения: пока нет сети или просто для отдыха. |
+| `features/game/game.js` | 387 | ИГРА «Байт-прыгун»: экраны, рисование, звук, сохранение ===== Офлайн-игра внутри приложения: пока нет сети или просто для отдыха. |
 | `features/game/levels.js` | 275 | УРОВНИ 1–29: сценарии, у каждого уровня своя изюминка (чистая логика, без DOM) ===== Уровень = строка блоков: f плоско, b/B баг, bb два бага, W высокая стена (держи прыжо |
 | `features/game/levelview.js` | 238 | РИСОВАНИЕ УРОВНЕЙ (режим «уровень»): новые препятствия, платформы, подсказки ===== Фон, земля, байты, баги, HUD и герой берутся из GameArt / GameSpark (общий стиль 0.7.x: |
 | `features/game/menu.css` | 204 | menu.css: главное меню и экран «Уровни» в направлении «Чертёж / Синий экран» (слой 3, рисуют menu.js и game.js). |
@@ -70,8 +70,8 @@
 
 | Файл | Строк | Описание |
 |---|---|---|
-| `com/bytejumper/app/MainActivity.kt` | 64 | Оболочка игры: показывает assets/index.html в WebView. |
-| ↳ мосты JS→Kotlin | | `exit` |
+| `com/bytejumper/app/MainActivity.kt` | 91 | Оболочка игры: показывает assets/index.html в WebView. |
+| ↳ мосты JS→Kotlin | | `exit`, `vibrate`, `pattern` |
 
 ### Порядок подключения скриптов (`index.html`): важен, модули ищут друг друга по глобальным именам
 
@@ -121,7 +121,7 @@
 - **`engine.js`**: `gMul` L22, `mul` L28, `clamp` L29, `prm` L31, `levelD` L34, `target` L35, `create` L36, `byte` L52, `place` L53, `gen` L55, `inPit` L80, `solid` L81, `nearMiss` L84, `hit` L88, `lose` L94, `fall` L96, `pts` L104, `bossStep` L106, `pOn` L118, `gateSt` L120, `hopE` L122, `platStep` L123, `stars` L297, `dist` L298, `spdAt` L301, `pointers` L302
 - **`flags.js`**: `isObj` L11, `uniqInts` L12, `glitchMode` L14, `migrate` L18, `choose` L44, `starsOf` L50, `unlocked` L51, `look` L52, `lookFilter` L54, `lookName` L55, `nextLook` L56, `fixable` L57, `nextMode` L58, `fxQuality` L60
 - **`fx.js`**: `strength` L5, `glyph` L9, `draw` L10, `shake` L28
-- **`game.js`**: `mk` L11, `T` L12, `fxDraw` L16, `save` L18, `beep` L21, `buzz` L37, `open` L46, `btn` L54, `setForm` L56, `menu` L58, `play` L63, `archive` L67, `start` L114, `cs` L126, `size` L127, `reset` L135, `intro` L141, `lvIntro` L146, `closeOv` L151, `overlay` L152, `pauseInfo` L156, `pause` L157, `finish` L162, `finale` L192, `choose` L194, `loop` L200, `drawCopy` L216, `drawArena` L220, `draw` L276, `pd` L337, `pu` L338, `lp` L341, `pdA` L342, `pmA` L345, `puA` L346, `kd` L350, `ku` L352, `vis` L353, `rs` L354, `stop` L356, `hideChip` L362, `showChip` L363
+- **`game.js`**: `mk` L11, `T` L12, `fxDraw` L16, `save` L18, `beep` L21, `buzz` L37, `open` L46, `btn` L54, `setForm` L56, `menu` L58, `play` L63, `archive` L67, `start` L114, `cs` L126, `size` L127, `reset` L135, `intro` L141, `lvIntro` L146, `closeOv` L151, `overlay` L152, `pauseInfo` L156, `pause` L157, `finish` L162, `finale` L192, `choose` L194, `loop` L200, `squash` L214, `drawDust` L216, `drawCopy` L220, `drawArena` L224, `draw` L280, `pd` L341, `pu` L342, `lp` L345, `pdA` L346, `pmA` L349, `puA` L350, `kd` L354, `ku` L356, `vis` L357, `rs` L358, `stop` L360, `hideChip` L366, `showChip` L367
 - **`levels.js`**: `countObs` L137, `has` L138, `num` L139, `build` L140, `tA` L149, `mod` L150, `byte` L151, `row` L152, `arc` L153, `plat` L154
 - **`levelview.js`**: `A` L6, `lines` L8, `wrapX` L13, `extra` L15, `dashed` L26, `plat` L28, `item` L40, `juiceBack` L108, `juiceFront` L116, `arcs` L146, `chasers` L154, `lagzones` L166, `ghostAt` L179, `nearRing` L187, `draw` L190
 - **`menu.js`**: `mk` L10, `reduced` L11, `teeth` L15, `svg` L29, `fmt` L30, `btn` L32, `ib` L36, `count` L38, `info` L43, `background` L49, `chip` L52, `top` L53, `hero` L60, `stage` L62, `draw` L69, `segs` L71, `diag` L77, `playBtn` L90, `shellBtn` L92, `grid` L97, `footText` L103, `refreshFoot` L104, `sheet` L107, `close` L109, `row` L112, `sw` L113, `set` L115, `seg` L117, `upd` L119, `settings` L122, `shell` L126, `render` L139
