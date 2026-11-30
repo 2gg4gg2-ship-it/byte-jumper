@@ -68,7 +68,6 @@ function enter(b){b.classList.remove('gm-enter');void b.offsetWidth;b.classList.
   b.textContent='';b.classList.add('bp-pg');GameMusic.play('menu',chapterOf(sv.u));
   const top=mk('div','gm-lt'),back=btn('‹',()=>menu(b),'ghost sm');back.setAttribute('aria-label',T('В меню'));const hd=mk('div','bp-hd');hd.append(mk('i','','[ARCHIVE] архив жителей'),mk('h3','','Архив жителей'));top.append(back,hd);b.append(top);
   b.append(mk('p','gm-hint','На каждом уровне прячется один Потеряшка: бледный баг с «!». Приземлись на него сверху, и он станет жителем. Найдено: '+sv.lfs.length+'.'));
-  {const lk=mk('div','gm-bk'),LK=GameFlags.unlocked(sv);lk.append(mk('b','','Облик Кенотафа: '+GameFlags.lookName(GameFlags.look(sv))+' · открыто '+LK+' из '+GameFlags.LOOKS.length),mk('small','','Новый облик за каждые 5 Потеряшек и за каждые 15 звёзд.'));if(LK>1)lk.append(btn('Сменить облик',()=>{sv.look=GameFlags.nextLook(sv);save();archive(b)},'ghost sm'));b.append(lk)}
   const LO=typeof GameLevels!=='undefined'?GameLevels.LOST:{};
   Object.keys(LO).map(Number).sort((x,y)=>x-y).forEach((n,k)=>{const got=sv.lfs.includes(n),d=mk('div','gm-bk'+(got?'':' lock'));d.style.setProperty('--i',String(k));d.append(mk('b','',got?LO[n][0]+' · уровень '+n:'Уровень '+n+': ???'),mk('small','',got?'«'+LO[n][1]+'»':'Ещё не найден'));b.append(d)});
   enter(b)}
@@ -280,7 +279,7 @@ function levels(b){
    const W=S.W,H=S.H,gy=S.gy,pw=S.x+E.PX;
    ctx.setTransform(dpr*sc,0,0,dpr*sc,0,0);
    const th=GameArt.theme(mode,Lv);/* свой фон и цвет у каждого уровня (art.js) */
-   (mode==='boss'?GameArt.bg(ctx,W,H,gy,S.x,S.t,th,GameCore.perf.q):GameChapter.bg(ctx,W,H,gy,S.x,S.t,th,GameCore.perf.q));
+   GameArt.bg(ctx,W,H,gy,S.x,S.t,th,GameCore.perf.q);
    /* земля с ямами */
    const px=x=>x-S.x;
    const pits=S.pits.slice().sort((a,b)=>a.a-b.a);let cx=-10;

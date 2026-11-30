@@ -25,7 +25,7 @@ const GameLevelView=(()=>{
  /* ---------- платформы ---------- */
  function dashed(ctx,x,y,w,al){ctx.globalAlpha=al;ctx.strokeStyle='#b8bac0';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.strokeRect(x+.5,y+.5,w,12);ctx.setLineDash([]);ctx.globalAlpha=1}
 let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только рисунок */
- function plat(ctx,S,q,W,gy,t){
+ function plat(ctx,S,q,W,gy,t,th){
   let x=q.cx-S.x;const w=q.w,y=gy-q.cur;if(x>W+60||x+w<-60||q.dead)return;
   if(q.k==='fake'){dashed(ctx,x,y,w,.4);return}
   let st='',al=1,oy=0;if(S.landQ===q){const kk=(S.t-S.landT)/.14;if(kk>=0&&kk<1)oy=3.5*Math.sin(kk*Math.PI)}
@@ -33,7 +33,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   if(q.fs===1){st='warn';x+=Math.sin(t*60)*1.6}
   if(q.fs===2)al=Math.max(0,1-q.drop/160);
   if(q.tone==='stale')st='stale';else if(q.tone==='fresh')st='lit';
-  ctx.globalAlpha=al;A().plat(ctx,x,y+oy,w,10,st);
+  ctx.globalAlpha=al;GameChapter.plat(ctx,th,x,y+oy,w,10,st);
   if(KICK>0){ctx.globalAlpha=KICK*.3*al;ctx.fillStyle='#ffffff';ctx.fillRect(x,y+oy-1,w,2)}
   if(q.k==='lift'||q.k==='mv'){ctx.fillStyle='rgba(241,242,244,.7)';const m=x+w/2;if(q.k==='lift'){ctx.fillRect(m-1,y+oy-9,2,6);ctx.beginPath();ctx.moveTo(m-4,y+oy-8);ctx.lineTo(m,y+oy-13);ctx.lineTo(m+4,y+oy-8);ctx.fill()}else ctx.fillRect(m-9,y+oy-8,18,2)}
   ctx.globalAlpha=1}
@@ -54,7 +54,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   /* батут: серая плита с пружиной */
   if(k==='pad'){const w=it.w;ctx.fillStyle='#8a8c93';ctx.fillRect(x-w/2,gy-6,w,6);ctx.strokeStyle='#f1f2f4';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<4;i++){const yy=gy-8-i*4;ctx.moveTo(x-w/2+6,yy);ctx.lineTo(x+w/2-6,yy-2)}ctx.stroke();return}
   /* хрупкий блок: полупрозрачный куб с трещиной */
-  if(k==='frag'){const yT=gy-it.h-40;ctx.fillStyle='rgba(241,242,244,.12)';ctx.fillRect(x-20,yT,40,40);ctx.strokeStyle='#d4d6db';ctx.lineWidth=1.5;ctx.strokeRect(x-20,yT,40,40);ctx.beginPath();ctx.moveTo(x-6,yT+8);ctx.lineTo(x+2,yT+18);ctx.lineTo(x-2,yT+30);ctx.stroke();return}
+  if(k==='frag'){GameChapter.block(ctx,th,x,gy-it.h-40,40);return}
   /* магнитная стена: вертикальная плита 110 px с полосами */
   if(k==='mg'){const base=gy-it.h,tp=base-110;glow(ctx,x,base-55,50,'#ffffff',dark?.35:.2);ctx.fillStyle='#8a8c93';ctx.fillRect(x-7,tp,14,110);ctx.fillStyle='#16161a';for(let j=0;j<110;j+=12)ctx.fillRect(x-7,tp+j,14,2);ctx.fillStyle='#f1f2f4';ctx.fillRect(x-7,tp,14,2);return}
   /* портал-инвертор: рамка в воздухе (внутри — серый провал) */
@@ -211,7 +211,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   const th=GameArt.theme('level',o.Lv),C=GameArt.C;PE.PX=S.px;
   KICK=o.kick||0;   /* удар бита передаёт экран (game.js): рисование не знает про музыку */
   ctx.setTransform(o.dpr*o.sc,0,0,o.dpr*o.sc,0,0);
-  GameChapter.bg(ctx,W,H,gy,S.x,t,th,q);if(q>.5)GameArt.errPops(ctx,W,gy,S.x,t,ch%2,2);GameChapter.retro(ctx,W,H,gy,t,th,q);extra(ctx,S,W,H,gy,t,ch);GameChapter.ambient(ctx,W,gy,S.x,t,th,q);
+  GameArt.bg(ctx,W,H,gy,S.x,t,th,q);GameChapter.retro(ctx,W,H,gy,t,th,q);extra(ctx,S,W,H,gy,t,ch);GameChapter.ambient(ctx,W,gy,S.x,t,th,q);
   chasers(ctx,S,W,H,gy,t);
   lagzones(ctx,S,W,H,gy,t);
   /* потолок: линия поверх, когда Кенотаф идёт по нему (портал-инвертор) */
@@ -223,7 +223,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   juiceBack(ctx,S,W,gy,t,q,dark);
   if(dark){const p=S.p,g=ctx.createRadialGradient(S.px,p.y+12,30,S.px,p.y+12,200);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.86)');ctx.fillStyle=g;ctx.fillRect(0,0,W,gy);
    for(const p2 of pits){const a=p2.a-S.x,b=p2.b-S.x;ctx.fillStyle=C.red;ctx.fillRect(a-2,gy,3,10);ctx.fillRect(b-1,gy,3,10)}}
-  for(const pl of S.plats)plat(ctx,S,pl,W,gy,t);
+  for(const pl of S.plats)plat(ctx,S,pl,W,gy,t,th);
   arcs(ctx,S,W,gy,t);
   if(o.ghost!=null)ghostAt(ctx,o.ghost-S.x,gy,t,W);
   for(const it of S.items)if(it.t!=='tip')item(ctx,S,it,W,gy,t,font,dark,th);

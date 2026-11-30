@@ -262,4 +262,28 @@ const GameChapter=(()=>{
    r.fillStyle='rgba(0,0,0,'+(q>.7?.13:.07)+')';for(let y=0;y<H;y+=3)r.fillRect(0,y,W,1);
    const g=r.createRadialGradient(W/2,H*.42,H*.22,W/2,H*.5,H*.82);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.42)');r.fillStyle=g;r.fillRect(0,0,W,H)}
   c.drawImage(rc,0,0,W,H)}
- return{bg,bug,spike,chOf,PAL,retro,proj,kit,cooler,bus,ram,ambient}})();
+ /* платформа главы (0.18.5): металлическая плита в цвете главы. Узор зависит от главы (ch%3: заклёпки, штриховка, ячейки); st: warn — красная кромка, lit — светлая кромка, stale — тусклая. Только рисунок: логика и высота 10 px прежние, тело чуть глубже */
+function plat(c,th,x,y,w,h,st){
+ const K=kit(th),ch=chOf(th),H=h+4,m=ch%3;
+ c.save();c.beginPath();c.rect(x,y,w,H);c.clip();
+ c.fillStyle=cmetal(c,K,x,y,x,y+H);c.fillRect(x,y,w,H);
+ if(st==='stale'){c.fillStyle=K.deep;c.globalAlpha=.35;c.fillRect(x,y,w,H);c.globalAlpha=1}
+ c.fillStyle=st==='warn'?K.red:st==='lit'?K.hi:K.light;c.fillRect(x,y,w,2);
+ c.strokeStyle=K.dark;c.lineWidth=1;c.beginPath();
+ if(m===0){for(let i=8;i<w-4;i+=16)cdot(c,x+i,y+H*.62,1.4,K.ink,.85)}
+ else if(m===1){for(let i=-H;i<w;i+=7){c.moveTo(x+i,y+H);c.lineTo(x+i+H,y)}c.stroke()}
+ else{for(let i=12;i<w;i+=18){c.moveTo(x+i+.5,y+3);c.lineTo(x+i+.5,y+H)}}
+ c.stroke();
+ c.restore();c.save();c.beginPath();c.rect(x+.5,y+.5,w-1,H-1);cedge(c,K,1);c.restore();
+}
+/* блок «осколок» (0.18.5): непрозрачный блок 40×40 в цвете главы с трещинами; вместо прежнего полупрозрачного блока со стрелкой. Рисунок, x — центр */
+function block(c,th,x,yT,s){
+ const K=kit(th);c.save();
+ c.fillStyle=cmetal(c,K,x-s/2,yT,x+s/2,yT+s);c.fillRect(x-s/2,yT,s,s);
+ c.fillStyle=K.light;c.fillRect(x-s/2,yT,s,3);
+ c.beginPath();c.moveTo(x-6,yT+9);c.lineTo(x+2,yT+19);c.lineTo(x-3,yT+31);c.moveTo(x+2,yT+19);c.lineTo(x+11,yT+23);
+ c.strokeStyle=K.deep;c.lineWidth=1.6;c.stroke();
+ c.beginPath();c.rect(x-s/2+.5,yT+.5,s-1,s-1);cedge(c,K,1.5);
+ c.restore();
+}
+return{bg,bug,spike,chOf,PAL,retro,proj,kit,cooler,bus,ram,ambient,plat,block}})();

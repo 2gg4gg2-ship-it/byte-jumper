@@ -75,11 +75,9 @@ const GameSpark=(()=>{
   /* рывок (ускоритель или провод): бирюзовый шлейф и частицы кода позади героя */
   const dash=!arena&&((S.boost>0)||p.zip);
   if(dash||m.dp&&m.dp.length)trail(ctx,m,dash,dt,t);
-  /* свечение вокруг героя и янтарный кристалл на боку (по концепту); только вид */
+  /* свечение вокруг героя; только вид */
   ctx.save();ctx.globalCompositeOperation='lighter';{const gg=ctx.createRadialGradient(0,-18,3,0,-18,34);gg.addColorStop(0,'rgba(130,200,255,.30)');gg.addColorStop(1,'rgba(130,200,255,0)');ctx.fillStyle=gg;ctx.fillRect(-36,-54,72,72)}ctx.restore();
   const drawn=put(ctx,name,fx,1,1,null);
-  if(drawn&&!(hurt>=0&&hurt<.45)){ctx.save();const gx=-9*fx,gy2=-17,pu=.75+.25*Math.sin(t*5);ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,190,70,'+(.35*pu).toFixed(2)+')';ctx.beginPath();ctx.arc(gx,gy2,5.5,0,6.2832);ctx.fill();ctx.restore();
-   ctx.fillStyle='#ffc247';ctx.beginPath();ctx.moveTo(gx,gy2-3.4);ctx.lineTo(gx+2.4,gy2);ctx.lineTo(gx,gy2+3.4);ctx.lineTo(gx-2.4,gy2);ctx.closePath();ctx.fill()}
   if(hurt>=0&&hurt<.8||S.hearts===1&&!arena)cracks(ctx,hurt>=0&&hurt<.8?1-hurt/.8:.55,t);
   if(m.parts.length){ctx.fillStyle='#e6e8eb';for(const q of m.parts){q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=120*dt;if(q.l>0){ctx.globalAlpha=Math.min(1,q.l*3);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.l*9);ctx.fillRect(-1,-2,2,4);ctx.restore()}}ctx.globalAlpha=1;m.parts=m.parts.filter(q=>q.l>0)}
   ctx.translate(0,-foot);

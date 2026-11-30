@@ -40,8 +40,8 @@ const chaser=(S,o)=>{const pw=S.x+S.px;const it=Object.assign({t:'chase',kind:'g
 {const S=mk(),it=chaser(S);it.a=S.x+S.px+500;GE.step(S,1/60,{});
  c('погоня: до отметки a её нет в бою', it.on===0&&S.lost===0)}
 {const S=mk(),pw=S.x+S.px,it=chaser(S,{on:1,x:S.x+S.px-5});GE.step(S,1/60,{});
- c('погоня: касание спиной на земле — удар (сердце)', S.lost===1&&S.hearts===4)
- c('погоня: после удара отскакивает назад на 300 px', it.x<pw-300+6&&it.x>pw-300-40)}
+ c('погоня: касание спиной на земле — без урона (0.18.5: стена безвредна)', S.lost===0&&S.hearts===5)
+ c('погоня: стена проходит сквозь героя и не отскакивает назад на 300 px', it.x>pw-40)}
 {const S=mk(),it=chaser(S,{on:1,x:0});S.p.y=S.gy-PH-100;S.p.on=false;S.p.vy=0;S.p.stand=null;
  it.x=S.x+S.px-5;for(let i=0;i<12;i++)GE.step(S,1/60,{});
  c('погоня: прыжок над ней — без удара, она проносится и отстаёт снова', S.lost===0&&it.x<S.x+S.px-200)}

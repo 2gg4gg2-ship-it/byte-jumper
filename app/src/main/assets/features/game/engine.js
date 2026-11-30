@@ -132,7 +132,7 @@ function echoSpawn(S){
  if(S.pits.some(q=>x>q.a-50&&x<q.b+50))return;
  if(S.plats.some(q=>!q.dead&&x>q.cx-30&&x<q.cx+q.w+30))return;
  S.items.push({t:'bug',x,h:0,big:false,echo:1})}
-/* погоня: касание спиной (it.body — толщина назад), пока герой стоит ниже верха преследователя (it.h), — удар (сердце) и отскок назад на CHASE_GAP;
+/* погоня: стена безвредна (0.18.5): проходит сквозь героя, урона и отскока нет;
    перепрыгнул — он проносится под героем и отстаёт снова; отрезок кончился — отстаёт насовсем. Рисует levelview.js */
 /* скорость внутри зоны лага; вне зон 1 */
 function lagF(S){const pw=S.x+S.px;for(const it of S.items)if(it.t==='lagz'&&pw>=it.a&&pw<it.b)return LAG_F;return 1}
@@ -142,7 +142,7 @@ function chaseIt(S,it,dt,pw,px0,px1,py1){
  if(pw>it.b){it.dead=1;return}
  it.x+=S.speed*(1+it.rate)*dt;
  if(it.x>pw+CHASE_PASS){it.x=pw-CHASE_GAP;return}
- if(it.x>px0&&it.x-(it.body||CHASE_BODY)<px1&&py1>S.gy-it.h){hit(S,it);it.x=px0-CHASE_GAP}}
+ /* без урона: стена из багов проходит сквозь героя (удара и отскока нет) */}
 function step(S,dt,inp){
   if(S.over)return;
   const p=S.p,gy=S.gy,boss=S.mode==='boss',lv=S.mode==='level';
