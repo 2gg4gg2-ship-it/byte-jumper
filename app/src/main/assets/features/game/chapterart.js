@@ -297,16 +297,112 @@ function wall(c,th,back,top,body,h,fx,gy,t){
  else{for(let y=top+3;y<gy;y+=6)for(let x=back+(y*3)%5;x<fx;x+=6){c.globalAlpha=.5*(.5+.5*Math.sin(t*9+x+y));c.fillStyle=K.hi;c.fillRect(x,y,2,2)}}
  c.restore();c.save();c.globalAlpha=.9;c.fillStyle=K.hi;c.fillRect(fx-2,top,2,h);c.restore();
 }
-/* монетка главы (0.18.6, вместо золотого ромба): форма своя у каждой главы (квадрат, шестиугольник, треугольник, восьмиугольник, круг), металл в цвете главы. x,y — центр */
+/* монетка (0.18.7): одного красного цвета — видна на любом фоне (вместо жёлтой и цвета главы); форма своя у каждой главы (квадрат, шестиугольник, треугольник, восьмиугольник, круг). x,y — центр */
 const COIN_SIDES=[4,6,3,8,0,5,4,6,3,0];
 function coin(c,th,x,y,t,rad){
- const K=kit(th),n=COIN_SIDES[chOf(th)-1],r=rad||7,cy=y+Math.sin(t*4+x*.05)*1.2;
+ const n=COIN_SIDES[chOf(th)-1],r=rad||7,cy=y+Math.sin(t*4+x*.05)*1.2;
  c.save();c.beginPath();
  if(!n)c.arc(x,cy,r,0,TAU);
  else{for(let i=0;i<n;i++){const a=-Math.PI/2+i*TAU/n+(n===4?Math.PI/4:0),px=x+Math.cos(a)*r,py=cy+Math.sin(a)*r;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()}
- c.fillStyle=cmetal(c,K,x-r,cy-r,x+r,cy+r);c.fill();cedge(c,K,1.2);
- cdot(c,x-r*.3,cy-r*.3,r*.22,K.hi,.85);
+ const g=c.createLinearGradient(x-r,cy-r,x+r,cy+r);g.addColorStop(0,'#ffd6d6');g.addColorStop(.5,'#ff4d57');g.addColorStop(1,'#a3121f');
+ c.fillStyle=g;c.fill();c.lineWidth=1.2;c.strokeStyle='#2a0408';c.lineJoin='round';c.stroke();
+ cdot(c,x-r*.3,cy-r*.3,r*.22,'#ffffff',.9);
  c.restore();
+}
+/* стена (wall, 0.18.7): призма главы — металл в цвете главы, без красных шевронов; по ней бежит светлая полоса и узор главы (ch%3). Контур как прежде: острие на gy-h, плечи на gy-h+12, ширина ±9 */
+function wallPillar(c,th,x,gy,h,t,dark){
+ const K=kit(th),m=chOf(th)%3,hw=9,top=gy-h;
+ c.save();
+ const gl=c.createRadialGradient(x,gy-h/2,2,x,gy-h/2,h*.7);gl.addColorStop(0,K.acc);gl.addColorStop(1,'rgba(0,0,0,0)');
+ c.globalAlpha=dark?.35:.18;c.fillStyle=gl;c.fillRect(x-h*.7,gy-h*1.2,h*1.4,h*1.4);c.globalAlpha=1;
+ c.beginPath();c.moveTo(x-hw,gy);c.lineTo(x-hw,top+12);c.lineTo(x,top);c.lineTo(x+hw,top+12);c.lineTo(x+hw,gy);c.closePath();
+ c.fillStyle=cmetal(c,K,x-hw,0,x+hw,0);c.fill();cedge(c,K,1);
+ c.clip();
+ c.globalAlpha=.55;c.fillStyle=K.hi;c.fillRect(x-hw,gy-((t*70)%h),hw*2,3);
+ c.globalAlpha=.35;c.fillStyle=K.acc;
+ if(m===0){for(let y=top+14;y<gy;y+=9)c.fillRect(x-hw,y,hw*2,1.2)}
+ else if(m===1){for(let i=-3;i<=3;i++)c.fillRect(x+i*2.6-.5,top,1,h)}
+ else{for(let y=top+14;y<gy;y+=8)for(let i=-1;i<=1;i++)c.fillRect(x+i*4-1,y,2,2)}
+ c.globalAlpha=1;cdot(c,x,top+1,1.8,K.hi,.9);
+ c.restore();
+}
+/* архивный житель — Потеряшка (0.18.7, вместо бледного призрака): маленький «файл» главы — тело в цвете главы, силуэт свой у каждой главы (ch%3: страница с загнутым углом, капля, кубик). Машет рукой; найденный подпрыгивает и поднимает руку. x — центр по ногам, dy/dx — сдвиги анимации */
+function resident(c,th,x,gy,t,happy,dy,dx,bl){
+ const K=kit(th),m=chOf(th)%3;
+ c.save();c.translate(x+dx,gy+dy);c.lineWidth=1.2;c.strokeStyle=K.ink;
+ if(m===0){c.beginPath();c.moveTo(-9,-28);c.lineTo(3,-28);c.lineTo(9,-22);c.lineTo(9,0);c.lineTo(-9,0);c.closePath();c.fillStyle=cmetal(c,K,-9,-28,9,0);c.fill();c.stroke();c.beginPath();c.moveTo(3,-28);c.lineTo(3,-22);c.lineTo(9,-22);c.stroke()}
+ else if(m===1){c.beginPath();c.moveTo(0,-30);c.quadraticCurveTo(11,-16,9,-7);c.quadraticCurveTo(7,0,0,0);c.quadraticCurveTo(-7,0,-9,-7);c.quadraticCurveTo(-11,-16,0,-30);c.closePath();c.fillStyle=cmetal(c,K,-9,-30,9,0);c.fill();c.stroke()}
+ else{c.fillStyle=K.mid;c.fillRect(-9,-24,18,24);c.strokeRect(-9,-24,18,24);c.fillStyle=K.light;c.beginPath();c.moveTo(-9,-24);c.lineTo(-4,-29);c.lineTo(14,-29);c.lineTo(9,-24);c.closePath();c.fill();c.stroke()}
+ c.fillStyle=K.ink;c.strokeStyle=K.ink;
+ if(happy){c.beginPath();c.moveTo(-5,-17);c.lineTo(-3,-20);c.lineTo(-1,-17);c.moveTo(3,-17);c.lineTo(5,-20);c.lineTo(7,-17);c.stroke();c.beginPath();c.moveTo(-4,-9);c.quadraticCurveTo(0,-5,4,-9);c.stroke()}
+ else{c.fillRect(-5,-17,2,2);c.fillRect(3,-17,2,2);c.beginPath();c.moveTo(-4,-9);c.quadraticCurveTo(0,-13,4,-9);c.lineWidth=1.3;c.stroke()}
+ c.strokeStyle=K.hi;c.lineWidth=1.8;c.beginPath();c.moveTo(9,-14);c.lineTo(happy?15:16,happy?-34:-20+Math.sin(t*5)*4);c.stroke();
+ c.restore();
+}
+/* падающий блок (drop, 0.18.7): предупреждение — пунктирная рамка главы на полу; сам блок — тяжёлый металл главы с зубьями снизу, вместо красного квадрата */
+function dropWarn(c,th,x,gy,t,fast){
+ const K=kit(th);c.save();
+ c.globalAlpha=.5;c.fillStyle='#000';c.beginPath();c.ellipse(x,gy+1,16,4,0,0,TAU);c.fill();
+ c.globalAlpha=fast?.9:.6;c.strokeStyle=K.acc;c.lineWidth=1.5;c.setLineDash([4,3]);c.strokeRect(x-13,gy-26,26,26);
+ c.restore();
+}
+function dropBlock(c,th,x,by,t){
+ const K=kit(th);c.save();
+ c.fillStyle=cmetal(c,K,x-13,by-26,x+13,by);c.fillRect(x-13,by-26,26,22);
+ c.fillStyle=K.acc;c.fillRect(x-13,by-26,26,2);
+ c.fillStyle=K.hi;for(let i=0;i<4;i++){c.beginPath();c.moveTo(x-11+i*7,by-4);c.lineTo(x-7.5+i*7,by+3);c.lineTo(x-4+i*7,by-4);c.closePath();c.fill()}
+ c.strokeStyle=K.ink;c.lineWidth=1.2;c.strokeRect(x-12.5,by-25.5,25,25);
+ c.restore();
+}
+/* движущаяся платформа (mv — вбок, lift — вверх-вниз, 0.18.7): стеклянная плита главы с двумя огнями под ней и бегущими точками по рельсу, вместо серых стрелок. Рисунок, геометрия как у платформы */
+function mover(c,th,x,y,w,h,kind,t){
+ const K=kit(th),H=h+3;
+ c.save();
+ c.fillStyle=cmetal(c,K,x,y,x,y+H);c.beginPath();c.rect(x,y,w,H);c.fill();cedge(c,K,1);
+ c.fillStyle=K.hi;c.fillRect(x,y,w,1.5);
+ const fl=.5+.5*Math.sin(t*22);c.globalAlpha=.55+.3*fl;c.fillStyle=K.acc;
+ c.beginPath();c.moveTo(x+w*.2,y+H);c.lineTo(x+w*.25,y+H+4+3*fl);c.lineTo(x+w*.3,y+H);c.closePath();c.fill();
+ c.beginPath();c.moveTo(x+w*.7,y+H);c.lineTo(x+w*.75,y+H+4+3*fl);c.lineTo(x+w*.8,y+H);c.closePath();c.fill();
+ c.globalAlpha=.7;c.fillStyle=K.hi;
+ if(kind==='mv'){for(let i=0;i<5;i++){const p=((i*w/5+t*40)%w+w)%w;c.fillRect(x+p,y-4,2,2)}}
+ else{for(let i=0;i<4;i++){const p=((i*11+t*30)%44+44)%44;c.fillRect(x+w/2-1,y-6-p,2,2)}}
+ c.restore();
+}
+/* фон главы 2 «Нижний слой» (0.18.7, пересобран заново): глубина стека. Фиолетовые лучи сверху, два слоя кадров стека с параллаксом (тёмные колонки с полосками ячеек в акценте), плывущие метки PUSH/POP, снизу тёмный пол с сеткой вместо кирпича. Только рисунок */
+function bg2(c,W,H,gy,sx,t,th,q){
+ const K=kit(th);
+ const g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,'#120c2a');g.addColorStop(.6,'#22194a');g.addColorStop(1,'#15102f');
+ c.fillStyle=g;c.fillRect(0,0,W,H);
+ for(let i=0;i<4;i++){const x=((i*W/3.4-sx*.06)%W+W)%W;const sg=c.createLinearGradient(x,0,x,gy);sg.addColorStop(0,'rgba(165,148,255,.22)');sg.addColorStop(1,'rgba(165,148,255,0)');c.fillStyle=sg;c.fillRect(x-16,0,32,gy)}
+ const layer=(par,base,hMin,hMax,al,seed,step)=>{
+  const off=(sx*par)%step;
+  for(let k=-1;k<=Math.ceil(W/step)+1;k++){
+   const wx=k*step-off,hh=hMin+(hMax-hMin)*(.5+.5*Math.sin(k*1.7+seed)),top=base-hh,cw=step-6;
+   c.globalAlpha=al;c.fillStyle='#1d1646';c.fillRect(wx,top,cw,hh);
+   c.globalAlpha=al*.9;c.fillStyle=K.acc;c.fillRect(wx,top,cw,2);
+   c.globalAlpha=al*.45;c.fillStyle=K.mid;for(let yy=top+12;yy<base;yy+=12)c.fillRect(wx+3,yy,cw-6,1);
+  }
+ };
+ layer(.25,gy-30,60,130,.5,1,52);
+ layer(.5,gy-14,90,180,.75,2.4,44);
+ c.globalAlpha=1;
+ if(q>.4){
+  c.font='600 9px monospace';c.textAlign='center';
+  for(let i=0;i<6;i++){const x=((i*83-sx*.4)%W+W)%W,y=gy-60-((t*14+i*37)%140),txt=i%2?'POP':'PUSH',w=c.measureText(txt).width+8;
+   c.globalAlpha=.55;c.fillStyle='#1d1646';c.fillRect(x-w/2,y-9,w,13);c.strokeStyle=K.acc;c.lineWidth=1;c.strokeRect(x-w/2+.5,y-8.5,w-1,12);
+   c.globalAlpha=.9;c.fillStyle=K.hi;c.fillText(txt,x,y)}
+  c.textAlign='left';
+ }
+ c.globalAlpha=1;
+ const fg=c.createLinearGradient(0,gy,0,H);fg.addColorStop(0,'#1a1440');fg.addColorStop(1,'#07061a');
+ c.fillStyle=fg;c.fillRect(0,gy,W,H-gy);
+ c.save();c.beginPath();c.rect(0,gy,W,H-gy);c.clip();
+ c.fillStyle=K.acc;c.globalAlpha=.8;c.fillRect(0,gy,W,1.5);c.globalAlpha=1;
+ c.strokeStyle=K.mid;c.lineWidth=1;c.globalAlpha=.4;c.beginPath();
+ for(let k=1;k<=7;k++){const yy=gy+k*k*2.2+4;c.moveTo(0,yy+.5);c.lineTo(W,yy+.5)}
+ const vx=W/2,vy=gy-40,off=(sx*.6)%(W/7);
+ for(let i=-3;i<=10;i++){const xb=i*W/7-off;c.moveTo(vx,vy);c.lineTo(xb,H)}
+ c.stroke();c.restore();c.globalAlpha=1;
 }
 /* ускорение (bo, 0.18.6): металлическая полоса главы, над ней бегут светлые столбики в акценте главы (вместо чёрно-белых шевронов). x — центр, w — ширина, полоса 6 px как прежде */
 function booster(c,th,x,gy,w,t){
@@ -325,4 +421,10 @@ function pad(c,th,x,gy,w,t){
  for(const f of [-.3,0,.3]){const sx=x+f*w;c.moveTo(sx,gy-7);c.lineTo(sx+2.5,gy-7-hh*.33);c.lineTo(sx-2.5,gy-7-hh*.66);c.lineTo(sx,gy-7-hh)}
  c.stroke();c.restore();
 }
-return{bg,bug,spike,chOf,PAL,retro,proj,kit,cooler,bus,ram,ambient,plat,block,wall,coin,booster,pad}})();
+/* пол главы 2 «Нижний слой» (0.18.7, пересобран): фиолетовый пол стека, полосы ячеек с глубиной и короткие «байты». Вызывается из art.js paintGround (tex 1). Цвета здесь, а не в art.js: там запрет на фиолетовые оттенки. Только рисунок */
+function groundTile(x,Hg,TILE){
+ const g=x.createLinearGradient(0,0,0,Hg);g.addColorStop(0,'#2b2168');g.addColorStop(.12,'#1a1446');g.addColorStop(1,'#07051a');x.fillStyle=g;x.fillRect(0,0,TILE,Hg);
+ x.fillStyle='#a594ff';x.fillRect(0,0,TILE,2);
+ for(let r=0,y=8;y<Hg;r++,y+=8+r*2){x.fillStyle='rgba(165,148,255,.16)';x.fillRect(0,y,TILE,1);for(let X=(r*37)%120;X<TILE;X+=120){const q=((X*31+r*97)%101)/101;if(q>.45){x.fillStyle='rgba(165,148,255,.22)';x.fillRect(X,y+2,10+q*18,2)}}}
+}
+return{bg,bug,spike,chOf,PAL,retro,proj,kit,cooler,bus,ram,ambient,plat,block,wall,coin,booster,pad,wallPillar,resident,dropWarn,dropBlock,mover,bg2,groundTile}})();

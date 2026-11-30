@@ -279,7 +279,7 @@ function levels(b){
    const W=S.W,H=S.H,gy=S.gy,pw=S.x+E.PX;
    ctx.setTransform(dpr*sc,0,0,dpr*sc,0,0);
    const th=GameArt.theme(mode,Lv);/* свой фон и цвет у каждого уровня (art.js) */
-   GameArt.bg(ctx,W,H,gy,S.x,S.t,th,GameCore.perf.q);
+   (GameChapter.chOf(th)===2?GameChapter.bg2:GameArt.bg)(ctx,W,H,gy,S.x,S.t,th,GameCore.perf.q);
    /* земля с ямами */
    const px=x=>x-S.x;
    const pits=S.pits.slice().sort((a,b)=>a.a-b.a);let cx=-10;

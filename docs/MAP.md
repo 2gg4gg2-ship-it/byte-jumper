@@ -32,7 +32,7 @@
 - Пути `app/src/main/assets/features/game/*` нельзя менять: игру позже вернут в Kairema (`docs/RETURN_TO_KAIREMA.md`).
 
 <!-- AUTO:START -->
-Версия в сборке: **0.18.8** (versionCode 92). Файл: `app/build.gradle.kts`.
+Версия в сборке: **0.18.9** (versionCode 93). Файл: `app/build.gradle.kts`.
 
 ### Индекс файлов игры и оболочки (`app/src/main/assets`)
 
@@ -41,11 +41,11 @@
 | `features/game/abilities.js` | 28 | СПОСОБНОСТИ ГЕРОЯ (слой 1, логика): реестр-таблица, без DOM и без эффектов ===== Способность открывается, когда побеждён нужный босс (поле boss). |
 | `features/game/arena.js` | 259 | АРЕНА БОССА: логика без DOM. |
 | `features/game/arenabg.js` | 105 | ФОНЫ АРЕН БОССОВ 1–10 (0.16.6–0.16.7): только canvas, без логики. |
-| `features/game/art.js` | 476 | ГРАФИКА «БАЙТ-ПРЫГУНА» (0.7.1): строгая палитра чёрный / серый / белый, красный только для опасности и акцентов ===== Всё рисуется кодом на canvas, картинок нет, сеть не  |
+| `features/game/art.js` | 475 | ГРАФИКА «БАЙТ-ПРЫГУНА» (0.7.1): строгая палитра чёрный / серый / белый, красный только для опасности и акцентов ===== Всё рисуется кодом на canvas, картинок нет, сеть не  |
 | `features/game/boss12.js` | 227 | БОССЫ 1 и 2 по документу v3 (раздел 4): «404» в шахте из файлов и «Колосс» в башне из ярусов. |
 | `features/game/boss12view.js` | 59 | РИСОВАНИЕ БОССОВ 1–2 (боссы 404 и Колосс): только canvas, без логики. |
 | `features/game/bossart.js` | 73 | РИСУНКИ БОССОВ (0.7.1): десять тел в одной палитре: серый металл, красное око, белые блики ===== Только рисование (canvas), без логики и DOM. |
-| `features/game/chapterart.js` | 329 | chapterart.js: облик уровней по главам (слой 2, рисование). |
+| `features/game/chapterart.js` | 431 | chapterart.js: облик уровней по главам (слой 2, рисование). |
 | `features/game/core.js` | 43 | ЯДРО ИГРЫ (слой 0): фиксированный шаг, авто-качество, страж ошибок, безопасное хранилище, статистика кадров ===== Ядро ничего не знает об игре и не трогает DOM. |
 | `features/game/engine.js` | 309 | ИГРА «Байт-прыгун»: движок (чистая логика, без DOM) ===== Тут физика, уровни, генератор участков, баги, бонусы и босс «Ошибка 404». |
 | `features/game/flags.js` | 64 | СОХРАНЕНИЕ, ФЛАГИ И РЕЖИМ ПОМЕХ (слой 1, логика): только данные, без DOM, без localStorage ===== Версия сохранения 2. |
@@ -53,7 +53,7 @@
 | `features/game/game.css` | 119 | Игра «Байт-прыгун»: меню, уровни, плашка «Нет сети». Цвета только из токенов, поэтому работает в тёмной и светлой теме. |
 | `features/game/game.js` | 383 | ИГРА «Байт-прыгун»: экраны, рисование, звук, сохранение ===== Офлайн-игра внутри приложения: пока нет сети или просто для отдыха. |
 | `features/game/levels.js` | 275 | УРОВНИ 1–29: сценарии, у каждого уровня своя изюминка (чистая логика, без DOM) ===== Уровень = строка блоков: f плоско, b/B баг, bb два бага, W высокая стена (держи прыжо |
-| `features/game/levelview.js` | 254 | РИСОВАНИЕ УРОВНЕЙ (режим «уровень»): новые препятствия, платформы, подсказки ===== Фон, земля, байты, баги, HUD и герой берутся из GameArt / GameSpark (общий стиль 0.7.x: |
+| `features/game/levelview.js` | 238 | РИСОВАНИЕ УРОВНЕЙ (режим «уровень»): новые препятствия, платформы, подсказки ===== Фон, земля, байты, баги, HUD и герой берутся из GameArt / GameSpark (общий стиль 0.7.x: |
 | `features/game/menu.css` | 204 | menu.css: главное меню и экран «Уровни» в направлении «Чертёж / Синий экран» (слой 3, рисуют menu.js и game.js). |
 | `features/game/menu.js` | 149 | menu.js: слой 3 (экраны). |
 | `features/game/music.js` | 163 | music.js: фоновая музыка (слой 3, звук). |
@@ -89,7 +89,7 @@
 | `boss12.js` | `GameBoss12` | create,step,layout,reject,SPD}})(); |
 | `boss12view.js` | `GameBoss12View` | draw}})(); |
 | `bossart.js` | `GameBossArt` | draw}})(); |
-| `chapterart.js` | `GameChapter` | bg,bug,spike,chOf,PAL,retro,proj,kit,cooler,bus,ram,ambient,plat,block,wall,coin,booster,pad}})(); |
+| `chapterart.js` | `GameChapter` | bg,bug,spike,chOf,PAL,retro,proj,kit,cooler,bus,ram,ambient,plat,block,wall,coin,booster,pad,wallPillar,resident,dropWarn,dropBlock,mover,bg2,groundTile}})(); |
 | `core.js` | `GameCore` | perf,tick,settle,dprFor,steps,frame,stats:st,guard,fatal,resetErrors,errors,store}})(); |
 | `engine.js` | `GameEngine` | create,step,stars,dist,target,prm,levelD,PX,PW,PH,GY,G,JV,HMAX,HG,gMul,solid,inPit,gateSt,hopE,CEIL,PADV,STOMP,PEAK_TAP,PEAK_FULL,pointers}})(); |
 | `flags.js` | `GameFlags` | VERSION,MODES,MODE_LABEL,CHOICES,FIXABLE_MIN,migrate,choose,fixable,LOOKS,unlocked,look,lookFilter,lookName,nextLook,nextMode, |
@@ -112,18 +112,18 @@
 - **`abilities.js`**: `byId` L15, `opened` L17, `available` L19, `spend` L21, `newRun` L25
 - **`arena.js`**: `layout` L6, `create` L12, `mul` L21, `clamp` L22, `band` L23, `aim` L25, `hit` L27, `fall` L31, `shot` L34, `kit1` L36, `kit2` L49, `row` L51, `kit4` L62, `dmg` L69, `nearPl` L70, `wallTel` L72, `kit5` L74, `coins` L76, `WLIM` L81, `addWin` L82, `erase` L83, `reject` L84, `kit6` L87, `newSeq` L94, `kit7` L96, `kit8` L103, `kit9` L108, `kit10` L114, `attack` L120, `dropPlat` L121, `near` L124
 - **`arenabg.js`**: `glow` L5, `wrap` L6, `shaft` L8, `tower` L21, `mirror` L29, `conveyor` L43, `scales` L53, `shelves` L66, `ring` L73, `ribbon` L80, `frozen` L87, `voidSeals` L95, `draw` L102
-- **`art.js`**: `hs` L8, `idx` L43, `theme` L45, `mixHex` L46, `rgba` L47, `hasDoc` L50, `kOf` L51, `layer` L52, `blit` L57, `blob` L61, `glowDot` L63, `cham` L67, `paintTowers` L70, `towers` L81, `ring` L90, `fog` L94, `bg` L100, `newMid` L129, `stackStrip` L144, `paint` L146, `packets` L150, `rails` L153, `newer` L157, `gridStrip` L170, `paint` L172, `frameStrip` L178, `paint` L180, `logStrip` L184, `paint` L187, `skyBand` L191, `bsodMid` L198, `finaleMid` L210, `cloudBank` L221, `dumpExtra` L226, `wx` L227, `dumpScrap` L238, `wx` L239, `chip` L255, `drift` L256, `voidFill` L279, `paintGround` L284, `seg` L320, `crystal` L327, `item` L328, `shadow` L358, `parts` L360, `heart` L367, `panel` L368, `hearts` L369, `icon` L372, `face` L374, `goldIcon` L375, `winXP` L377, `winHearts` L390, `hud` L393, `arenaHud` L412, `joy` L421, `jump` L425, `rejectBtn` L428, `arenaBg` L433, `GameArtQ` L441, `winPaint` L447, `plat` L462, `errWin` L464, `errPops` L472
+- **`art.js`**: `hs` L8, `idx` L43, `theme` L45, `mixHex` L46, `rgba` L47, `hasDoc` L50, `kOf` L51, `layer` L52, `blit` L57, `blob` L61, `glowDot` L63, `cham` L67, `paintTowers` L70, `towers` L81, `ring` L90, `fog` L94, `bg` L100, `newMid` L129, `stackStrip` L144, `paint` L146, `packets` L150, `rails` L153, `newer` L157, `gridStrip` L170, `paint` L172, `frameStrip` L178, `paint` L180, `logStrip` L184, `paint` L187, `skyBand` L191, `bsodMid` L198, `finaleMid` L210, `cloudBank` L221, `dumpExtra` L226, `wx` L227, `dumpScrap` L238, `wx` L239, `chip` L255, `drift` L256, `voidFill` L279, `paintGround` L284, `seg` L319, `crystal` L326, `item` L327, `shadow` L357, `parts` L359, `heart` L366, `panel` L367, `hearts` L368, `icon` L371, `face` L373, `goldIcon` L374, `winXP` L376, `winHearts` L389, `hud` L392, `arenaHud` L411, `joy` L420, `jump` L424, `rejectBtn` L427, `arenaBg` L432, `GameArtQ` L440, `winPaint` L446, `plat` L461, `errWin` L463, `errPops` L471
 - **`boss12.js`**: `clamp` L7, `rng` L8, `create` L11, `say` L25, `BY` L28, `buildShaft` L29, `buildTower` L45, `hit` L54, `fall` L57, `over` L62, `addWarn` L63, `pushPlayer` L64, `movePlayer` L67, `trackStand` L92, `tickPlats` L96, `bossPos` L102, `shard` L105, `step1` L110, `tierY` L155, `PHASE2` L156, `step2` L157, `popBlock` L212, `step` L218, `layout` L222, `reject` L224
 - **`boss12view.js`**: `draw` L5
 - **`bossart.js`**: `box` L7, `grad` L11, `glow` L12, `eyeGlow` L13, `slit` L14, `draw` L15
-- **`chapterart.js`**: `wr` L8, `rnd` L9, `chOf` L10, `H_` L95, `bg` L96, `cmix` L105, `kit` L106, `cmetal` L108, `cedge` L109, `cdot` L110, `shard` L112, `tri` L114, `spike` L124, `motif` L132, `box` L134, `bar` L135, `bug` L179, `dart` L187, `proj` L195, `cooler` L197, `bus` L212, `ram` L236, `ambient` L246, `retro` L259
+- **`chapterart.js`**: `wr` L8, `rnd` L9, `chOf` L10, `H_` L95, `bg` L96, `cmix` L105, `kit` L106, `cmetal` L108, `cedge` L109, `cdot` L110, `shard` L112, `tri` L114, `spike` L124, `motif` L132, `box` L134, `bar` L135, `bug` L179, `dart` L187, `proj` L195, `cooler` L197, `bus` L212, `ram` L236, `ambient` L246, `retro` L259, `layer` L377
 - **`core.js`**: `level` L11, `settle` L12, `tick` L13, `dprFor` L23, `steps` L25, `frame` L28, `guard` L31, `fatal` L34, `resetErrors` L35
 - **`engine.js`**: `gMul` L22, `mul` L28, `clamp` L29, `prm` L31, `levelD` L34, `target` L35, `create` L36, `byte` L52, `place` L53, `gen` L55, `inPit` L80, `solid` L81, `nearMiss` L84, `hit` L88, `lose` L94, `fall` L96, `pts` L104, `bossStep` L106, `pOn` L118, `gateSt` L120, `hopE` L122, `platStep` L123, `stars` L297, `dist` L298, `spdAt` L301, `pointers` L302
 - **`flags.js`**: `isObj` L11, `uniqInts` L12, `glitchMode` L14, `migrate` L18, `choose` L44, `starsOf` L50, `unlocked` L51, `look` L52, `lookFilter` L54, `lookName` L55, `nextLook` L56, `fixable` L57, `nextMode` L58, `fxQuality` L60
 - **`fx.js`**: `strength` L5, `glyph` L9, `draw` L10, `shake` L28
 - **`game.js`**: `mk` L11, `T` L12, `fxDraw` L16, `save` L18, `beep` L21, `buzz` L37, `open` L46, `btn` L54, `setForm` L56, `menu` L58, `play` L63, `archive` L67, `start` L114, `cs` L126, `size` L127, `reset` L135, `intro` L141, `lvIntro` L146, `closeOv` L151, `overlay` L152, `pauseInfo` L156, `pause` L157, `finish` L162, `finale` L192, `choose` L194, `loop` L200, `drawCopy` L216, `drawArena` L220, `draw` L276, `pd` L337, `pu` L338, `lp` L341, `pdA` L342, `pmA` L345, `puA` L346, `kd` L350, `ku` L352, `vis` L353, `rs` L354, `stop` L356, `hideChip` L362, `showChip` L363
 - **`levels.js`**: `countObs` L137, `has` L138, `num` L139, `build` L140, `tA` L149, `mod` L150, `byte` L151, `row` L152, `arc` L153, `plat` L154
-- **`levelview.js`**: `A` L6, `lines` L8, `wrapX` L13, `extra` L15, `dashed` L26, `plat` L28, `item` L41, `juiceBack` L124, `juiceFront` L132, `arcs` L162, `chasers` L170, `lagzones` L182, `ghostAt` L195, `nearRing` L203, `draw` L206
+- **`levelview.js`**: `A` L6, `lines` L8, `wrapX` L13, `extra` L15, `dashed` L26, `plat` L28, `item` L40, `juiceBack` L108, `juiceFront` L116, `arcs` L146, `chasers` L154, `lagzones` L166, `ghostAt` L179, `nearRing` L187, `draw` L190
 - **`menu.js`**: `mk` L10, `reduced` L11, `teeth` L15, `svg` L29, `fmt` L30, `btn` L32, `ib` L36, `count` L38, `info` L43, `background` L49, `chip` L52, `top` L53, `hero` L60, `stage` L62, `draw` L69, `segs` L71, `diag` L77, `playBtn` L90, `shellBtn` L92, `grid` L97, `footText` L103, `refreshFoot` L104, `sheet` L107, `close` L109, `row` L112, `sw` L113, `set` L115, `seg` L117, `upd` L119, `settings` L122, `shell` L126, `render` L139
 - **`music.js`**: `cfg` L51, `mid` L58, `ctx` L60, `note` L70, `piano` L75, `harpsi` L76, `hit` L78, `beat` L84, `dg` L88, `beatKick` L119, `sched` L125, `audible` L130, `fade` L131, `go` L136, `halt` L141, `sync` L142, `bgOff` L144, `bgOn` L145, `unlock` L151
 - **`skins.js`**: `of` L18

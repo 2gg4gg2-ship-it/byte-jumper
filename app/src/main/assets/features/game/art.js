@@ -295,8 +295,7 @@ const GameArt=(()=>{
    x.strokeStyle='rgba(223,232,251,.22)';x.lineWidth=1;for(let X=0;X<TILE;X+=160){x.beginPath();x.moveTo(X,30);for(let s2=1;s2<=4;s2++)x.lineTo(X+s2*40+hs(X+s2)*20-10,30+s2*22);x.stroke()}return}
   if(tex===9){x.fillStyle='#050506';x.fillRect(0,0,TILE,Hg);x.fillStyle='#f1f2f4';x.fillRect(0,0,TILE,2);
    x.fillStyle='rgba(241,242,244,.08)';for(let y=16;y<Hg;y+=16)for(let X=0;X<TILE;X+=32){if(hs(X+y*3)>.82)x.fillRect(X,y,2,2)}return}
-  if(tex===1){const g=x.createLinearGradient(0,0,0,Hg);g.addColorStop(0,'#24386e');g.addColorStop(.08,'#141f40');g.addColorStop(1,'#050914');x.fillStyle=g;x.fillRect(0,0,TILE,Hg);x.fillStyle='#8fb0ff';x.fillRect(0,0,TILE,2);
-   for(let r=0,y=18;y<Hg;r++,y+=18){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,y,TILE,2);const off=(r%2)*48;for(let X=off;X<TILE;X+=96){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(X,y,2,18);x.fillStyle='rgba(143,176,255,.07)';x.fillRect(X+2,y+2,1,14)}}return}
+  if(tex===1){GameChapter.groundTile(x,Hg,TILE);return}
   if(tex===2){const g=x.createLinearGradient(0,0,0,Hg);g.addColorStop(0,'#6e8089');g.addColorStop(.05,'#3a4850');g.addColorStop(.35,'#14202a');g.addColorStop(1,'#060b10');x.fillStyle=g;x.fillRect(0,0,TILE,Hg);x.fillStyle='#dff4f2';x.fillRect(0,0,TILE,2);
    x.strokeStyle='rgba(223,244,242,.16)';x.lineWidth=2;for(let X=-40;X<TILE+40;X+=120){x.beginPath();x.moveTo(X,0);x.lineTo(X+60,Math.min(Hg,80));x.stroke()}x.lineWidth=1;for(let y=30;y<Hg;y+=30){x.fillStyle='rgba(159,242,234,.06)';x.fillRect(0,y,TILE,1)}return}
   if(tex===3){const g=x.createLinearGradient(0,0,0,Hg);g.addColorStop(0,'#0a1424');g.addColorStop(.1,'#070d1a');g.addColorStop(1,'#020408');x.fillStyle=g;x.fillRect(0,0,TILE,Hg);x.fillStyle='rgba(111,216,255,.7)';x.fillRect(0,4,TILE,2);x.fillStyle='rgba(111,216,255,.25)';x.fillRect(0,12,TILE,1);for(let X=0;X<TILE;X+=80){x.fillStyle='rgba(245,184,46,.7)';x.fillRect(X+8,6,6,2)}return}

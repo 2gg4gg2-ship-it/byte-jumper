@@ -33,9 +33,8 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   if(q.fs===1){st='warn';x+=Math.sin(t*60)*1.6}
   if(q.fs===2)al=Math.max(0,1-q.drop/160);
   if(q.tone==='stale')st='stale';else if(q.tone==='fresh')st='lit';
-  ctx.globalAlpha=al;GameChapter.plat(ctx,th,x,y+oy,w,10,st);
+  ctx.globalAlpha=al;if(q.k==='lift'||q.k==='mv')GameChapter.mover(ctx,th,x,y+oy,w,10,q.k,t);else GameChapter.plat(ctx,th,x,y+oy,w,10,st);
   if(KICK>0){ctx.globalAlpha=KICK*.3*al;ctx.fillStyle='#ffffff';ctx.fillRect(x,y+oy-1,w,2)}
-  if(q.k==='lift'||q.k==='mv'){ctx.fillStyle='rgba(241,242,244,.7)';const m=x+w/2;if(q.k==='lift'){ctx.fillRect(m-1,y+oy-9,2,6);ctx.beginPath();ctx.moveTo(m-4,y+oy-8);ctx.lineTo(m,y+oy-13);ctx.lineTo(m+4,y+oy-8);ctx.fill()}else ctx.fillRect(m-9,y+oy-8,18,2)}
   ctx.globalAlpha=1}
  /* ---------- предметы, которых нет в GameArt ---------- */
  function item(ctx,S,it,W,gy,t,font,dark,th){
@@ -70,12 +69,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
    if(k==='gold'||k==='byte')GameChapter.coin(ctx,th,x,y,t,k==='gold'?7:5.5);else A().item(ctx,k==='bug'?Object.assign({},it,{ang:Math.max(0,1-Math.abs(it.x-S.x-S.px)/150)}):it,x,y,gy,t,S.H,th);
    if(k==='door'&&S.doorOpen>0){const op=S.doorOpen;glow(ctx,x,gy-32,70,'#ffffff',.25+.5*op);ctx.fillStyle='rgba(255,255,255,'+(.2+.6*op)+')';ctx.fillRect(x-20,gy-60,40,56)}
    return}
-  if(k==='wall'){const h=it.hh,hw=9;glow(ctx,x,gy-h/2,h*.7,'#9fe3ff',dark?.35:.18);
-   ctx.save();ctx.beginPath();ctx.moveTo(x-hw,gy);ctx.lineTo(x-hw,gy-h+12);ctx.lineTo(x,gy-h);ctx.lineTo(x+hw,gy-h+12);ctx.lineTo(x+hw,gy);ctx.closePath();
-   const gg=ctx.createLinearGradient(x-hw,0,x+hw,0);gg.addColorStop(0,'#e8f6ff');gg.addColorStop(.5,'#6c8aa8');gg.addColorStop(1,'#1d2a38');ctx.fillStyle=gg;ctx.fill();
-   ctx.strokeStyle='rgba(180,230,255,.75)';ctx.lineWidth=1;ctx.stroke();
-   ctx.strokeStyle=C.red;ctx.lineWidth=1.5;ctx.beginPath();for(let j=0;j<3;j++){const yy=gy-h*(.28+.22*j);ctx.moveTo(x-hw+2,yy);ctx.lineTo(x+(j%2?2:-2),yy-6);ctx.lineTo(x+hw-2,yy-2)}ctx.stroke();
-   ctx.restore();return}
+  if(k==='wall'){GameChapter.wallPillar(ctx,th,x,gy,it.hh,t,dark);return}
   /* шипы «битых файлов» и блок, который едет по рельсам (уровни 31+) */
   /* лазер: предупреждение пунктиром, вспышка — яркий луч; падающий блок: метка на земле, потом блок */
   if(k==='laser'){const ph=((S.t+it.ph)%it.per+it.per)%it.per,st=it.act?'on':(ph<1.1?'warn':'off');
@@ -83,10 +77,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
    GameChapter.bus(ctx,x,gy,th,it.w,-it.h-9,st,t);
    return}
   if(k==='saw'){glow(ctx,x,gy-9,26,'#9fe3ff',dark?.4:.2);GameChapter.cooler(ctx,x,gy-9,th,t,true,14,.76);return}
-  if(k==='drop'){const ph=((S.t+it.ph)%it.per+it.per)%it.per,wn=it.fast?.5:.8;
-   if(ph<wn){ctx.globalAlpha=.5;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,gy+1,16,4,0,0,TAU);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=C.red;ctx.strokeRect(x-13,gy-26-0,26,26);ctx.globalAlpha=.4;ctx.strokeRect(x-13,gy-26,26,26);ctx.globalAlpha=1;return}
-   if(!it.act)return;
-   const by=gy-it.yy;glow(ctx,x,by-13,34,C.red,.35);ctx.fillStyle='#16161a';ctx.fillRect(x-13,by-26,26,26);ctx.fillStyle=C.red;ctx.fillRect(x-13,by-26,26,2);ctx.fillStyle='#8a8c93';ctx.fillRect(x-4,by-16,8,3);return}
+  if(k==='drop'){const ph=((S.t+it.ph)%it.per+it.per)%it.per,wn=it.fast?.5:.8;if(ph<wn){GameChapter.dropWarn(ctx,th,x,gy,t,it.fast);return}if(!it.act)return;GameChapter.dropBlock(ctx,th,x,gy-it.yy,t);return}
   if(k==='spike'&&KICK>0)glow(ctx,x,gy-8,16+8*KICK,C.red,.35*KICK);
   if(k==='spike'){GameChapter.spike(ctx,x,gy,it,th,t,dark);return}
   if(k==='mov'){glow(ctx,x,gy-15,40,C.red,dark?.45:.25);ctx.fillStyle='#16161a';ctx.fillRect(x-10,gy-30,20,30);ctx.fillStyle=C.red;ctx.fillRect(x-10,gy-30,20,2);ctx.fillRect(x-10,gy-2,20,2);ctx.fillStyle='#8a8c93';ctx.fillRect(x-1,gy-22,2,14);return}
@@ -108,14 +99,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
    const happy=!!it.dead,age=happy&&it.ft!=null?S.t-it.ft:-1,near=!happy&&Math.abs(S.px-x)<130;
    const dy=age>=0&&age<2.4?-Math.abs(Math.sin(age*9))*14*(1-age/2.4):0,dx=near?Math.sin(t*46)*1.4:0,bl=Math.sin(t*6)>-.3;
    glow(ctx,x+dx,gy-14+dy,34,happy?'#ffd34d':'#8fb6ff',dark?.4:.22);
-   ctx.save();ctx.translate(x+dx,gy+dy);ctx.fillStyle='#c4d0e8';ctx.beginPath();ctx.moveTo(-10,-30);ctx.lineTo(4,-30);ctx.lineTo(10,-24);ctx.lineTo(10,0);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();
-   ctx.strokeStyle='#0b1226';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#0b1226';
-   if(happy){ctx.beginPath();ctx.moveTo(-7,-19);ctx.lineTo(-5,-22);ctx.lineTo(-3,-19);ctx.moveTo(3,-19);ctx.lineTo(5,-22);ctx.lineTo(7,-19);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(-5,-10);ctx.quadraticCurveTo(0,-6,5,-10);ctx.stroke()}
-   else{ctx.fillRect(-6,-19,2,2);ctx.fillRect(4,-19,2,2);ctx.beginPath();ctx.moveTo(-5,-10);ctx.quadraticCurveTo(0,-14,5,-10);ctx.lineWidth=1.3;ctx.stroke()}
-   /* рука: у живого машет, у найденного поднята вверх */
-   ctx.beginPath();ctx.moveTo(10,-16);ctx.lineTo(happy?16:17,happy?-34:-22+Math.sin(t*5)*4);ctx.lineWidth=1.6;ctx.strokeStyle='#c4d0e8';ctx.stroke();
-   ctx.restore();
+   GameChapter.resident(ctx,th,x,gy,t,happy,dy,dx,bl);
    if(!happy){ctx.globalAlpha=bl?1:.2;ctx.fillStyle=C.red;ctx.font='700 14px '+font;ctx.textAlign='center';ctx.fillText('!',x+dx,gy-36);ctx.globalAlpha=1}
   }}
 
@@ -208,7 +192,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   const th=GameArt.theme('level',o.Lv),C=GameArt.C;PE.PX=S.px;
   KICK=o.kick||0;   /* удар бита передаёт экран (game.js): рисование не знает про музыку */
   ctx.setTransform(o.dpr*o.sc,0,0,o.dpr*o.sc,0,0);
-  GameArt.bg(ctx,W,H,gy,S.x,t,th,q);GameChapter.retro(ctx,W,H,gy,t,th,q);extra(ctx,S,W,H,gy,t,ch);GameChapter.ambient(ctx,W,gy,S.x,t,th,q);
+  (GameChapter.chOf(th)===2?GameChapter.bg2:GameArt.bg)(ctx,W,H,gy,S.x,t,th,q);GameChapter.retro(ctx,W,H,gy,t,th,q);extra(ctx,S,W,H,gy,t,ch);GameChapter.ambient(ctx,W,gy,S.x,t,th,q);
   chasers(ctx,S,W,H,gy,t,th);
   lagzones(ctx,S,W,H,gy,t);
   /* потолок: линия поверх, когда Кенотаф идёт по нему (портал-инвертор) */
