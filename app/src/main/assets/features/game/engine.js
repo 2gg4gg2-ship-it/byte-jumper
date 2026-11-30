@@ -11,6 +11,8 @@ const GameEngine=(()=>{
  const G=1900,JV=500,HG=.42,HMAX=.32,PX=80,PW=20,PH=24,FOOT=8,GY=.68;
  /* новые блоки: CEIL — низ потолка (для портала-инвертора), PADV — скорость батута (≈160 px вверх) */
  const CEIL=70,PADV=780;
+ /* 0.18.6: мягкое падение (как в Red Ball 4): скорость падения не выше FALLV px/s. Тап (пик 66 px) не меняется, полный прыжок садится на ~18% мягче, время в воздухе +≈1% */
+ const FALLV=560;
  /* погоня (токен ch в levels.js): преследователь отстаёт на CHASE_GAP px и догоняет героя со скоростью rate·скорость относительно героя (он быстрее героя на (1+rate)); прыжок над ним успевает, когда он проносится под героем. CHASE_PASS — на сколько он должен проскочить героя, чтобы отстать снова */
  const CHASE_GAP=300,CHASE_BODY=20,CHASE_PASS=10;
  /* зона лага (токен Lg): внутри скорость героя ×LAG_F (0.7 — «на 30% медленнее») */
@@ -186,7 +188,7 @@ function step(S,dt,inp){
    if(p.clingIt)p.clingIt.x=pw+PW/2+7;
    if(p.y+PH>=gy){p.y=gy-PH;p.cling=0}
    if(p.cling<=0){p.cling=0;if(p.clingIt){p.clingIt.dead=1;p.clingIt=null}}}
-  else{p.vy+=g*dt;p.y+=p.vy*dt}
+  else{p.vy+=g*dt;if(p.vy*sg>FALLV)p.vy=FALLV*sg;p.y+=p.vy*dt}
   /* опора: платформа (держит и носит игрока) или земля */
   let on=false;
   if(p.stand){const q=p.stand;if(p.vy*sg<0||!pOn(S,q)||pw+14<q.cx||pw-14>q.cx+q.w)p.stand=null;else{p.y=gy-q.cur-PH;p.vy=0;on=true}}

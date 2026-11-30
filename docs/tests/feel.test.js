@@ -51,9 +51,11 @@ const chaser=(S,o)=>{const pw=S.x+S.px;const it=Object.assign({t:'chase',kind:'g
  c('погоня: когда отстала далеко, не бьёт сзади через экран', S.lost===lost)}
 /* рисунок погони на макете холста: предупреждение слева, стена Сбоя — до высоты касания */
 const LVS=fs.readFileSync(path.join(__dirname,'../../app/src/main/assets/features/game/levelview.js'),'utf8');
-const chasersSrc=LVS.slice(LVS.indexOf('function chasers(ctx,S,W,H,gy,t)'),LVS.indexOf('\n function draw(ctx,S,o)'));
-const chasers=new Function('GameArt',chasersSrc+';return chasers')({C:{red:'#ff2a3a'}});
-function paint(S,it){const ctx={globalAlpha:1,fillStyle:'',rects:[],fillRect(x,y,w,h){this.rects.push([x,y,w,h])},createLinearGradient(){return{addColorStop(){}}}};
+const chasersSrc=LVS.slice(LVS.indexOf('function chasers(ctx,S,W,H,gy,t,th)'),LVS.indexOf('\n function draw(ctx,S,o)'));
+const CHSRC=fs.readFileSync(path.join(__dirname,'../../app/src/main/assets/features/game/chapterart.js'),'utf8');
+const GameChapter=new Function(CHSRC+';return GameChapter')();
+const chasers=new Function('GameArt','GameChapter',chasersSrc+';return chasers')({C:{red:'#ff2a3a'}},GameChapter);
+function paint(S,it){const ctx={globalAlpha:1,fillStyle:'',rects:[],fillRect(x,y,w,h){this.rects.push([x,y,w,h])},createLinearGradient(){return{addColorStop(){}}},save(){},restore(){},beginPath(){},rect(){},clip(){},arc(){},moveTo(){},lineTo(){},closePath(){},fill(){},stroke(){},strokeRect(){}};
  S.items=[it];chasers(ctx,S,S.W,S.H,S.gy,1.2);return ctx.rects}
 {const S=mk();const pw=S.x+S.px;const it=chaser(S,{on:0});
  c('рисунок: до старта погони ничего не рисуется', paint(S,it).length===0)}

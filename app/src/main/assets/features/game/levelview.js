@@ -52,7 +52,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
    /* потолочные шипы и баги: торчат вниз от потолка */
   if(it.ceil){const hh=k==='spike'?12:22,w=k==='spike'?7:9;glow(ctx,x,GameEngine.CEIL+hh/2,hh*1.2,C.red,dark?.5:.3);ctx.fillStyle=C.red;ctx.beginPath();ctx.moveTo(x-w,GameEngine.CEIL);ctx.lineTo(x+w,GameEngine.CEIL);ctx.lineTo(x,GameEngine.CEIL+hh);ctx.closePath();ctx.fill();return}
   /* батут: серая плита с пружиной */
-  if(k==='pad'){const w=it.w;ctx.fillStyle='#8a8c93';ctx.fillRect(x-w/2,gy-6,w,6);ctx.strokeStyle='#f1f2f4';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<4;i++){const yy=gy-8-i*4;ctx.moveTo(x-w/2+6,yy);ctx.lineTo(x+w/2-6,yy-2)}ctx.stroke();return}
+  if(k==='pad'){GameChapter.pad(ctx,th,x,gy,it.w,t);return}
   /* хрупкий блок: полупрозрачный куб с трещиной */
   if(k==='frag'){GameChapter.block(ctx,th,x,gy-it.h-40,40);return}
   /* магнитная стена: вертикальная плита 110 px с полосами */
@@ -60,14 +60,14 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   /* портал-инвертор: рамка в воздухе (внутри — серый провал) */
   if(k==='inv'){const a=it.used?.35:.6+.3*Math.sin(t*5);glow(ctx,x,y-45,60,'#ffffff',a*.45);ctx.strokeStyle='#f1f2f4';ctx.lineWidth=3;ctx.strokeRect(x-14,y-90,28,90);ctx.globalAlpha=a;ctx.fillStyle='#16161a';ctx.fillRect(x-11,y-87,22,84);ctx.globalAlpha=1;return}
   /* ускоритель: плита с бегущими стрелками >>> */
-  if(k==='bo'){const w=it.w;ctx.fillStyle='#16161a';ctx.fillRect(x-w/2,gy-6,w,6);ctx.fillStyle='#f1f2f4';const sh=(t*60)%18;for(let i=0;i<5;i++){const cx0=x-w/2+10+i*18+sh-18;if(cx0<x-w/2||cx0>x+w/2)continue;ctx.beginPath();ctx.moveTo(cx0,gy-20);ctx.lineTo(cx0+6,gy-14);ctx.lineTo(cx0,gy-8);ctx.lineTo(cx0+2,gy-14);ctx.closePath();ctx.fill()}return}
+  if(k==='bo'){GameChapter.booster(ctx,th,x,gy,it.w,t);return}
   /* световой провод: тонкая линия с блоками на концах */
   if(k==='line'){const yL=gy-it.h;ctx.strokeStyle='#f1f2f4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,yL);ctx.lineTo(x+it.w,yL);ctx.stroke();ctx.fillStyle='#8a8c93';ctx.fillRect(x-3,yL-3,6,6);ctx.fillRect(x+it.w-3,yL-3,6,6);return}
   if(k==='byte'||k==='gold'||k==='bug'||k==='door'||k==='shield'||k==='magnet'){
    if(k==='bug'&&dark)glow(ctx,x,gy-14,34,C.red,.5);
    if(k==='byte'&&dark)glow(ctx,x,y,30,'#ffffff',.35);
    if(k==='gold'&&KICK>0)glow(ctx,x,y,22+10*KICK,'#ffd75a',.45*KICK);
-   A().item(ctx,k==='bug'?Object.assign({},it,{ang:Math.max(0,1-Math.abs(it.x-S.x-S.px)/150)}):it,x,y,gy,t,S.H,th);
+   if(k==='gold'||k==='byte')GameChapter.coin(ctx,th,x,y,t,k==='gold'?7:5.5);else A().item(ctx,k==='bug'?Object.assign({},it,{ang:Math.max(0,1-Math.abs(it.x-S.x-S.px)/150)}):it,x,y,gy,t,S.H,th);
    if(k==='door'&&S.doorOpen>0){const op=S.doorOpen;glow(ctx,x,gy-32,70,'#ffffff',.25+.5*op);ctx.fillStyle='rgba(255,255,255,'+(.2+.6*op)+')';ctx.fillRect(x-20,gy-60,40,56)}
    return}
   if(k==='wall'){const h=it.hh,hw=9;glow(ctx,x,gy-h/2,h*.7,'#9fe3ff',dark?.35:.18);
@@ -167,7 +167,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
    ctx.restore()}}
  /* погоня (0.18.1): единственный преследователь — стена Сбоя (предмет 'chase', логика engine.js chaseIt). Ползёт от левого края к спине героя;
     высота и толщина берутся из предмета. Слева краснеет предупреждение, когда она близко: видно, что гонится, даже когда она за экраном. Тень-копия убрана. */
- function chasers(ctx,S,W,H,gy,t){
+ function chasers(ctx,S,W,H,gy,t,th){
   const pw=S.x+S.px;
   for(const it of S.items){
    if(it.t!=='chase'||!it.on||it.dead)continue;
@@ -175,10 +175,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
    if(near>0){const g=ctx.createLinearGradient(0,0,60,0);g.addColorStop(0,'rgba(255,42,58,'+(.5*near).toFixed(3)+')');g.addColorStop(1,'rgba(255,42,58,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(0,0,60,H)}
    if(fx<-80||fx>W+20)continue;
    const back=fx-it.body,top=gy-it.h;
-   const g=ctx.createLinearGradient(back,0,fx,0);g.addColorStop(0,'rgba(255,42,58,0)');g.addColorStop(1,'rgba(255,42,58,.55)');
-   ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(back,top,it.body,it.h);
-   for(let y=top,r=0;y<gy;y+=8,r++){const sh=Math.sin(t*13+r*1.7)*(r%5===0?9:2);ctx.globalAlpha=r%3===0?.45:.2;ctx.fillStyle='#ffffff';ctx.fillRect(back+sh,y,it.body,2)}
-   ctx.globalAlpha=.85;ctx.fillStyle='#ff2a3a';ctx.fillRect(fx-2,top,2,it.h);ctx.globalAlpha=1;
+   GameChapter.wall(ctx,th,back,top,it.body,it.h,fx,gy,t);ctx.globalAlpha=1;
   }
   ctx.globalAlpha=1}
  /* зона лага (токен Lg, 0.18.1): дымка над полом на всю длину зоны и плывущие точки. Видно, где герой идёт медленнее (engine.js lagF) */
@@ -212,7 +209,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   KICK=o.kick||0;   /* удар бита передаёт экран (game.js): рисование не знает про музыку */
   ctx.setTransform(o.dpr*o.sc,0,0,o.dpr*o.sc,0,0);
   GameArt.bg(ctx,W,H,gy,S.x,t,th,q);GameChapter.retro(ctx,W,H,gy,t,th,q);extra(ctx,S,W,H,gy,t,ch);GameChapter.ambient(ctx,W,gy,S.x,t,th,q);
-  chasers(ctx,S,W,H,gy,t);
+  chasers(ctx,S,W,H,gy,t,th);
   lagzones(ctx,S,W,H,gy,t);
   /* потолок: линия поверх, когда Кенотаф идёт по нему (портал-инвертор) */
   if(S.p.flip){ctx.fillStyle='rgba(241,242,244,.55)';ctx.fillRect(0,GameEngine.CEIL-2,W,2)}

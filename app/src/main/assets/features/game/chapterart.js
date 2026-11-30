@@ -280,10 +280,49 @@ function plat(c,th,x,y,w,h,st){
 function block(c,th,x,yT,s){
  const K=kit(th);c.save();
  c.fillStyle=cmetal(c,K,x-s/2,yT,x+s/2,yT+s);c.fillRect(x-s/2,yT,s,s);
- c.fillStyle=K.light;c.fillRect(x-s/2,yT,s,3);
- c.beginPath();c.moveTo(x-6,yT+9);c.lineTo(x+2,yT+19);c.lineTo(x-3,yT+31);c.moveTo(x+2,yT+19);c.lineTo(x+11,yT+23);
- c.strokeStyle=K.deep;c.lineWidth=1.6;c.stroke();
- c.beginPath();c.rect(x-s/2+.5,yT+.5,s-1,s-1);cedge(c,K,1.5);
+ c.globalAlpha=.8;c.strokeStyle=K.acc;c.lineWidth=1.5;c.strokeRect(x-s/2+5.5,yT+5.5,s-11,s-11);c.globalAlpha=1;
+ c.fillStyle=K.hi;c.fillRect(x-s/2,yT,s,3);
+ for(const [dx,dy] of [[-1,0],[1,0],[-1,1],[1,1]])cdot(c,x+dx*(s/2-5),yT+(dy?s-5:5),1.5,K.hi,.9);
+ c.restore();c.save();c.beginPath();c.rect(x-s/2+.5,yT+.5,s-1,s-1);cedge(c,K,1.5);c.restore();
+}
+/* стена из багов по главам (0.18.6): у каждой главы свой акцент и узор (ch%4: полосы сбоя, блоки битов, плитка, точечный поток). Прямоугольник back..fx по высоте h, fx — передняя кромка, как прежде */
+function wall(c,th,back,top,body,h,fx,gy,t){
+ const K=kit(th),m=chOf(th)%4;
+ c.save();c.beginPath();c.rect(back,top,body,h);c.clip();
+ const g=c.createLinearGradient(back,0,fx,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,K.acc);
+ c.globalAlpha=.5;c.fillStyle=g;c.fillRect(back,top,body,h);
+ if(m===0){for(let y=top,r=0;y<gy;y+=8,r++){const sh=Math.sin(t*13+r*1.7)*(r%5===0?9:2);c.globalAlpha=r%3===0?.55:.25;c.fillStyle=K.hi;c.fillRect(back+sh,y,body,2)}}
+ else if(m===1){for(let y=top+3,r=0;y<gy;y+=12,r++)for(let x=back+(r%2)*3;x<fx;x+=9){c.globalAlpha=Math.sin(x*.7+y*.3+t*6)>0?.7:.22;c.fillStyle=K.light;c.fillRect(x,y,4,6)}}
+ else if(m===2){for(let y=top,r=0;y<gy;y+=10,r++)for(let x=back+(r%2)*5;x<fx;x+=10){c.globalAlpha=(x+y+Math.floor(t*4))%20<10?.35:.12;c.fillStyle=K.hi;c.fillRect(x,y,5,5)}}
+ else{for(let y=top+3;y<gy;y+=6)for(let x=back+(y*3)%5;x<fx;x+=6){c.globalAlpha=.5*(.5+.5*Math.sin(t*9+x+y));c.fillStyle=K.hi;c.fillRect(x,y,2,2)}}
+ c.restore();c.save();c.globalAlpha=.9;c.fillStyle=K.hi;c.fillRect(fx-2,top,2,h);c.restore();
+}
+/* монетка главы (0.18.6, вместо золотого ромба): форма своя у каждой главы (квадрат, шестиугольник, треугольник, восьмиугольник, круг), металл в цвете главы. x,y — центр */
+const COIN_SIDES=[4,6,3,8,0,5,4,6,3,0];
+function coin(c,th,x,y,t,rad){
+ const K=kit(th),n=COIN_SIDES[chOf(th)-1],r=rad||7,cy=y+Math.sin(t*4+x*.05)*1.2;
+ c.save();c.beginPath();
+ if(!n)c.arc(x,cy,r,0,TAU);
+ else{for(let i=0;i<n;i++){const a=-Math.PI/2+i*TAU/n+(n===4?Math.PI/4:0),px=x+Math.cos(a)*r,py=cy+Math.sin(a)*r;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()}
+ c.fillStyle=cmetal(c,K,x-r,cy-r,x+r,cy+r);c.fill();cedge(c,K,1.2);
+ cdot(c,x-r*.3,cy-r*.3,r*.22,K.hi,.85);
  c.restore();
 }
-return{bg,bug,spike,chOf,PAL,retro,proj,kit,cooler,bus,ram,ambient,plat,block}})();
+/* ускорение (bo, 0.18.6): металлическая полоса главы, над ней бегут светлые столбики в акценте главы (вместо чёрно-белых шевронов). x — центр, w — ширина, полоса 6 px как прежде */
+function booster(c,th,x,gy,w,t){
+ const K=kit(th);c.save();
+ c.fillStyle=cmetal(c,K,x-w/2,gy-6,x-w/2,gy);c.fillRect(x-w/2,gy-6,w,6);
+ c.fillStyle=K.acc;c.globalAlpha=.9;c.fillRect(x-w/2,gy-1.5,w,1.5);
+ for(let i=0;i<6;i++){const bx=x-w/2+((i*w/6+t*50)%w+w)%w,hh=6+(i%3)*3;c.globalAlpha=.65;c.fillStyle=K.hi;c.fillRect(bx,gy-6-hh,2,hh)}
+ c.restore();
+}
+/* трамплин (pad, 0.18.6): металлическая плита главы и три пружины в акценте; ширина и высота как прежде */
+function pad(c,th,x,gy,w,t){
+ const K=kit(th),k=.5+.5*Math.sin(t*10);c.save();
+ c.fillStyle=cmetal(c,K,x-w/2,gy-6,x-w/2,gy);c.fillRect(x-w/2,gy-6,w,6);
+ c.fillStyle=K.hi;c.fillRect(x-w/2,gy-7,w,1.5);
+ const hh=10+3*k;c.strokeStyle=K.acc;c.lineWidth=1.6;c.beginPath();
+ for(const f of [-.3,0,.3]){const sx=x+f*w;c.moveTo(sx,gy-7);c.lineTo(sx+2.5,gy-7-hh*.33);c.lineTo(sx-2.5,gy-7-hh*.66);c.lineTo(sx,gy-7-hh)}
+ c.stroke();c.restore();
+}
+return{bg,bug,spike,chOf,PAL,retro,proj,kit,cooler,bus,ram,ambient,plat,block,wall,coin,booster,pad}})();

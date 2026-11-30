@@ -50,7 +50,8 @@ const GameFlags=(()=>{
  const starsOf=sv=>Object.keys(sv.st||{}).reduce((s,k)=>s+Math.min(3,(sv.st[k]|0)),0);
  function unlocked(sv){return Math.min(LOOKS.length,1+Math.floor((sv.lfs||[]).length/5)+Math.floor(starsOf(sv)/15))}
  function look(sv){return Math.max(0,Math.min(unlocked(sv)-1,sv.look|0))}
- function lookFilter(sv){return LOOKS[look(sv)].f||'none'}
+ /* 0.18.6: кнопка облика убрана, герой всегда синий-белый (фильтр не применяется; сохранённый облик не красит героя в розовый) */
+ function lookFilter(sv){return 'none'}
  function lookName(i){return LOOKS[Math.max(0,Math.min(LOOKS.length-1,i))].n}
  function nextLook(sv){return(look(sv)+1)%unlocked(sv)}
  function fixable(sv){return(sv.lfs||[]).length>=FIXABLE_MIN}
