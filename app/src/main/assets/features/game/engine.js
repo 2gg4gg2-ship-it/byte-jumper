@@ -240,7 +240,7 @@ function step(S,dt,inp){
     continue}
    /* портал-инвертор: касание рамки переворачивает гравитацию до конца отрезка */
    if(k==='inv'){
-    if(!it.used&&!p.flip&&px1>it.x-16&&px0<it.x+16&&py1>gy-it.h-90&&py0<gy-it.h){
+    if(!it.used&&!p.flip&&px1>it.x-16&&px0<it.x+16&&py1>gy-130&&py0<gy){/* 0.18.8: вход обязателен, рамка от земли до 130 px */
      it.used=1;p.flip=1;p.on=false;p.stand=null;p.vy=0;S.flipEnd=it.x+it.len;S.ev.push('flip')}
     continue}
    /* батут, ускоритель и провод: их действие уже учтено выше, здесь только не мешают */
