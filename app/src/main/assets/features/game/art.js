@@ -400,7 +400,7 @@ const GameArt=(()=>{
   winXP(ctx,bx,8,bw,34,'БАЙТЫ','#9fe3ff',String(S.score));
   goldIcon(ctx,bx+14,25,6);
   ctx.save();ctx.fillStyle='#1b2430';ctx.font='700 15px '+o.font;ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(String(S.bytes||0).padStart(3,'0'),bx+bw-8,29);ctx.restore();
-  if(S.combo>=10){cham(ctx,bx-38,38,30,16,5);ctx.fillStyle=C.red;ctx.fill();ctx.fillStyle='#fff';ctx.font='800 11px '+o.font;ctx.textAlign='center';ctx.fillText('×2',bx-23,50)}
+  const mo=typeof GameEngine!=='undefined'?GameEngine.mulOf(S.combo):(S.combo>=10?2:1);if(mo>1){cham(ctx,bx-38,38,30,16,5);ctx.fillStyle=C.red;ctx.fill();ctx.fillStyle='#fff';ctx.font='800 11px '+o.font;ctx.textAlign='center';ctx.fillText('×'+mo,bx-23,50)}
   /* название уровня по центру под верхним рядом */
   ctx.textAlign='center';ctx.font='700 11px '+o.font;ctx.fillStyle='rgba(241,242,244,.8)';ctx.fillText(String(o.label).toUpperCase(),W/2,86);
   ctx.fillStyle='rgba(241,242,244,.25)';const tw=Math.min(W*.4,String(o.label).length*3.6+6);ctx.fillRect(W/2-tw-70,82,70,1);ctx.fillRect(W/2+tw,82,70,1);

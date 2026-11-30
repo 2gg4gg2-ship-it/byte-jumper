@@ -11,8 +11,8 @@ android {
         applicationId = "com.bytejumper.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 95
-        versionName = "0.18.11"
+        versionCode = 97
+        versionName = "0.18.13"
     }
     // Постоянный debug-ключ: новые APK ставятся поверх старых
     signingConfigs {

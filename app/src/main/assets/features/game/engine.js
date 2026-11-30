@@ -101,7 +101,9 @@ const LANDV=300;  /* посадка быстрее этого (px/s) — соб�
   S.x=(q?(q.retry?q.a-70:q.b+50):pw+120)-PX;p.y=S.gy-PH;p.vy=0;p.on=true;p.stand=null;p.buf=0;p.inv=1.8;
   for(const k of S.plats)if(k.fs||k.dead){k.fs=0;k.drop=0;k.dv=0;k.dead=0}
   p.flip=0;p.zip=null;p.cling=0;p.clingIt=null;S.ev.push('fall')}
- const pts=(S,v)=>{S.score+=v*(S.combo>=10?2:1)};
+ /* перегрузка (0.18.12): очки множатся от цепочки байтов без сбоя: 10 → x2, 20 → x3, 40 → x5. Скорость и звёзды не меняются */
+const mulOf=c=>c>=40?5:c>=20?3:c>=10?2:1;
+const pts=(S,v)=>{S.score+=v*mulOf(S.combo)};
  /* ---------- босс «Ошибка 404» ---------- */
  function bossStep(S,dt){
   const B=S.boss,gy=S.gy;B.bob+=dt;
@@ -305,4 +307,4 @@ function step(S,dt,inp){
   for(const it of S.items){if(it.t!=='bug'||it.dead||it.echo||it.decoy||it.h)continue;const R=spdAt(S,it.x)*AIR_TAP;out.push({k:'bug',x0:it.x-R/2,R,H:PEAK_TAP})}
   return out;
  }
- return{create,step,stars,dist,target,prm,levelD,PX,PW,PH,GY,G,JV,HMAX,HG,gMul,solid,inPit,gateSt,hopE,CEIL,PADV,STOMP,PEAK_TAP,PEAK_FULL,pointers}})();
+ return{create,step,stars,mulOf,dist,target,prm,levelD,PX,PW,PH,GY,G,JV,HMAX,HG,gMul,solid,inPit,gateSt,hopE,CEIL,PADV,STOMP,PEAK_TAP,PEAK_FULL,pointers}})();

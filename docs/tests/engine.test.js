@@ -10,6 +10,7 @@ function play(L,seed){const S=GE.create({mode:'level',L,seed,W:360,H:600});let f
  for(const it of S.items)if(it.t==='bug'){const d=it.x-pw;if(d>0&&d<S.speed*.25+8&&d>S.speed*.25-26)pr=true}
  for(const q of S.pits){const d=q.a-pw;if(d>0&&d<S.speed*.17+8&&d>S.speed*.17-26)pr=true}
  GE.step(S,.016,{pressed:pr,down:pr})}return S}
+c('перегрузка: множитель очков 1/2/3/5 на цепочке 0/10/20/40 (0.18.12)',[0,9,10,19,20,39,40].map(x=>GE.mulOf(x)).join()==='1,1,2,2,3,3,5');
 c('на уровень 5 сердец',GE.create({mode:'level',L:1,seed:1,W:360,H:600}).hearts===5);
 for(const L of [1,3,5,8,10]){const S=play(L,7);c('бот проходит уровень '+L+' ('+S.over+', потеряно '+S.lost+')',S.over==='win')}
 {const S=GE.create({mode:'level',L:1,seed:1,W:360,H:600});S.pits.push({a:S.x+GE.PX+50,b:S.x+GE.PX+160});S.items=[];let f=0;while(!S.over&&S.lost===0&&f<600){GE.step(S,.016,{});f++}

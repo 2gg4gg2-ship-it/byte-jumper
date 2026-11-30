@@ -26,4 +26,8 @@ const GameFX=(()=>{
   ctx.restore()}
  /* лёгкое дрожание холста при сильных помехах: возвращает сдвиг по X */
  const shake=(t,n)=>{const k=strength(n);return k<.5?0:(Math.sin(t*61)>.97?(k-.4)*8:0)};
- return{draw,shake,strength}})();
+ /* герой (0.18.13): сквош и растяжение, пыль при посадке, шлейф из кода; состояние передаёт игра в объекте v */
+ const squash=(ctx,v)=>{const k=Math.max(0,1-(performance.now()-v.sqAt)/160);if(k<=0||!v.sqKind)return;const a=v.sqKind==='land'?.18*k:-.1*k;ctx.scale(1+a*.6,1-a)};
+ const dust=(ctx,v,col)=>{const now=performance.now();v.dust=v.dust.filter(d=>now-d.born<260);if(!v.dust.length)return;ctx.save();ctx.fillStyle=col.tx2;for(const d of v.dust){const age=(now-d.born)/1000,k=1-age/.26;ctx.globalAlpha=.55*k;ctx.fillRect(d.x+d.vx*age-2,d.y+d.vy*age-2,4,4)}ctx.restore()};
+ const trail=(ctx,v,x,y,col)=>{v.trail.unshift(y);if(v.trail.length>24)v.trail.length=24;ctx.save();ctx.fillStyle=col.tx2;for(let i=0;i<8&&i*3<v.trail.length;i++){ctx.globalAlpha=.5*(1-i/8);ctx.fillRect(x-12-i*6,v.trail[i*3]-2,4,4)}ctx.restore()};
+ return{draw,shake,strength,squash,dust,trail}})();

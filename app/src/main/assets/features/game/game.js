@@ -31,7 +31,7 @@ function load(){let raw={};try{raw=JSON.parse(GameCore.store.read(KEY)||'{}')}ca
   tap:()=>beep(900,.04,'sine',.02,700),ui:()=>beep(1100,.035,'sine',.02,880),pauseOn:()=>beep(620,.14,'sine',.04,300),pauseOff:()=>beep(300,.14,'sine',.04,620),
   hit:()=>beep(160,.22,'sawtooth',.07,60),near:()=>beep(1400,.035,'sine',.018,1900),shield:()=>beep(300,.16,'sine',.07,120),die:()=>beep(220,.4,'sawtooth',.08,40),power:()=>beep(520,.14,'sine',.06,1040),
   fix:()=>{beep(600,.08,'triangle',.07);setTimeout(()=>beep(900,.12,'triangle',.07),60)},win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16,'triangle',.07),i*110)),
-  found:()=>{beep(700,.08,'triangle',.07);setTimeout(()=>beep(1050,.14,'triangle',.07),70)},lore:()=>beep(560,.18,'sine',.06,840),
+  found:()=>{[523,659,784].forEach(f=>beep(f,.45,'triangle',.045))},lore:()=>beep(560,.18,'sine',.06,840),
   shot:()=>beep(200,.1,'square',.03,140),warn:()=>beep(440,.12,'square',.03),phase:()=>beep(330,.3,'sawtooth',.06,660)};
 document.addEventListener('pointerdown',e=>{const t=e.target&&e.target.closest?e.target.closest('button'):null;if(t&&!t.disabled&&!t.closest('.gm-play'))SFX.ui()},{passive:true,capture:true});
  const buzz=n=>{try{if(!sv.snd)return;const A=window.Android;if(A&&typeof A.vibrate==='function'){if(Array.isArray(n)){if(typeof A.pattern==='function')A.pattern(n.join(','))}else A.vibrate(n);return}if(navigator.vibrate)navigator.vibrate(n)}catch(e){}};
@@ -122,7 +122,7 @@ function levels(b){
   const pb=mk('button','gm-pb');pb.type='button';pb.setAttribute('aria-label',T('Пауза'));pb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>';
   wrap.append(cv,pb);b.append(wrap);if(cur)cur.classList.add('gm-fs');
   const ctx=cv.getContext('2d');
-  let stillN=0,ax=0,frz=false,stk=null,introOn=false,introLv=false,S=null,raf=0,last=0,acc=0,slowUntil=0,slowF=.4,flashAt=-1e9,down=false,press=false,paused=false,ended=false,sc=1,dpr=1,col={},ov=null,gone=false,hint=3,hitUntil=0,sqKind='',sqAt=-1e9,dust=[];
+  let stillN=0,ax=0,frz=false,stk=null,introOn=false,introLv=false,S=null,raf=0,last=0,acc=0,slowUntil=0,slowF=.4,flashAt=-1e9,down=false,press=false,paused=false,ended=false,sc=1,dpr=1,col={},ov=null,gone=false,hint=3,hitUntil=0,VFX={sqKind:'',sqAt:-1e9,dust:[],trail:[],dieUntil:0};
   const cs=()=>{const s=getComputedStyle(cur||document.documentElement);const g=n=>s.getPropertyValue(n).trim();col={bg:g('--bg')||'#0B0B0C',s1:g('--s1')||'#131315',s2:g('--s2')||'#1C1C1F',line:g('--line')||'#2B2B2F',tx:g('--tx')||'#EDEDEF',tx2:g('--tx2')||'#9A9AA2',err:g('--err')||'#e0262b'};col.font=getComputedStyle(document.body).fontFamily||'sans-serif'};
   function size(){
    const r=wrap.getBoundingClientRect(),w=Math.max(200,r.width),h=Math.max(200,r.height);
@@ -159,6 +159,8 @@ function levels(b){
    if(on){overlay(T('Пауза'),[pauseInfo()],[btn(T('Продолжить'),()=>pause(false),'pri'),btn(T('Заново'),reset),btn(T('В меню'),()=>{stop();cur._inPlay=false;menu(b)},'ghost')]);
     ov.classList.add('bp-ov');ov.querySelector('h3').before(mk('i','bp-tag','[PAUSE] процесс остановлен'));ov.dataset.ch=String(chapterOf(Lv));ov.querySelector('p').className='gm-sub'}
    else{closeOv();last=0}}
+  /* смерть на уровне (0.18.13): распад на байты 0.2 с и сразу новая попытка; экран итога не показывается (бой с боссом без изменений) */
+  function dieFx(){VFX.dieUntil=performance.now()+200;VFX.trail=[];for(let i=0;i<14;i++){const a=Math.random()*Math.PI*2,v=60+Math.random()*120;VFX.dust.push({x:S.px,y:S.p.y+12,vx:Math.cos(a)*v,vy:Math.sin(a)*v,born:performance.now()})}setTimeout(()=>{if(!gone)reset()},200)}
   function finish(){
    ended=true;const win=S.over==='win',stars=E.stars(S);const lk0=GameFlags.unlocked(sv);
    sv.b+=S.bytes;
@@ -169,6 +171,7 @@ function levels(b){
    if(mode==='level'&&S.over==='dead'&&S.x+S.px>200){sv.gh=sv.gh||{};sv.gh[Lv]=Math.round(S.x+S.px)}
    if(dayRun){if(!sv.daily||sv.daily.d!==dayRun.seed)sv.daily={d:dayRun.seed,best:0};sv.daily.best=Math.max(sv.daily.best,S.score)}
    save();
+   if(mode==='level'&&S.over==='dead'){dieFx();return}
    if(mode==='boss'&&win&&Lv===100){setTimeout(()=>{if(!gone)finale()},450);return}
    const lines=[T('Очки')+': '+S.score,T('Байты')+': '+S.bytes];
    if(GameFlags.unlocked(sv)>lk0)lines.push('Новый облик Кенотафа: '+GameFlags.lookName(GameFlags.unlocked(sv)-1));
@@ -204,16 +207,12 @@ function levels(b){
    if(!paused&&!ended){GameCore.guard(()=>{
     acc+=dt*(performance.now()<slowUntil?slowF:1);if(performance.now()<hitUntil)acc=0;/* хитстоп: симуляция стоит, картинка идёт */let n=0;
     while(acc>=1/60&&n<6){if(S.arena)GameArena.step(S,1/60,{ax,down,pressed:press,frz});else E.step(S,1/60,{down,pressed:press});press=false;acc-=1/60;n++;
-     for(const e of S.ev){if(e==='found'){slowUntil=performance.now()+200;slowF=.4;flashAt=performance.now()}if(e==='near'){slowUntil=performance.now()+110;slowF=.6}if(e==='fix'||e==='hit')hitUntil=performance.now()+(e==='fix'?70:50);if(e==='jump'){sqKind='jump';sqAt=performance.now()}if(e==='land'&&!S.arena){sqKind='land';sqAt=performance.now();const up=!!(S.p.flip||S.flip>0);for(let i=0;i<7;i++)dust.push({x:E.PX+(Math.random()*2-1)*18,y:up?S.p.y:S.p.y+E.PH,vx:(i%2?1:-1)*(20+Math.random()*40),vy:(up?1:-1)*(20+Math.random()*50),born:performance.now()})}if(SFX[e])SFX[e]();if(VIB[e])buzz(VIB[e]);if(e==='hit'||e==='die')buzz(e==='die'?60:30)}S.ev.length=0;
+     for(const e of S.ev){if(e==='found'){slowUntil=performance.now()+200;slowF=.4;flashAt=performance.now();hitUntil=performance.now()+50}if(e==='near'){slowUntil=performance.now()+110;slowF=.6}if(e==='fix'||e==='hit')hitUntil=performance.now()+(e==='fix'?70:50);if(e==='jump'){VFX.sqKind='jump';VFX.sqAt=performance.now()}if(e==='land'&&!S.arena){VFX.sqKind='land';VFX.sqAt=performance.now();const up=!!(S.p.flip||S.flip>0);for(let i=0;i<7;i++)VFX.dust.push({x:S.px+(Math.random()*2-1)*18,y:up?S.p.y:S.p.y+24,vx:(i%2?1:-1)*(20+Math.random()*40),vy:(up?1:-1)*(20+Math.random()*50),born:performance.now()})}if(SFX[e])SFX[e]();if(VIB[e])buzz(VIB[e]);if(e==='hit'||e==='die')buzz(e==='die'?60:30)}S.ev.length=0;
      if(S.over){finish();break}}
     if(hint>0)hint-=dt});}
    /* на паузе и после конца картинка не меняется: перерисовываем раз в 6 кадров (10 к/с) вместо 60 */
-   if(paused||ended){if(stillN++%6===0)GameCore.guard(draw,'draw')}else{stillN=0;GameCore.guard(draw,'draw')}
+   if((paused||ended)&&performance.now()>=VFX.dieUntil){if(stillN++%6===0)GameCore.guard(draw,'draw')}else{stillN=0;GameCore.guard(draw,'draw')}
    raf=requestAnimationFrame(loop)}
-  /* сквош и растяжение героя (0.18.11): только картинка, 160 мс после прыжка или приземления */
-  function squash(ctx){const k=Math.max(0,1-(performance.now()-sqAt)/160);if(k<=0||!sqKind)return;const a=sqKind==='land'?.18*k:-.1*k;ctx.scale(1+a*.6,1-a)}
-  /* пыль при жёсткой посадке (0.18.11): 7 точек, живут 260 мс */
-  function drawDust(ctx){const now=performance.now();dust=dust.filter(d=>now-d.born<260);if(!dust.length)return;ctx.save();ctx.fillStyle=col.tx2;for(const d of dust){const age=(now-d.born)/1000,k=1-age/.26;ctx.globalAlpha=.55*k;ctx.fillRect(d.x+d.vx*age-2,d.y+d.vy*age-2,4,4)}ctx.restore()}
   /* ---------- рисование ---------- */
   const BGC=['#0a0a0c','#0a0a0c','#0a0a0c','#0a0a0c','#0a0a0c','#0a0a0c','#0a0a0c','#0a0a0c','#0a0a0c','#050506'];
   /* Stale, фаза 2: копия игрока идёт его путём с задержкой 3 с; след из красных точек показывает, куда она придёт; сама копия тусклая с красными глазами */
@@ -263,7 +262,7 @@ function levels(b){
     if(B.phase===3&&Math.sin(t*23)>.9){ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(0,0,W,H)}}
    if(S.seq&&S.dark){S.seq.n.forEach((d,i)=>{const lit=S.seq.lit===i;ctx.fillStyle=lit?'#fff':'#2c2d30';ctx.globalAlpha=lit?1:.7;ctx.fillRect(d.x-8,d.y-8,16,16);ctx.globalAlpha=1})}
    /* игрок */
-   {const p=S.p,bl=p.inv>0&&Math.floor(t*14)%2;if(!bl||GameSpark.ready()){ctx.save();if(bl)ctx.globalAlpha=.45;ctx.translate(p.x,p.y+E.PH/2);ctx.rotate(S.flip>0?Math.PI:0);squash(ctx);
+   {const p=S.p,bl=p.inv>0&&Math.floor(t*14)%2;if(!bl||GameSpark.ready()){ctx.save();if(bl)ctx.globalAlpha=.45;ctx.translate(p.x,p.y+E.PH/2);ctx.rotate(S.flip>0?Math.PI:0);GameFX.squash(ctx,VFX);
     if(!GameSpark.draw(ctx,S,t,'arena',E)){ctx.fillStyle=col.tx;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-12,-12,24,24,7);else ctx.rect(-12,-12,24,24);ctx.fill();
     ctx.fillStyle='#0a0a0c';ctx.beginPath();ctx.arc(-4.5,-2,3,0,7);ctx.arc(4.5,-2,3,0,7);ctx.fill()}ctx.restore()}}
    /* HUD: панель героя, полоса босса, управление */
@@ -279,7 +278,7 @@ function levels(b){
    fxDraw(ctx,W,H,S.t,col)}
   function draw(){
    if(S.arena)return drawArena();
-   if(S.lv){lvOpt.dpr=dpr;lvOpt.sc=sc;lvOpt.look=GameFlags.lookFilter(sv);lvOpt.kick=typeof GameMusic!=='undefined'&&GameMusic.beatKick?GameMusic.beatKick():0;lvOpt.ghost=mode==='level'&&sv.gh&&sv.gh[Lv]!=null?sv.gh[Lv]:null;const r=GameLevelView.draw(ctx,S,lvOpt);const fa=Math.max(0,1-(performance.now()-flashAt)/250);if(fa>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.3*fa;ctx.fillStyle='#ffffff';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore()}return r}
+   if(S.lv){lvOpt.vfx=VFX;lvOpt.dpr=dpr;lvOpt.sc=sc;lvOpt.look=GameFlags.lookFilter(sv);lvOpt.kick=typeof GameMusic!=='undefined'&&GameMusic.beatKick?GameMusic.beatKick():0;lvOpt.ghost=mode==='level'&&sv.gh&&sv.gh[Lv]!=null?sv.gh[Lv]:null;const r=GameLevelView.draw(ctx,S,lvOpt);const fa=Math.max(0,1-(performance.now()-flashAt)/250);if(fa>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.3*fa;ctx.fillStyle='#ffffff';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore()}return r}
    const W=S.W,H=S.H,gy=S.gy,pw=S.x+E.PX;
    ctx.setTransform(dpr*sc,0,0,dpr*sc,0,0);
    const th=GameArt.theme(mode,Lv);/* свой фон и цвет у каждого уровня (art.js) */
@@ -323,9 +322,10 @@ function levels(b){
     if(B.charge){ctx.strokeStyle=col.err;ctx.lineWidth=4;ctx.strokeRect(-40,-34,80,68)}
     ctx.fillStyle=col.bg;ctx.font='700 11px '+col.font;ctx.textAlign='center';ctx.fillText('404',0,24);ctx.restore()}
    /* игрок */
-   GameArt.shadow(ctx,E.PX,gy,S.p.y,E.PH);drawDust(ctx);
-   {const p=S.p,blink=p.inv>0&&Math.floor(t*14)%2;
-    if(!blink||GameSpark.ready()){ctx.save();if(blink)ctx.globalAlpha=.45;ctx.translate(E.PX,p.y+E.PH/2);if(p.flip||S.flip>0)ctx.scale(1,-1);squash(ctx);/* на потолке: вертикальный переворот, лицо по ходу */
+   GameArt.shadow(ctx,E.PX,gy,S.p.y,E.PH);GameFX.dust(ctx,VFX,col);
+   {const p=S.p,blink=p.inv>0&&Math.floor(t*14)%2,dying=performance.now()<VFX.dieUntil;
+    if(!dying)GameFX.trail(ctx,VFX,E.PX,p.y+E.PH/2,col);
+    if(!dying&&(!blink||GameSpark.ready())){ctx.save();if(blink)ctx.globalAlpha=.45;ctx.translate(E.PX,p.y+E.PH/2);if(p.flip||S.flip>0)ctx.scale(1,-1);GameFX.squash(ctx,VFX);/* на потолке: вертикальный переворот, лицо по ходу */
      if(!GameSpark.draw(ctx,S,t,'level',E)){ctx.fillStyle=col.tx;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-12,-12,24,24,7);else ctx.rect(-12,-12,24,24);ctx.fill();
      ctx.fillStyle=col.bg;ctx.beginPath();ctx.arc(-4.5,-2,3,0,7);ctx.arc(4.5,-2,3,0,7);ctx.fill();
      ctx.strokeStyle=col.tx;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(0,-17);ctx.stroke();ctx.beginPath();ctx.arc(0,-18,2,0,7);ctx.fillStyle=col.tx;ctx.fill()}
