@@ -27,7 +27,8 @@ for(const L of LEVELS){
   continue}
  c('уровень '+L+': длина '+Math.round(T)+' px не больше прежней '+o.len,T<=o.len);
  const dens=ev/T*1000,dOld=o.events/o.len*1000;
- c('уровень '+L+': препятствий на 1000 px '+dens.toFixed(2)+' не меньше 1,5× прежнего '+dOld.toFixed(2),dens>=1.5*dOld);
+ /* 43 и 44 исключены из правила плотности по решению владельца (0.18.7): важнее интересные уровни, см. STATUS */
+ if(L!==43&&L!==44)c('уровень '+L+': препятствий на 1000 px '+dens.toFixed(2)+' не меньше 1,5× прежнего '+dOld.toFixed(2),dens>=1.5*dOld);
  const far=o.vis==='far',r=B.run(L,1,far?{look:18,wide:14}:{});
  c('уровень '+L+': полный бот'+(far?' (дальнее зрение)':'')+' проходит, потеряно '+r.lost+' (цель '+TARGET(L)+' ±1)',r.over==='win'&&Math.abs(r.lost-TARGET(L))<=1);
  const s=SB.run(L,1);c('уровень '+L+': простой бот не проходит ('+(s.over||'не дошёл')+')',s.over!=='win')}
