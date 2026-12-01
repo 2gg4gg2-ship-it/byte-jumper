@@ -28,6 +28,7 @@ const LANDV=300;  /* посадка быстрее этого (px/s) — соб�
  const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  /* сложность d от 0 (уровень 1) до 1 (уровень 10): растёт плавно, размер героя, высота прыжка и управление не меняются */
+ const BUFFS=['patch','debug','compile','ping'];
  const prm=d=>({v0:200+126*d,vmax:270+126*d,acc:.012,bug:.3+.35*d,pit:d<.05?0:.18+.3*d,mov:d>.5?.6*(d-.5):0,gap:80+130*d,two:d>.3?.35:0,pow:.25});
  /* 100 уровней = 10 глав по 10 (10-й уровень главы = босс). Сложность d растёт по всей игре (0..1),
     в 1-м уровне главы чуть легче, в 9-м чётных глав передышка. Подробности: docs/BOSSES.md */
@@ -35,11 +36,11 @@ const LANDV=300;  /* посадка быстрее этого (px/s) — соб�
  const target=L=>6000+Math.round(9000*levelD(L));
  function create(o){
   const S={mode:o.mode||'level',L:o.L||1,W:o.W||360,H:o.H||640,rnd:mul(o.seed==null?(Math.random()*1e9)|0:o.seed),
-   x:0,speed:0,t:0,items:[],pits:[],genX:420,rest:0,score:0,bytes:0,spawned:0,combo:0,boost:0,flipEnd:0,usedShield:false,ev:[],over:null,
+   x:0,speed:0,t:0,items:[],pits:[],genX:420,rest:0,score:0,bytes:0,spawned:0,combo:0,boost:0,flipEnd:0,usedShield:false,cmp:0,png:0,slowT:0,ev:[],over:null,
    hearts:0,maxHearts:0,lost:0,boss:null,seg:0,last:'flat',px:PX,plats:[],wt:0,locked:false,door:0,doorOpen:0,note:null,found:false,lv:false,def:null};
   S.hearts=S.maxHearts=S.mode==='level'?5:3;
   S.gy=S.H*GY;S.d=S.mode==='endless'?.25:levelD(S.L);S.P=prm(S.d);
-  S.p={y:S.gy-PH,vy:0,on:true,hold:0,buf:0,coy:.1,sh:false,mag:0,inv:0,stand:null,flip:0,cling:0,zip:null,clingIt:null};
+  S.p={y:S.gy-PH,vy:0,on:true,hold:0,buf:0,coy:.1,sh:false,mag:0,pt:0,dbg:0,inv:0,stand:null,flip:0,cling:0,zip:null,clingIt:null};
   if(S.mode==='boss')S.boss={hp:100,max:100,phase:1,atk:2.2,zone:7,fix:1.6,bob:0};
   else for(let i=0;i<5;i++)byte(S,200+i*40,0);
   S.target=S.mode==='level'?target(S.L):0;
@@ -74,7 +75,7 @@ const LANDV=300;  /* посадка быстрее этого (px/s) — соб�
      if(two){const b2=x+130+sp2;place(S,b2,0,'bug',{big:false,vx:0});arc(b2)}
      S.last='bug'}
     else{len=240+r()*60;const n=4+((r()*3)|0);for(let i=0;i<n;i++)byte(S,x+50+i*(len-100)/n,0,r()<.07);S.last='flat'}
-    if(pw)place(S,x+len*.5,90,r()<.5?'shield':'magnet')}
+    if(pw)place(S,x+len*.5,90,BUFFS[(r()*4)|0])}
    S.seg++;S.genX=x+len}}
  /* ---------- столкновения ---------- */
  const inPit=(S,x)=>S.pits.some(p=>x>=p.a&&x<=p.b);
@@ -103,7 +104,7 @@ const LANDV=300;  /* посадка быстрее этого (px/s) — соб�
   p.flip=0;p.zip=null;p.cling=0;p.clingIt=null;S.ev.push('fall')}
  /* перегрузка (0.18.12): очки множатся от цепочки байтов без сбоя: 10 → x2, 20 → x3, 40 → x5. Скорость и звёзды не меняются */
 const mulOf=c=>c>=40?5:c>=20?3:c>=10?2:1;
-const pts=(S,v)=>{S.score+=v*mulOf(S.combo)};
+const pts=(S,v)=>{S.score+=v*mulOf(S.combo)*(S.cmp>0?2:1)};
  /* ---------- босс «Ошибка 404» ---------- */
  function bossStep(S,dt){
   const B=S.boss,gy=S.gy;B.bob+=dt;
@@ -147,8 +148,20 @@ function chaseIt(S,it,dt,pw,px0,px1,py1){
  it.x+=S.speed*(1+it.rate)*dt;
  if(it.x>pw+CHASE_PASS){it.x=pw-CHASE_GAP;return}
  /* без урона: стена из багов проходит сквозь героя (удара и отскока нет) */}
-function step(S,dt,inp){
+/* баффы кода (0.20.0): PATCH удаляет ближайшее препятствие в 130 px впереди; DEBUG срабатывает у ямы в 120 px и замедляет мир ×0,5 на 3 с */
+ const BUFF_HZ=['bug','spike','wall','saw','laser','drop','proj','hop','gate','mg','frag','mov'];
+ function nearestHz(S){const pw=S.x+S.px;let best=null;for(const it of S.items){if(it.dead||!BUFF_HZ.includes(it.t))continue;const d=it.x-pw;if(d>PW/2&&(best===null||d<best.d))best={it,d}}return best}
+ function buffAuto(S){
+  const p=S.p,pw=S.x+S.px;
+  if(p.pt>0){const n=nearestHz(S);if(n&&n.d<130){n.it.dead=1;p.pt--;S.ev.push('power');S.note={text:'PATCH: препятствие удалено',ttl:2,kind:'tip'}}}
+  if(p.dbg>0&&S.slowT<=0){const n=nearestHz(S),pit=S.pits.some(q=>q.a-pw>PW/2&&q.a-pw<120);if(pit){p.dbg--;S.slowT=3;S.ev.push('power');S.note={text:'DEBUG: мир ×0,5 на 3 с',ttl:2.5,kind:'tip'}}}
+ }
+ function step(S,dt,inp){
   if(S.over)return;
+  /* таймер отладки: 3 с реального времени, мир идёт вдвое медленнее */
+  if(S.slowT>0){S.slowT-=dt;dt*=.5}
+  if(S.cmp>0)S.cmp-=dt;if(S.png>0)S.png-=dt;
+  if(S.mode==='level')buffAuto(S);
   const p=S.p,gy=S.gy,boss=S.mode==='boss',lv=S.mode==='level';
   S.t+=dt;
   S.speed=boss?250:S.mode==='endless'?Math.min(230+S.x*.012,420):Math.min(S.P.v0+S.P.acc*S.x,S.P.vmax);
@@ -262,16 +275,20 @@ function step(S,dt,inp){
    const y=gy-it.h;
    if((k==='byte'||k==='gold')&&p.mag>0){const dx=pw-it.x,dy=(p.y+PH/2)-y,d=Math.hypot(dx,dy);if(d<170&&d>1){it.x+=dx/d*620*dt;it.h-=dy/d*620*dt}}
    const Y=gy-it.h;
-   if(k==='byte'||k==='gold'||k==='fix'||k==='shield'||k==='magnet'||k==='lore'||k==='cp'||k==='bin'){
+   if(k==='byte'||k==='gold'||k==='fix'||k==='shield'||k==='magnet'||k==='lore'||k==='cp'||k==='bin'||k==='patch'||k==='debug'||k==='compile'||k==='ping'){
     const r=k==='byte'?15:(k==='lore'||k==='cp'||k==='bin')?24:18;
     if(Math.abs(it.x-pw)<r+PW/2&&Math.abs(Y-(p.y+PH/2))<r+PH/2){
      it.dead=1;
-     if(k==='byte'||k==='gold'){S.bytes+=k==='gold'?5:1;S.combo++;pts(S,k==='gold'?50:10);S.ev.push(k==='gold'?'gold':'byte');if(wtOn)S.wt=Math.min(.12,S.wt+(k==='gold'?.03:.012))}
+     if(k==='byte'||k==='gold'){S.bytes+=(k==='gold'?5:1)*(S.cmp>0?2:1);S.combo++;pts(S,k==='gold'?50:10);S.ev.push(k==='gold'?'gold':'byte');if(wtOn)S.wt=Math.min(.12,S.wt+(k==='gold'?.03:.012))}
      else if(k==='fix'){S.boss.hp=Math.max(0,S.boss.hp-12);S.combo++;pts(S,100);S.ev.push('fix');if(S.boss.hp<=0){S.over='win';S.score+=1000;S.ev.push('win');return}}
      else if(k==='shield'){p.sh=true;S.ev.push('power')}
      else if(k==='magnet'){p.mag=6;S.ev.push('power')}
      else if(k==='lore'){S.note={text:it.text,ttl:7,kind:'lore'};S.ev.push('lore')}
      else if(k==='cp'){if(S.hearts<S.maxHearts)S.hearts++;S.note={text:'Точка отката: +1 сердце',ttl:3,kind:'tip'};S.ev.push('power')}
+     else if(k==='patch'){p.pt=Math.min(2,(p.pt||0)+1);S.ev.push('power');S.note={text:'PATCH в буфере: удалит ближайшее препятствие',ttl:2.5,kind:'tip'}}
+     else if(k==='debug'){p.dbg=Math.min(2,(p.dbg||0)+1);S.ev.push('power');S.note={text:'DEBUG в буфере: сработает у опасности',ttl:2.5,kind:'tip'}}
+     else if(k==='compile'){S.cmp=10;S.ev.push('power');S.note={text:'COMPILE: очки и байты ×2 на 10 с',ttl:2.5,kind:'tip'}}
+     else if(k==='ping'){S.png=3;S.ev.push('power');S.note={text:'PING: время до препятствий на 3 с',ttl:2.5,kind:'tip'}}
      else{S.wt=0;S.note={text:'Лишнее сброшено: прыжок снова лёгкий',ttl:3,kind:'tip'};S.ev.push('power')}}}
    else if(k==='lost'){
     /* Потеряшка: безопасен, превращается в жителя, если приземлиться на него сверху */

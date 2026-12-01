@@ -7,7 +7,7 @@
 - Names: short but meaningful; comments in Russian are fine in existing files (keep style), new `docs/ai` is English. A comment explains WHY / numbers' units (px, s), not WHAT.
 - No globals except the module objects (`GameEngine`, …). State lives in `S` (clonable plain data: bots clone it). No `Math.random()` in logic (use `S.rnd()`), no `Date.now()` in logic.
 - Performance: no allocation in per-frame hot paths where avoidable; respect `GameCore.perf.q` for particles; cap arrays (shots ≤ 20).
-- Never: network, libraries, emoji, `innerHTML` with user text, renaming `features/game/*` paths.
+- Never: libraries, emoji, `innerHTML` with user text, renaming `features/game/*` paths.
 ## Changing existing code
 Smallest diff that fixes the cause (not the symptom). Add a regression test that FAILS on the old code (verify by temporarily reverting the fix — a test that passes on old code is worthless). Do not refactor unrelated code in a feature delivery.
 ## Before delivery checklist

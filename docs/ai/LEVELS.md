@@ -18,6 +18,21 @@ Legacy "spaced" tokens (with built-in margins, easy but boring): `x:n` spikes, `
 6. Length: ramp rules in `LEVEL_RAMP.md` (levels 11–29 may be lengthened for the ramp; otherwise not longer than the old level unless the owner asks) (L1 ≈ 20 s, L5 ≈ 45 s are the owner's reference; `levelD`/`target` in `engine.js` set difficulty/length for generated levels).
 7. Owner targets: ≥ 1.5× obstacle count vs old; full bot (`bot.js`) clears 1–5 with ≤1 heart lost, 6–9 ≤2; simple bot (`simplebot.js`) must not clear.
 
+## Ритм-уровни (0.19.0, главы 53–59)
+- `DEF[N].fix:1` — постоянная скорость: `P.v0 = P.vmax`, `acc = 0` (после `sp`). Ритм держится на всём уровне.
+- `DEF[N].bpm:96` — темп главы; сетка ударов = `vmax·60/bpm` px (≈210 px).
+- `bt k,off` — курсор сдвигается так, чтобы препятствие на смещении `off` (как у следующего токена: U 15, K 9, Wl 12, P 0, s 130, bb 130, cb 130, cx 120) встало на сетку; `k` — полу-удары (`bt:1,15 U` = через 105 px). Отрицательный k допустим.
+- `s n,w,dh,bug,lost` — ступени; `lost=1` ставит Потеряшку на верхнюю ступень (верхний путь). Низ всегда проходим.
+- Не ставь в ритм-уровнях `Lg`, `zl`, `bo`, `mm`: они меняют скорость и сбивают сетку.
+- Реплики на бегу — `t:key` с `txt` уровня (тип tip). Уровень 56 без них.
+- Музыка: `GameMusic.restart(t)` ставит такт на мировую секунду t; вызывается при «Вперёд», после смерти и после паузы.
+
+## Баффы на уровнях (0.20.0)
+- Каждый построенный уровень получает два предмета баффа (patch, debug, compile, ping) на долях 0,25 и 0,75 длины. `D.pu` переопределяет: `[[доля, 'имя', высота], ...]`. Предметы не входят в `seq`, поэтому хэш цифр 1–9 не меняется.
+- DEBUG срабатывает только у ямы (в 120 px). Замедление у одиночной опасности меняло ход бота и роняло уровень 45, поэтому оно сделано узким.
+- Расстановка 0,33/0,66 ломала уровни 11 и 13 при задержке ввода 2 кадра (потеря 3 при лимите 2). Поэтому 0,25/0,75.
+- Меняешь баффы или их расстановку: перепроверь `levels1117.test.js`, `levels.test.js` (уровень 45) и `levels5359.test.js` (тюнинг 53–59 сделан с текущими баффами).
+
 ## Procedure
 1. `grep -n "^  N:{" levels.js` (read only that level's `seq`). Copy one similar level as the base.
 2. Edit `seq`. Run `node docs/tests/levels15.test.js` (levels 1–5), `levels69.test.js`, `levels1117.test.js` (whichever range), then background `levels.test.js`.

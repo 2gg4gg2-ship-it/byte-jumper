@@ -37,6 +37,18 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   if(KICK>0){ctx.globalAlpha=KICK*.3*al;ctx.fillStyle='#ffffff';ctx.fillRect(x,y+oy-1,w,2)}
   ctx.globalAlpha=1}
  /* ---------- предметы, которых нет в GameArt ---------- */
+ /* плашка баффа: тёмный прямоугольник с белой рамкой и кодом; мягкое мерцание */
+ function buffBadge(ctx,k,x,y,t,font){
+  const LBL={patch:'PT',debug:'DBG',compile:'CMP',ping:'PNG'};
+  ctx.save();ctx.globalAlpha=.3+.1*Math.sin(t*4);ctx.fillStyle='#f1f2f4';ctx.fillRect(x-22,y-14,44,28);ctx.restore();
+  ctx.save();ctx.fillStyle='#16161a';ctx.fillRect(x-19,y-11,38,22);ctx.strokeStyle='#f1f2f4';ctx.lineWidth=1.5;ctx.strokeRect(x-18.5,y-10.5,37,21);
+  ctx.fillStyle='#f1f2f4';ctx.font='700 10px '+font;ctx.textAlign='center';ctx.fillText(LBL[k]||'?',x,y+4);ctx.restore()}
+ /* пинг: время до ближайших препятствий (с), только пока действует PING */
+ const PING_HZ=['bug','spike','wall','saw','laser','drop','proj','hop','gate','mg','frag','mov'];
+ function pingLabels(ctx,S,gy,font){
+  const pw=S.x+S.px,sp=Math.max(1,S.speed);ctx.save();ctx.font='600 10px '+font;ctx.textAlign='center';ctx.fillStyle='#f1f2f4';ctx.globalAlpha=.85;
+  for(const it of S.items){if(it.dead||!PING_HZ.includes(it.t))continue;const d=it.x-pw;if(d<=0||d>700)continue;ctx.fillText((d/sp).toFixed(2)+'с',it.x-S.x,gy-(it.h||0)-44)}
+  ctx.restore()}
  function item(ctx,S,it,W,gy,t,font,dark,th){
   const k=it.t,C=A().C,glow=A().glowDot;let x=it.x-S.x;
   if(k==='mm'){const x0=x,x1=x+it.w;if(x1<-20||x0>W+20)return;const a0=Math.max(0,x0),a1=Math.min(W,x1);
@@ -62,6 +74,8 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   if(k==='bo'){GameChapter.booster(ctx,th,x,gy,it.w,t);return}
   /* световой провод: тонкая линия с блоками на концах */
   if(k==='line'){const yL=gy-it.h;ctx.strokeStyle='#f1f2f4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,yL);ctx.lineTo(x+it.w,yL);ctx.stroke();ctx.fillStyle='#8a8c93';ctx.fillRect(x-3,yL-3,6,6);ctx.fillRect(x+it.w-3,yL-3,6,6);return}
+  /* баффы кода (0.20.0): плашка с кодом PT / DBG / CMP / PNG */
+  if(k==='patch'||k==='debug'||k==='compile'||k==='ping'){buffBadge(ctx,k,x,gy-it.h+Math.sin(t*3)*3,t,font);return}
   if(k==='byte'||k==='gold'||k==='bug'||k==='door'||k==='shield'||k==='magnet'){
    if(k==='bug'&&dark)glow(ctx,x,gy-14,34,C.red,.5);
    if(k==='byte'&&dark)glow(ctx,x,y,30,'#ffffff',.35);
@@ -187,12 +201,23 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
  function nearRing(ctx,S,gy){
   if(S.nearT==null)return;const a=(S.t-S.nearT)/.22;if(a<0||a>=1)return;
   ctx.save();ctx.globalAlpha=(1-a)*.8;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(S.px,gy-12,14+12*a,0,TAU);ctx.stroke();ctx.restore()}
+ /* Реестр (глава 6): полупрозрачные карточки уровней 51–59. Имя видно, если Потеряшка спасён (o.lfs), иначе «???» */
+ function registryCards(ctx,W,gy,sx,t,o){
+  const LO=(typeof GameLevels!=='undefined'&&GameLevels.LOST)||{},got=o.lfs||[];
+  for(let n=51;n<=59;n++){
+   const x=wrapX((n-51)*150+40-sx*.22,W,70),y=54+((n*7)%3)*34+Math.sin(t*.6+n)*2;
+   const ok=got.includes(n)&&LO[n],name=ok?LO[n][0]:'???';
+   ctx.save();ctx.globalAlpha=.14;ctx.fillStyle='#f1f2f4';ctx.fillRect(x-30,y,60,76);
+   ctx.globalAlpha=.3;ctx.strokeStyle='#f1f2f4';ctx.lineWidth=1;ctx.strokeRect(x-29.5,y+.5,59,75);
+   ctx.globalAlpha=.55;ctx.fillStyle='#f1f2f4';ctx.font='600 10px monospace';ctx.textAlign='center';
+   ctx.fillText(String(n),x,y+15);ctx.fillText(name,x,y+52);ctx.restore()}
+ }
  function draw(ctx,S,o){
   const W=S.W,H=S.H,gy=S.gy,t=S.t,col=o.col,font=col.font,q=GameCore.perf.q,ch=Math.min(10,Math.ceil(o.Lv/10)),dark=!!(S.def&&S.def.dark);
   const th=GameArt.theme('level',o.Lv),C=GameArt.C;PE.PX=S.px;
   KICK=o.kick||0;   /* удар бита передаёт экран (game.js): рисование не знает про музыку */
   ctx.setTransform(o.dpr*o.sc,0,0,o.dpr*o.sc,0,0);
-  GameChapter.bg(ctx,W,H,gy,S.x,t,th,q);GameChapter.retro(ctx,W,H,gy,t,th,q);extra(ctx,S,W,H,gy,t,ch);GameChapter.ambient(ctx,W,gy,S.x,t,th,q);
+  GameChapter.bg(ctx,W,H,gy,S.x,t,th,q);GameChapter.retro(ctx,W,H,gy,t,th,q);extra(ctx,S,W,H,gy,t,ch);if(ch===6)registryCards(ctx,W,gy,S.x,t,o);GameChapter.ambient(ctx,W,gy,S.x,t,th,q);
   chasers(ctx,S,W,H,gy,t,th);
   lagzones(ctx,S,W,H,gy,t);
   /* потолок: линия поверх, когда Кенотаф идёт по нему (портал-инвертор) */
@@ -208,6 +233,7 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   arcs(ctx,S,W,gy,t);
   if(o.ghost!=null)ghostAt(ctx,o.ghost-S.x,gy,t,W);
   for(const it of S.items)if(it.t!=='tip')item(ctx,S,it,W,gy,t,font,dark,th);
+  if(S.png>0)pingLabels(ctx,S,gy,font);
   nearRing(ctx,S,gy);
   /* игрок: тень на земле или платформе, герой из spark.js */
   const p=S.p;let sy=gy;for(const pl of S.plats){if(pl.dead||pl.k==='fake'||S.px+8<pl.cx-S.x||S.px-8>pl.cx-S.x+pl.w)continue;const ty=gy-pl.cur;if(ty>=p.y+24-4&&ty<sy)sy=ty}
@@ -226,6 +252,8 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
   const row=GameStory.chapters[ch-1].levels[(o.Lv-1)%10]||[];
   GameArt.hud(ctx,S,W,H,t,{th,font,hearts:true,f:Math.min(1,(S.x+S.px)/S.door),label:o.Lv+' · '+(row[1]||th.name)});
   ctx.textAlign='left';
+  /* активные баффы кода: строка под HUD */
+  {const ch=[];if(S.p.pt)ch.push('PT×'+S.p.pt);if(S.p.dbg)ch.push('DBG×'+S.p.dbg);if(S.cmp>0)ch.push('CMP '+Math.ceil(S.cmp)+'с');if(S.png>0)ch.push('PNG '+Math.ceil(S.png)+'с');if(S.slowT>0)ch.push('DBG ON');if(ch.length){ctx.fillStyle='#f1f2f4';ctx.font='600 10px '+font;ctx.fillText(ch.join('   '),14,96)}}
   if(S.def&&S.def.wt){ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(14,76,80,5);ctx.fillStyle='#f1f2f4';ctx.fillRect(14,76,80*S.wt/.12,5);ctx.fillStyle='#9a9ca3';ctx.font='600 10px '+font;ctx.fillText('вес',100,82)}
   if(S.found){ctx.fillStyle='#d4d6db';ctx.font='700 11px '+font;ctx.textAlign='right';ctx.fillText('житель найден',W-12,22)}
   if(o.fx)o.fx();
@@ -236,4 +264,4 @@ let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только ри�
    ctx.globalAlpha=Math.min(1,n.ttl*2.5);GameArt.panel(ctx,14,by,W-28,bh,10);ctx.textAlign='left';
    let y=by+22;if(n.kind==='lore'){ctx.fillStyle=C.red;ctx.font='700 11px '+font;ctx.fillText('ЗАПИСЬ',28,y);y+=18;ctx.font='600 13px '+font}
    ctx.fillStyle='#f1f2f4';for(const l of ls){ctx.fillText(l,28,y);y+=lh}ctx.globalAlpha=1}}
- return{draw}})();
+ return{draw,buffBadge}})();

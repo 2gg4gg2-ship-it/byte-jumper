@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Игра работает без интернета. Нужна только вибрация при ударах -->
+    <!-- Игра работает офлайн. Интернет нужен только для онлайн-таблицы рекордов (только HTTPS: usesCleartextTraffic выключен) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Вибрация при ударах -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application

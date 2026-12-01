@@ -135,7 +135,7 @@ function levels(b){
   function reset(){
    closeOv();cs();const z=size();GameCore.settle();stillN=0;S=mode==='boss'?GameArena.create({W:z.W,H:z.H,id:Lv/10,seed:(Date.now()&0xffff)||7,bytes:sv.b}):E.create({mode,L:Lv,W:z.W,H:z.H,seed:dayRun?dayRun.seed:undefined});S.ab={double:GameAbilities.opened(sv.bosses).includes('double'),fall:GameAbilities.opened(sv.bosses).includes('fall')};ax=0;frz=false;stk=null;acc=0;last=0;ended=false;paused=false;down=false;press=false;hint=3;
    if(mode==='boss'&&!introOn){introOn=true;paused=true;intro()}
-   if(mode==='level'&&!introLv){introLv=true;paused=true;lvIntro()}
+   if(mode==='level'&&!introLv){introLv=true;paused=true;lvIntro()}else if(mode==='level')GameMusic.restart(0);
    if(!raf)raf=requestAnimationFrame(loop)}
   /* анимация появления босса: затемнение, помехи, имя и короткий контекст; тап/кнопка «К бою» */
   function intro(){
@@ -146,7 +146,7 @@ function levels(b){
   function lvIntro(){
    const C=GameStory.chapters[Math.min(9,Math.ceil(Lv/10)-1)],row=C.levels[(Lv-1)%10]||[],I=typeof GameLevels!=='undefined'?GameLevels.INTRO[Lv]:null;
    const ls=[C.n+'. '+C.name];if(I){ls.push(I.s);ls.push('Новое: '+I.n)}else if(row[2])ls.push(row[2]);
-   overlay(T('Уровень')+' '+Lv+(row[1]?': '+row[1]:''),ls,[btn('Вперёд',()=>{closeOv();paused=false;last=0},'pri')]);
+   overlay(T('Уровень')+' '+Lv+(row[1]?': '+row[1]:''),ls,[btn('Вперёд',()=>{closeOv();paused=false;last=0;if(mode==='level')GameMusic.restart(0)},'pri')]);
    ov.classList.add('gm-intro')}
   function closeOv(){if(ov){ov.remove();ov=null}}
   function overlay(title,lines,buttons){
@@ -155,7 +155,7 @@ function levels(b){
    const row=mk('div','gm-row');buttons.forEach(x=>row.append(x));card.append(row);ov.append(card);wrap.append(ov)}
   function pauseInfo(){return dayRun?T('Забег дня'):mode==='endless'?T('Бесконечный режим'):mode==='boss'?T('Босс главы')+' '+(Lv/10):T('Глава')+' '+chapterOf(Lv)+' · '+T('Уровень')+' '+Lv}
   function pause(on){
-   if(ended||!S)return;paused=on;GameMusic.duck(on);SFX[on?'pauseOn':'pauseOff']();
+   if(ended||!S)return;paused=on;GameMusic.duck(on);SFX[on?'pauseOn':'pauseOff']();if(!on&&mode==='level')GameMusic.restart(S.t);
    if(on){overlay(T('Пауза'),[pauseInfo()],[btn(T('Продолжить'),()=>pause(false),'pri'),btn(T('Заново'),reset),btn(T('В меню'),()=>{stop();cur._inPlay=false;menu(b)},'ghost')]);
     ov.classList.add('bp-ov');ov.querySelector('h3').before(mk('i','bp-tag','[PAUSE] процесс остановлен'));ov.dataset.ch=String(chapterOf(Lv));ov.querySelector('p').className='gm-sub'}
    else{closeOv();last=0}}
@@ -278,7 +278,7 @@ function levels(b){
    fxDraw(ctx,W,H,S.t,col)}
   function draw(){
    if(S.arena)return drawArena();
-   if(S.lv){lvOpt.vfx=VFX;lvOpt.dpr=dpr;lvOpt.sc=sc;lvOpt.look=GameFlags.lookFilter(sv);lvOpt.kick=typeof GameMusic!=='undefined'&&GameMusic.beatKick?GameMusic.beatKick():0;lvOpt.ghost=mode==='level'&&sv.gh&&sv.gh[Lv]!=null?sv.gh[Lv]:null;const r=GameLevelView.draw(ctx,S,lvOpt);const fa=Math.max(0,1-(performance.now()-flashAt)/250);if(fa>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.3*fa;ctx.fillStyle='#ffffff';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore()}return r}
+   if(S.lv){lvOpt.vfx=VFX;lvOpt.lfs=sv.lfs||[];lvOpt.dpr=dpr;lvOpt.sc=sc;lvOpt.look=GameFlags.lookFilter(sv);lvOpt.kick=typeof GameMusic!=='undefined'&&GameMusic.beatKick?GameMusic.beatKick():0;lvOpt.ghost=mode==='level'&&sv.gh&&sv.gh[Lv]!=null?sv.gh[Lv]:null;const r=GameLevelView.draw(ctx,S,lvOpt);const fa=Math.max(0,1-(performance.now()-flashAt)/250);if(fa>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.3*fa;ctx.fillStyle='#ffffff';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore()}return r}
    const W=S.W,H=S.H,gy=S.gy,pw=S.x+E.PX;
    ctx.setTransform(dpr*sc,0,0,dpr*sc,0,0);
    const th=GameArt.theme(mode,Lv);/* свой фон и цвет у каждого уровня (art.js) */
@@ -306,6 +306,7 @@ function levels(b){
     else if(it.t==='door'){const dh=64;ctx.save();ctx.translate(x,gy);ctx.fillStyle=col.s2;ctx.fillRect(-24,-dh,48,dh);ctx.strokeStyle=col.tx;ctx.lineWidth=3;ctx.strokeRect(-24,-dh,48,dh);ctx.fillStyle=col.tx;ctx.globalAlpha=.55+.35*Math.sin(t*4);ctx.font='700 15px monospace';ctx.textAlign='center';ctx.fillText('</>',0,-dh/2+5);ctx.restore()}
     else if(it.t==='proj'){ctx.save();ctx.translate(x,y);ctx.rotate(t*5);ctx.fillStyle=col.err;ctx.fillRect(-8,-8,16,16);ctx.fillStyle=col.bg;ctx.fillRect(-3,-3,6,6);ctx.restore()}
     else if(it.t==='fix'){ctx.save();ctx.translate(x,y+Math.sin(t*4+it.x)*3);ctx.fillStyle='#f1f2f4';ctx.fillRect(-13,-13,26,26);ctx.fillStyle=col.bg;ctx.fillRect(-7,-2,14,4);ctx.fillRect(-2,-7,4,14);ctx.restore()}
+    else if(it.t==='patch'||it.t==='debug'||it.t==='compile'||it.t==='ping'){ctx.save();ctx.translate(x,y);GameLevelView.buffBadge(ctx,it.t,0,0,t,font);ctx.restore()}
     else if(it.t==='shield'||it.t==='magnet'){
      ctx.save();ctx.translate(x,y+Math.sin(t*3)*3);ctx.strokeStyle=col.tx;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,15,0,7);ctx.stroke();ctx.fillStyle=col.tx;
      if(it.t==='shield'){ctx.beginPath();ctx.moveTo(-7,-6);ctx.lineTo(7,-6);ctx.lineTo(7,2);ctx.lineTo(0,9);ctx.lineTo(-7,2);ctx.closePath();ctx.fill()}

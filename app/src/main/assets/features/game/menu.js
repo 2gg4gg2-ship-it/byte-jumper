@@ -64,6 +64,8 @@ const GameMenu=(()=>{
   s.setAttribute('role','img');s.setAttribute('aria-label',c.T(SHELL_NAME[c.sv.form|0]||SHELL_NAME[0]));
   s.append(mk('i','bp-gr'),mk('i','bp-nd l'),mk('i','bp-nd r'),mk('i','bp-sh'));
   s.append(mk('div','bp-lbl','[NODE 0'+((c.sv.form|0)+1)+'] '+c.T(SHELL_NAME[c.sv.form|0]||SHELL_NAME[0])));
+  /* 0.19.0: костёр Кенотафа и число жителей Реестра (спасённые Потеряшки) */
+  s.append(mk('i','mn-fire'),mk('div','mn-res',c.T('Жители')+': '+((c.sv.lfs||[]).length)));
   if(typeof GameSpark==='undefined')return s;
   const cv=mk('canvas','mn-spark');cv.width=cv.height=256;cv.setAttribute('aria-hidden','true');
   const draw=()=>GameSpark.portrait(cv,c.sv.form|0);c.redraw=draw;GameSpark.whenReady(draw);

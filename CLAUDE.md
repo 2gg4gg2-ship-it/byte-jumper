@@ -9,7 +9,7 @@ Android WebView game, pure JS + canvas, offline. Owner writes Russian from a pho
 4. Gameplay numbers (hitboxes, jump, speed) are changed ONLY if the task says so. Visual tasks never touch hitboxes.
 5. Do not invent. Unknown = read the file or ask ONE short question. Never claim "tested" for what you did not run.
 6. Every delivery: tests green, `python3 -I docs/tools/check_arch.py`, `python3 -I docs/tools/make_map.py` (then `--check`), version bump in 3 places, CHANGELOG line, update `docs/ai/STATUS.md`.
-7. Do not rewrite story text (`docs/STORY_BIBLE.md` is the source; `story.js` is generated). No emoji, no network, no libraries, DOM text only via `textContent`.
+7. Do not rewrite story text (`docs/STORY_BIBLE.md` is the source; `story.js` is generated). No emoji, no libraries, DOM text only via `textContent`.
 8. NEVER CHEAPEN THE LEVEL PROJECT. Do not remove or simplify mechanics, do not shorten levels or squeeze gaps to save tokens or to pass a test. Levels are hand-made and must be individual, interesting and complex (Red Ball 4 / Geometry Dash / Vector quality). Read `docs/ai/LEVEL_RAMP.md` before touching any level.
 
 ## 1. Token economy (you are probably a small model on a limited quota)

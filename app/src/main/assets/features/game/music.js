@@ -140,6 +140,14 @@ const GameMusic=(()=>{
   fade()}
  function halt(){if(timer){clearInterval(timer);timer=0}fade()}
  function sync(){audible()?go():halt()}
+ /* перезапуск такта с мировой секунды t (уровни-ритм, 0.19.0): удар музыки совпадает с сеткой препятствий */
+ function restartAt(t){
+  if(!audible())return;const a=ctx();if(!a)return;
+  if(timer){clearInterval(timer);timer=0}
+  go();
+  const len=60/(cfg(name,chap)||{bpm:80}).bpm,tt=Math.max(0,+t||0),k=Math.ceil(tt/len-1e-9);
+  step=k;nextT=a.currentTime+(k*len-tt)+.03;
+ }
  /* выход из приложения: остановить планировщик и контекст; возврат — запустить */
  function bgOff(){bgd=true;if(ac){halt();try{if(ac.state==='running')ac.suspend()}catch(e){}}}
  function bgOn(){if(!bgd&&!document.hidden)return;bgd=false;if(ac){try{if(ac.state==='suspended'&&!document.hidden)ac.resume()}catch(e){}}sync()}
@@ -155,6 +163,7 @@ const GameMusic=(()=>{
   /* play(name,chapter): 'menu' | 'play' | 'boss1'…'boss10'; при замке в бою меню не начинается */
   play(n,chapter){if(!cfg(n,chapter))return;if(locked&&n==='menu')return;name=n;chap=Math.max(1,Math.min(10,(chapter|0)||1));sync()},
   /* lock(true) — идёт уровень или бой: меню не звучит, пока не снят замок */
+  restart(t){restartAt(t)},
   lock(v){locked=!!v},
   setEnabled(v){on=!!v;sync()},
   duck(v){ducked=!!v;fade()},
