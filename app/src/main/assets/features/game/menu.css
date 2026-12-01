@@ -207,3 +207,30 @@
 .mn-res{position:absolute;right:0;top:122px;font:400 10px/1 var(--f-mono);letter-spacing:.04em;color:var(--bp-tx3)}
 @keyframes mnFlick{from{opacity:.55;transform:scale(.92)}to{opacity:1;transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.mn-fire{animation:none}}
+
+/* ===== 0.20.1: редизайн главного меню в духе HUD игры =====
+   Окна с полосой заголовка, срезанные углы, акцент = цвет текущей главы (--ac ставит menu.js). Сетка кнопок растягивается до низа экрана,
+   счётчики байтов и звёзд режутся по ширине и не вылезают за рамку. Классы и селекторы тестов не менялись. */
+.mn-root{--ac:#DCEBF8}
+.mn-root .mn-top{display:grid;grid-template-columns:44px minmax(0,1.25fr) minmax(0,1fr) 44px;gap:8px;align-items:stretch}
+.mn-root .mn-ib{width:auto;height:44px;border:0;background:var(--bp-s2);color:var(--ac);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.mn-root .mn-chip{flex:none;min-width:0;height:44px;padding:0 10px;overflow:hidden;border:0;background:var(--bp-s2);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+.mn-root .mn-chip>svg{color:var(--ac)}
+.mn-root .mn-ct{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mn-root .mn-ct b{font-size:15px}
+.mn-root .mn-of{font-size:10px}
+.mn-root .mn-diag{border:0;padding:0;background:var(--bp-s1);clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px)}
+.mn-root .mn-dh{padding:6px 12px;color:var(--bp-ink);font-weight:500}
+.mn-root .mn-db{padding:10px 14px 12px}
+.mn-root .mn-seg i.dn{background:var(--ac)}
+.mn-root .mn-seg i.nw{border-color:var(--ac)}
+.mn-root .mn-seg i.bs{border-color:var(--bp-danger)}
+.mn-root .mn-grid{flex:1 0 auto;grid-auto-rows:minmax(56px,1fr);align-content:stretch}
+.mn-root .mn-b{border:0;border-radius:0;background:var(--bp-s2);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:inset 3px 0 0 var(--ac)}
+.mn-root .mn-b .mn-r1 svg{color:var(--ac)}
+.mn-root .mn-b.mn-play{background:var(--ac);color:var(--bp-ink);box-shadow:none;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.mn-root .mn-b.mn-wide{box-shadow:inset 3px 0 0 var(--ac)}
+.mn-root .mn-foot{padding-top:6px}
+.mn-root .mn-wide{grid-column:auto;height:auto;min-height:0;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;padding:8px 10px}
+.mn-root .mn-wide .mn-lab{flex:none;gap:2px}
+.mn-root .mn-dh{background:var(--ac)}

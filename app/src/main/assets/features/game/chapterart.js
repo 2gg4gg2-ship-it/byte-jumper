@@ -25,11 +25,18 @@ const GameChapter=(()=>{
  const LOG=['INFO','WARN','INFO','ERROR','INFO','DEBUG','WARN'];
  /* ---------- фоны: по одному на главу ---------- */
  const PAINT={
-  /* 1 Корзина: туман, горы папок, перечёркнутые значки */
+  /* 1 Корзина (0.20.1): кучи скомканных карточек-файлов из металла с загнутым углом и строками, перечёркнутые значки, туман у горизонта */
   1:(c,W,H,gy,sx,t,p)=>{
-   for(let i=0;i<7;i++){const x=wr(i*W/4-sx*.12,W+140)-70,h=50+rnd(i)*80,w=70+rnd(i+9)*60;c.globalAlpha=.16+.08*rnd(i+3);c.fillStyle=p.acc;c.fillRect(x,gy-h,w,h);c.fillRect(x,gy-h-7,w*.42,7)}
-   c.globalAlpha=.35;c.strokeStyle=p.acc;c.lineWidth=1.2;
-   for(let i=0;i<5;i++){const y=gy-40-i*30+Math.sin(t*.4+i)*4,x=wr(i*120-sx*.2,W+160)-80;c.strokeRect(x,y,20,16);c.beginPath();c.moveTo(x+4,y+4);c.lineTo(x+16,y+12);c.stroke()}
+   const K=kit({i:0});
+   for(let i=0;i<8;i++){const x=wr(i*W/3.4-sx*.14,W+150)-75,w=40+rnd(i+9)*30,h=30+rnd(i)*50+(i%3)*8;
+    c.save();c.globalAlpha=.92;
+    c.beginPath();c.moveTo(x,gy);c.lineTo(x,gy-h);c.lineTo(x+w-9,gy-h);c.lineTo(x+w,gy-h+9);c.lineTo(x+w,gy);c.closePath();
+    c.fillStyle=cmetal(c,K,x,gy-h,x+w,gy);c.fill();cedge(c,K,.6);
+    c.beginPath();c.moveTo(x+w-9,gy-h);c.lineTo(x+w-9,gy-h+9);c.lineTo(x+w,gy-h+9);c.closePath();c.fillStyle=K.light;c.fill();
+    c.fillStyle=K.dark;c.globalAlpha=.5;c.fillRect(x+6,gy-h+16,w-16,2);c.fillRect(x+6,gy-h+22,w-22,2);
+    c.restore()}
+   c.globalAlpha=.4;c.strokeStyle=p.acc;c.lineWidth=1.2;
+   for(let i=0;i<5;i++){const y=gy-44-i*28+Math.sin(t*.4+i)*4,x=wr(i*120-sx*.2,W+160)-80;c.strokeRect(x,y,20,16);c.beginPath();c.moveTo(x+4,y+4);c.lineTo(x+16,y+12);c.stroke()}
    c.globalAlpha=1;c.fillStyle=p.fog;c.fillRect(0,gy-130+Math.sin(t*.3)*6,W,70)},
   /* 2 Стек: башни из блоков-слоёв, лента call stack слева */
   2:(c,W,H,gy,sx,t,p)=>{
@@ -484,9 +491,20 @@ function pad(c,th,x,gy,w,t){
  c.stroke();c.restore();
 }
 /* пол главы 2 «Нижний слой» (0.18.7, пересобран): фиолетовый пол стека, полосы ячеек с глубиной и короткие «байты». Вызывается из art.js paintGround (tex 1). Цвета здесь, а не в art.js: там запрет на фиолетовые оттенки. Только рисунок */
+/* пол главы 1 (0.20.1): решётка из металла — ряды планок с тенью и бликом, заклёпки, сверху акцентная кромка и красные штрихи-предупреждения, внизу тёмная кромка */
+function groundTile1(x,Hg,TILE){
+ const K=kit({i:0});
+ x.fillStyle=cmetal(x,K,0,0,0,Hg);x.fillRect(0,0,TILE,Hg);
+ for(let y=10;y<Hg;y+=14){x.fillStyle=K.dark;x.globalAlpha=.55;x.fillRect(0,y,TILE,2);x.fillStyle=K.hi;x.globalAlpha=.25;x.fillRect(0,y-1,TILE,1)}
+ x.globalAlpha=1;x.fillStyle=K.light;
+ for(let y=10;y<Hg;y+=14)for(let X=6;X<TILE;X+=28){x.beginPath();x.arc(X,y+5,1.2,0,TAU);x.fill()}
+ x.fillStyle=K.acc;x.fillRect(0,0,TILE,2);
+ x.fillStyle=K.red;x.globalAlpha=.85;for(let X=0;X<TILE;X+=32)x.fillRect(X+4,4,14,2);
+ x.globalAlpha=1;x.fillStyle=K.ink;x.fillRect(0,Hg-3,TILE,3);
+}
 function groundTile(x,Hg,TILE){
  const g=x.createLinearGradient(0,0,0,Hg);g.addColorStop(0,'#2b2168');g.addColorStop(.12,'#1a1446');g.addColorStop(1,'#07051a');x.fillStyle=g;x.fillRect(0,0,TILE,Hg);
  x.fillStyle='#a594ff';x.fillRect(0,0,TILE,2);
  for(let r=0,y=8;y<Hg;r++,y+=8+r*2){x.fillStyle='rgba(165,148,255,.16)';x.fillRect(0,y,TILE,1);for(let X=(r*37)%120;X<TILE;X+=120){const q=((X*31+r*97)%101)/101;if(q>.45){x.fillStyle='rgba(165,148,255,.22)';x.fillRect(X,y+2,10+q*18,2)}}}
 }
-return{bg,bug,spike,chOf,PAL,retro,proj,kit,cooler,bus,ram,ambient,plat,block,wall,coin,booster,pad,wallPillar,resident,dropWarn,dropBlock,mover,bg2,groundTile}})();
+return{bg,bug,spike,chOf,PAL,retro,proj,kit,cooler,bus,ram,ambient,plat,block,wall,coin,booster,pad,wallPillar,resident,dropWarn,dropBlock,mover,bg2,groundTile,groundTile1}})();

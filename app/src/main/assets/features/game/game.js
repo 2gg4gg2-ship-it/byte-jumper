@@ -5,6 +5,7 @@
    Прогресс (открытые уровни, звёзды, рекорд, байты, звук) лежит в localStorage 'kairema.game.v1' на этом телефоне.
    Ничего не отправляется в сеть. Весь текст ставится через textContent. Убрать игру: удалить папку features/game и её строки в index.html. */
 i18nAdd({"История":"Story","Помехи: вкл":"Glitches: on","Помехи: выкл":"Glitches: off","Байт-прыгун":"Byte Jumper","Отдых: игра без интернета":"Break: a game that works offline","Нет сети":"No connection","Поиграть":"Play","Один тап — прыжок. Держи — прыгнешь выше.":"Tap to jump. Hold to jump higher.","Играть":"Play","Уровни":"Levels","Бесконечный режим":"Endless mode","Звук: вкл":"Sound: on","Звук: выкл":"Sound: off","Байтов собрано":"Bytes collected","Рекорд":"Best","Босс":"Boss","Уровень":"Level","Пауза":"Pause","Продолжить":"Resume","Заново":"Restart","В меню":"Menu","Уровень пройден!":"Level complete!","Баг победил":"A bug got you","Босс побеждён!":"Boss defeated!","Ещё раз":"Try again","Дальше":"Next","К уровням":"To levels","Байты":"Bytes","Очки":"Score","Путь":"Distance","Закрыть":"Close","Босс «Ошибка 404» откроется после 10-го уровня":"Boss \"Error 404\" unlocks after level 10","Собирай зелёные «фиксы», уворачивайся от багов":"Collect green fixes, dodge the bugs"});
+i18nAdd({"Выйти из игры?":"Quit the game?","Да":"Yes","Нет":"No","Текущий уровень не засчитается.":"The current level will not count."});
 const Game=(()=>{
  const E=typeof GameEngine!=='undefined'?GameEngine:null;
  const KEY='kairema.game.v1';
@@ -339,8 +340,20 @@ function levels(b){
    fxDraw(ctx,W,H,S.t,col)
    if(hint>0&&mode!=='boss'&&Lv<=1){ctx.globalAlpha=Math.min(1,hint);ctx.fillStyle=col.tx;ctx.textAlign='center';ctx.font='600 14px '+col.font;ctx.fillText(T('Один тап — прыжок. Держи — прыгнешь выше.'),W/2,gy+60);ctx.globalAlpha=1}}
   /* ---------- управление ---------- */
-  const pd=e=>{if(paused||ended)return;e.preventDefault();SFX.tap();down=true;press=true;if(sv.snd&&!ac)beep(1,.001,'sine',.0001)};
-  const pu=()=>{down=false};
+  /* ---------- выход (0.20.1): «x» в окне ЖИЗНИ, два свайпа подряд или полный свайп открывают вопрос «Выйти из игры?».
+     Да — Android.exit() (мост MainActivity), в браузере — в меню. Жесты только на обычных уровнях и в бесконечном режиме: в бою левая половина — джойстик */
+  function askExit(){if(ended||!S||ov)return;paused=true;GameMusic.duck(true);
+   overlay(T('Выйти из игры?'),[T('Текущий уровень не засчитается.')],[btn(T('Да'),exitApp,'pri'),btn(T('Нет'),()=>{closeOv();pause(false)})])}
+  function exitApp(){try{if(window.Android&&typeof window.Android.exit==='function'){window.Android.exit();return}}catch(x){}stop();cur._inPlay=false;menu(b)}
+  const xHit=q=>{if(!S)return false;const lw=S.maxHearts>0?112:84,B=GameChapterHud.XBTN,X=8+lw-B.dx,Y=8+B.dy;return q.x>=X-5&&q.x<=X+B.w+5&&q.y>=Y-5&&q.y<=Y+B.h+5};
+  let gx=null,lastSw=-1e9;
+  const gestDown=e=>{gx={x:e.clientX,t:performance.now()}};
+  const gestUp=e=>{if(!gx)return;const dx=Math.abs(e.clientX-gx.x),dt=performance.now()-gx.t,W=cv.getBoundingClientRect().width;gx=null;
+   if(dt>900||!W)return;
+   if(dx>=W*.8){askExit();return}
+   if(dx>=W*.35){const now=performance.now();if(now-lastSw<=1500){lastSw=-1e9;askExit()}else lastSw=now}};
+  const pd=e=>{if(paused||ended)return;e.preventDefault();if(xHit(lp(e))){askExit();return}gestDown(e);SFX.tap();down=true;press=true;if(sv.snd&&!ac)beep(1,.001,'sine',.0001)};
+  const pu=e=>{down=false;if(e&&e.clientX!=null)gestUp(e)};
   /* бой с боссом: джойстик слева (лево/право), прыжок справа; несколько пальцев сразу */
   const ptr={};
   const lp=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/sc,y:(e.clientY-r.top)/sc,w:r.width/sc}};

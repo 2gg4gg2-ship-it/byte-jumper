@@ -16,12 +16,7 @@ const GameLevelView=(()=>{
   const X=S.x;
   if(ch===2){ctx.globalAlpha=.2;ctx.fillStyle='#b8bac0';ctx.font='600 9px monospace';ctx.textAlign='left';
    const fn=['main()','render()','push()','update()','pop()','call()','run()','load()'];for(let i=0;i<9;i++)ctx.fillText(fn[i%8],6,((i*40+t*18)%(gy-10))+8);ctx.globalAlpha=1}
-  else if(ch===3){
-   for(let i=0;i<5;i++){const x=wrapX(i*130-X*.16,W,60);ctx.globalAlpha=.07;ctx.fillStyle='#f1f2f4';ctx.fillRect(x-22,50,44,gy-50);ctx.globalAlpha=.1;ctx.beginPath();ctx.moveTo(x-22,50);ctx.lineTo(x-4,50);ctx.lineTo(x-22,gy-50);ctx.closePath();ctx.fill()}
-   ctx.globalAlpha=.55;ctx.fillStyle='#16161a';
-   for(let i=0;i<4;i++){const x=wrapX(i*170+40-X*.3,W,50),y=gy-18;ctx.beginPath();ctx.arc(x,y-30,8,0,TAU);ctx.fill();ctx.fillRect(x-8,y-22,16,28);ctx.fillRect(x-10,y+6,6,12);ctx.fillRect(x+4,y+6,6,12);
-    const lk=Math.max(-2,Math.min(2,(S.px-x)/60));ctx.fillStyle='#e0262b';ctx.fillRect(x-4+lk,y-32,2,2);ctx.fillRect(x+2+lk,y-32,2,2);ctx.fillStyle='#16161a'}
-   ctx.globalAlpha=1}}
+ }
  /* ---------- платформы ---------- */
  function dashed(ctx,x,y,w,al){ctx.globalAlpha=al;ctx.strokeStyle='#b8bac0';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.strokeRect(x+.5,y+.5,w,12);ctx.setLineDash([]);ctx.globalAlpha=1}
 let KICK=0;   /* удар бита 0..1 (GameMusic.beatKick), только рисунок */

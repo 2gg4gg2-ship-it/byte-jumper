@@ -299,23 +299,7 @@ const GameArt=(()=>{
   if(tex===2){const g=x.createLinearGradient(0,0,0,Hg);g.addColorStop(0,'#6e8089');g.addColorStop(.05,'#3a4850');g.addColorStop(.35,'#14202a');g.addColorStop(1,'#060b10');x.fillStyle=g;x.fillRect(0,0,TILE,Hg);x.fillStyle='#dff4f2';x.fillRect(0,0,TILE,2);
    x.strokeStyle='rgba(223,244,242,.16)';x.lineWidth=2;for(let X=-40;X<TILE+40;X+=120){x.beginPath();x.moveTo(X,0);x.lineTo(X+60,Math.min(Hg,80));x.stroke()}x.lineWidth=1;for(let y=30;y<Hg;y+=30){x.fillStyle='rgba(159,242,234,.06)';x.fillRect(0,y,TILE,1)}return}
   if(tex===3){const g=x.createLinearGradient(0,0,0,Hg);g.addColorStop(0,'#0a1424');g.addColorStop(.1,'#070d1a');g.addColorStop(1,'#020408');x.fillStyle=g;x.fillRect(0,0,TILE,Hg);x.fillStyle='rgba(111,216,255,.7)';x.fillRect(0,4,TILE,2);x.fillStyle='rgba(111,216,255,.25)';x.fillRect(0,12,TILE,1);for(let X=0;X<TILE;X+=80){x.fillStyle='rgba(245,184,46,.7)';x.fillRect(X+8,6,6,2)}return}
-  /* земля по концепту: ряд окон с кодом, под ними неоновые линии ERROR (красная) и WARN (зелёная) */
-  const g=x.createLinearGradient(0,0,0,Hg);g.addColorStop(0,'#0e1630');g.addColorStop(.25,'#080d1f');g.addColorStop(1,'#03050c');x.fillStyle=g;x.fillRect(0,0,TILE,Hg);
-  const CODE=['code {','  echo()','/* error */','  load(0x404)','  stack.push()','} />'];
-  for(let X=0;X<TILE;X+=96){
-   const pg=x.createLinearGradient(0,0,0,40);pg.addColorStop(0,'#1d2c52');pg.addColorStop(1,'#0f1830');x.fillStyle=pg;x.fillRect(X+3,0,90,40);
-   x.fillStyle='#2f4c8c';x.fillRect(X+3,0,90,9);x.fillStyle='rgba(230,240,255,.8)';x.fillRect(X+80,2.5,4,4);x.fillRect(X+72,2.5,4,4);
-   x.strokeStyle='rgba(143,182,255,.7)';x.lineWidth=1;x.strokeRect(X+3.5,.5,89,39);
-   x.fillStyle='rgba(150,200,255,.55)';x.font='500 6px monospace';x.textAlign='left';
-   for(let r=0;r<3;r++){const q=hs(X*.31+r*7);x.fillText(CODE[(X/96+r*2)%CODE.length|0],X+8+(r===1?5:0),19+r*8)}
-   x.fillStyle='rgba(120,170,255,.35)';x.fillRect(X+3,0,90,1.5)}
-  x.fillStyle='#bcd4ff';x.fillRect(0,0,TILE,1.5);
-  x.shadowBlur=8;x.shadowColor='#ff3b4a';x.fillStyle='#ff4b55';x.fillRect(0,48,TILE,2);
-  x.shadowColor='#37e07a';x.fillStyle='#43e884';x.fillRect(0,58,TILE,2);x.shadowBlur=0;
-  x.font='700 8px sans-serif';x.textAlign='center';
-  for(let X=48;X<TILE;X+=192){x.fillStyle='#ff6a72';x.fillText('ERROR',X,46);x.fillStyle='#5df59a';x.fillText('WARN',X,70)}
-  for(let r=0,y=84;y<Hg;r++,y+=26){x.fillStyle='rgba(120,160,255,'+Math.max(.015,.07-r*.008)+')';x.fillRect(0,y,TILE,1);
-   for(let X=0;X<TILE;X+=80){const q=hs((X/80)*13+r*7);if(q>.45){x.fillStyle='rgba(150,190,255,'+Math.max(.04,.16-r*.02)+')';x.fillRect(X,y+8,16+q*26,2)}}}}
+  GameChapter.groundTile1(x,Hg,TILE)}
  function seg(ctx,a,b,gy,H,sx,th,t){
   if(b<=a)return;gy=Math.round(gy);const Hg=Math.ceil(H-gy+4);
   ctx.save();ctx.beginPath();ctx.rect(a,gy,b-a,Hg);ctx.clip();
@@ -371,35 +355,17 @@ const GameArt=(()=>{
  function icon(ctx,x,y,s){ctx.save();ctx.translate(x,y);ctx.fillStyle='#f1f2f4';crystal(ctx,s);ctx.fill();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.moveTo(0,s*.1);ctx.lineTo(s*.9,-s*.2);ctx.lineTo(s*.55,s*.95);ctx.lineTo(0,s*.95);ctx.closePath();ctx.fill();ctx.restore()}
  /* герой в рамке: основной кадр Кенотафа, если картинка уже загрузилась */
  function face(ctx,x,y,s){if(typeof GameSpark!=='undefined'&&GameSpark.icon&&GameSpark.icon(ctx,x,y,s))return;ctx.fillStyle='#f1f2f4';ctx.fillRect(x-s*.3,y-s*.8,s*.6,s*.6)}
- function goldIcon(ctx,x,y,s){ctx.save();ctx.translate(x,y);const g=ctx.createLinearGradient(-s,-s,s,s);g.addColorStop(0,'#fff3c4');g.addColorStop(.5,'#ffd44a');g.addColorStop(1,'#b8860b');ctx.fillStyle=g;crystal(ctx,s);ctx.fill();ctx.restore()}
- /* окно в стиле старых ОС (эталон v9): синий заголовок, кнопка закрытия, светлое тело, тень; side — текст справа в заголовке */
- function winXP(ctx,x,y,w,h,title,acc,side){
-  ctx.save();ctx.translate(x,y);
-  ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=4;ctx.shadowOffsetY=2;ctx.fillStyle='#0a3fbf';ctx.fillRect(0,0,w,h);
-  ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-  const g=ctx.createLinearGradient(0,0,0,11);g.addColorStop(0,'#3d8bff');g.addColorStop(1,'#0550d8');ctx.fillStyle=g;ctx.fillRect(1,1,w-2,10);
-  ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(1,1,w-2,2);
-  ctx.font='700 7px system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#ffffff';ctx.fillText(title,5,6.5);
-  if(side){ctx.textAlign='right';ctx.fillText(side,w-14,6.5)}
-  ctx.fillStyle='#d9573b';ctx.fillRect(w-10,2.5,8,7);ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.fillText('x',w-6,6.2);
-  ctx.fillStyle='#ece6cf';ctx.fillRect(2,12,w-4,h-14);
-  ctx.fillStyle='rgba(0,0,0,.08)';for(let yy=13;yy<h-2;yy+=2)ctx.fillRect(2,yy,w-4,.5);
-  ctx.strokeStyle=acc;ctx.lineWidth=.8;ctx.strokeRect(-.4,-.4,w+.8,h+.8);
-  ctx.restore()}
- function winHearts(ctx,x,y,S,t){
-  for(let i=0;i<(S.maxHearts||5);i++){const on=i<S.hearts,low=S.hearts===1&&on;heart(ctx,x+i*15,y,3.6);
-   ctx.fillStyle=on?(low?(Math.sin(t*8)>0?'#e03a3a':'#a81a1f'):'#e03a3a'):'#b9b4a6';ctx.fill()}}
  function hud(ctx,S,W,H,t,o){
   const f=o.f;ctx.save();
   /* слева: окно «ЖИЗНИ» с сердцами; в режиме без сердец — окно «ИСКРА» с лицом */
   const lw=o.hearts?112:84;
-  winXP(ctx,8,8,lw,34,o.hearts?'ЖИЗНИ':'ИСКРА','#9fe3ff');
-  if(o.hearts)winHearts(ctx,21,30,S,t);else face(ctx,8+lw/2,30,14);
+  GameChapterHud.win(ctx,8,8,lw,34,o.hearts?'ЖИЗНИ':'ИСКРА',null,o.th);
+  if(o.hearts)for(let i=0;i<(S.maxHearts||5);i++)GameChapterHud.heart(ctx,21+i*15,30,3.6,i<S.hearts,S.hearts===1&&i<S.hearts,o.th,t);else face(ctx,8+lw/2,30,14);
   /* справа: окно «БАЙТЫ» с золотым ромбом; счёт — в заголовке окна */
   const bw=108,bx=W-64-bw;/* левее кнопки паузы (.gm-pb: 44 px от правого края, 12 px отступ) */
-  winXP(ctx,bx,8,bw,34,'БАЙТЫ','#9fe3ff',String(S.score));
-  goldIcon(ctx,bx+14,25,6);
-  ctx.save();ctx.fillStyle='#1b2430';ctx.font='700 15px '+o.font;ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(String(S.bytes||0).padStart(3,'0'),bx+bw-8,29);ctx.restore();
+  GameChapterHud.win(ctx,bx,8,bw,34,'БАЙТЫ',String(S.score),o.th);
+  GameChapterHud.byte(ctx,bx+14,25,6,o.th,t);
+  ctx.save();ctx.fillStyle=GameChapter.kit(o.th).hi;ctx.font='700 15px '+o.font;ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(String(S.bytes||0).padStart(3,'0'),bx+bw-8,29);ctx.restore();
   const mo=typeof GameEngine!=='undefined'?GameEngine.mulOf(S.combo):(S.combo>=10?2:1);if(mo>1){cham(ctx,bx-38,38,30,16,5);ctx.fillStyle=C.red;ctx.fill();ctx.fillStyle='#fff';ctx.font='800 11px '+o.font;ctx.textAlign='center';ctx.fillText('×'+mo,bx-23,50)}
   /* название уровня по центру под верхним рядом */
   ctx.textAlign='center';ctx.font='700 11px '+o.font;ctx.fillStyle='rgba(241,242,244,.8)';ctx.fillText(String(o.label).toUpperCase(),W/2,86);

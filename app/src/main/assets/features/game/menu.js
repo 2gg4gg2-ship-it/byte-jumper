@@ -94,7 +94,7 @@ const GameMenu=(()=>{
  function shellBtn(c){
   const b=mk('button','gm-btn mn-b mn-in mn-wide');b.type='button';
   const lab=mk('span','mn-lbl mn-lab',c.T('Оболочка'));lab.append(mk('small','',c.T(SHELL_NAME[c.sv.form|0]||SHELL_NAME[0])));
-  b.append(svg(IC.bot),lab,mk('small','mn-code','M-05'));
+  b.append(svg(IC.bot),lab,mk('small','mn-code','M-06'));
   b.onclick=()=>shell(b.closest('.mn-root'),c);return b}
  function grid(c){
   const g=mk('div','mn-grid');
@@ -142,6 +142,7 @@ const GameMenu=(()=>{
   b.textContent='';
   const root=mk('div','mn-root'),bg=mk('div','mn-bg'),sc=mk('div','mn-scroll'),w=mk('div','mn-wrap'),I=info(c.sv),L=mk('div','mn-l'),R=mk('div','mn-r');
   bg.setAttribute('aria-hidden','true');bg.append(...background());
+  root.style.setProperty('--ac',((typeof GameChapter!=='undefined'&&GameChapter.PAL[I.ch-1])||{acc:'#DCEBF8'}).acc);
   L.append(hero(c),stage(c),diag(c,I));
   R.append(mk('div','mn-run','[RUN] 0x'+I.nx.toString(16).toUpperCase().padStart(2,'0')+' · запуск процесса'),playBtn(c,I),grid(c),mk('div','mn-foot',footText(c)));
   w.append(top(c,I),L,R);sc.append(w);root.append(bg,sc);b.append(root);
