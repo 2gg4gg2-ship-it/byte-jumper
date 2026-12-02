@@ -12,27 +12,90 @@ const GameBossArt=(()=>{
  function glow(ctx,x,y,r,c,a){GameArt.glowDot(ctx,x,y,r,c.indexOf('224')>0?'#e0262b':'#f1f2f4',a)}
  const eyeGlow=(ctx,x,y,r,eye)=>glow(ctx,x,y,r,eye===RED?'rgba(224,38,43,1)':'rgba(241,242,244,1)',.5);
  function slit(ctx,x,y,w,h,eye){ctx.fillStyle='#050506';ctx.fillRect(x-w-3,y-3,w*2+6,h+6);eyeGlow(ctx,x,y+h/2,26,eye);ctx.fillStyle=eye;ctx.fillRect(x-w/2,y,w,h)}
+ /* --- 0.20.5: боссы 1–3 рисуются в палитре своей главы: K = GameChapter.kit (1 металл, 2 фиолетовый, 3 бирюзовый) --- */
+ const metalG=(c,K,y0,y1)=>{const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,K.light);g.addColorStop(.55,K.mid);g.addColorStop(1,K.dark);return g};
+ function eyeSlit(ctx,K,x,y,w,h,conf){/* око-щель со свечением: цвет главы, белое, когда босс сбит с толку */
+  const c=conf?W:K.red;GameArt.glowDot(ctx,x,y,Math.max(w,h)*2.2,c,.5);ctx.fillStyle=c;ctx.fillRect(x-w/2,y-h/2,w,h)}
+ /* Потерянный Страж (глава 1): ржавая арка-дверь на двух шарнирных ногах; на груди пустая рамка, в которую вставляют путь; папки на нитях */
+ function arch(ctx,K,t,st,conf){
+  const bob=Math.sin(t*2.2)*1.6,tilt=Math.sin(t*1.3)*.04;
+  ctx.lineCap='round';
+  for(let s=-1;s<=1;s+=2){const k=Math.sin(t*3+(s>0?0:Math.PI)),x=s*15,kx=x+s*2+k*2,fx=x+s*4+k*4;
+   ctx.beginPath();ctx.moveTo(x,30+bob);ctx.lineTo(kx,44+bob);ctx.lineTo(fx,56);
+   ctx.strokeStyle=K.ink;ctx.lineWidth=8;ctx.stroke();ctx.strokeStyle=K.mid;ctx.lineWidth=4;ctx.stroke();
+   ctx.fillStyle=K.dark;ctx.fillRect(fx-7,54,14,5)}
+  ctx.lineCap='butt';
+  ctx.save();ctx.translate(0,bob);ctx.rotate(tilt);
+  const frame=()=>{ctx.beginPath();ctx.moveTo(-34,38);ctx.lineTo(-34,-14);ctx.arc(0,-14,34,Math.PI,0);ctx.lineTo(34,38);ctx.closePath()};
+  frame();ctx.fillStyle=metalG(ctx,K,-48,38);ctx.fill();ctx.strokeStyle=K.ink;ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.arc(0,-14,30,Math.PI,0);ctx.strokeStyle=K.hi;ctx.globalAlpha=.45;ctx.lineWidth=1.2;ctx.stroke();ctx.globalAlpha=1;
+  for(let i=0;i<=6;i++){const a=Math.PI-i*Math.PI/6;ctx.fillStyle=K.light;ctx.beginPath();ctx.arc(Math.cos(a)*27,-14+Math.sin(a)*27,1.6,0,TAU);ctx.fill()}
+  ctx.fillStyle=K.ink;ctx.fillRect(-37,-4,5,11);ctx.fillRect(-37,20,5,11);ctx.fillStyle=K.light;ctx.fillRect(-37,-4,5,2);ctx.fillRect(-37,20,5,2);
+  const door=()=>{ctx.beginPath();ctx.moveTo(-22,20);ctx.lineTo(-22,-12);ctx.arc(0,-12,22,Math.PI,0);ctx.lineTo(22,20);ctx.closePath()};
+  door();ctx.fillStyle='#07090b';ctx.fill();
+  ctx.save();door();ctx.clip();ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(-22+((t*18)%44),-40,6,90);ctx.restore();
+  ctx.strokeStyle=K.dark;ctx.lineWidth=2;door();ctx.stroke();
+  eyeSlit(ctx,K,0,-22,5,20,conf);
+  /* грудь: пустая рамка-табличка; состояние рамки приходит из boss12 (S.fr): open — вставлен путь */
+  const on=st==='open',hot=st==='warn'&&Math.sin(t*24)>0;
+  ctx.fillStyle='#0b0c0f';ctx.fillRect(-24,23,48,13);
+  ctx.setLineDash([3,2]);ctx.strokeStyle=on?K.hi:hot?K.red:K.light;ctx.lineWidth=2;ctx.strokeRect(-24,23,48,13);ctx.setLineDash([]);
+  ctx.fillStyle=on?K.hi:'rgba(241,242,244,.6)';ctx.font='700 10px monospace';ctx.textAlign='center';
+  ctx.fillText(on?'/home/':(Math.sin(t*4)>0?'/_':'/'),0,33);
+  /* папки-таблички на нитях: потерянные файлы, которые Страж ищет */
+  for(let i=0;i<3;i++){const a=t*.9+i*2.1,x=Math.cos(a)*(44+i*3),y=-44-i*10+Math.sin(a*1.3)*4;
+   ctx.strokeStyle='rgba(241,242,244,.22)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,-40+i*2);ctx.lineTo(x,y-7);ctx.stroke();
+   ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(a)*.22);
+   ctx.fillStyle=K.dark;ctx.fillRect(-8,-9,8,3);ctx.fillStyle=metalG(ctx,K,-9,8);ctx.fillRect(-8,-6,16,14);
+   ctx.strokeStyle=K.ink;ctx.lineWidth=1;ctx.strokeRect(-8,-6,16,14);ctx.fillStyle=K.red;ctx.fillRect(-4,0,8,2);ctx.restore()}
+  ctx.restore();
+  /* пыль с ног */
+  for(let i=0;i<7;i++){const k=(t*1.4+i*.31)%1;ctx.fillStyle='rgba(241,242,244,'+(.7*(1-k)).toFixed(2)+')';ctx.fillRect(-30+i*10+Math.sin(i*5)*6,44+k*46,3,3)}
+ }
+ /* Колосс Переполнения (глава 2, фиолетовая): гора вложенных окон; вместо лица окно «Подождите» с полосой загрузки; переполнение сыплется снизу */
+ function stack(ctx,K,t,conf){
+  for(let i=0;i<5;i++){const w=82-i*8,x=-w/2,y=-46+i*17;
+   ctx.fillStyle=i%2?K.mid:K.dark;ctx.fillRect(x,y,w,15);
+   ctx.fillStyle=K.acc;ctx.globalAlpha=.9;ctx.fillRect(x,y,w,4);ctx.globalAlpha=1;
+   ctx.fillStyle=K.ink;ctx.fillRect(x+w-9,y+1,2,2);ctx.fillRect(x+w-6,y+1,2,2);ctx.fillRect(x+w-3,y+1,2,2);
+   ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x+4,y+7,w-14,1);ctx.fillRect(x+4,y+10,w-24,1);
+   ctx.strokeStyle=K.ink;ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,14)}
+  const fx=-22,fy=-8,fw=44,fh=30,pct=Math.floor((t*9)%100),bar=fw-10;
+  ctx.fillStyle='#050608';ctx.fillRect(fx,fy,fw,fh);
+  ctx.fillStyle=K.acc;ctx.fillRect(fx,fy,fw,4);
+  ctx.strokeStyle=K.light;ctx.lineWidth=1;ctx.strokeRect(fx+.5,fy+.5,fw-1,fh-1);
+  ctx.fillStyle=K.hi;ctx.font='600 6px monospace';ctx.textAlign='left';ctx.fillText(conf?'???':'Подождите',fx+3,fy+12);
+  ctx.fillStyle='#14161c';ctx.fillRect(fx+5,fy+16,bar,5);
+  ctx.fillStyle=conf?K.hi:K.acc;ctx.fillRect(fx+5,fy+16,bar*pct/100,5);
+  ctx.fillStyle=K.red;ctx.textAlign='right';ctx.fillText(pct+'%',fx+fw-3,fy+fh-3);
+  for(let s=-1;s<=1;s+=2)for(let j=0;j<3;j++){const y=-2+j*14+Math.sin(t*2+j+s)*1.5;
+   ctx.save();ctx.translate(s*50,y);ctx.rotate(s*.12);ctx.fillStyle=j%2?K.mid:K.dark;ctx.fillRect(-7,-6,14,12);
+   ctx.strokeStyle=K.ink;ctx.lineWidth=1;ctx.strokeRect(-7,-6,14,12);ctx.fillStyle=K.acc;ctx.fillRect(-5,-4,10,2);ctx.restore()}
+  for(let i=0;i<6;i++){const k=(t*.8+i*.17)%1;ctx.fillStyle='rgba(165,148,255,'+(.7*(1-k)).toFixed(2)+')';ctx.fillRect(-30+i*12,40+k*46,6,6)}
+ }
+ /* Хозяин Устаревшего Кэша (глава 3, бирюзовая): высокий силуэт из стекла и миниатюр старых кадров; лицо — застывший кадр */
+ function glass(ctx,K,t,conf){
+  const body=()=>{ctx.beginPath();ctx.moveTo(-24,-42);ctx.lineTo(24,-42);ctx.lineTo(31,50);ctx.lineTo(-31,50);ctx.closePath()};
+  ctx.save();ctx.globalAlpha=.2;ctx.translate(-9+Math.sin(t*2)*2,4);body();ctx.fillStyle=K.acc;ctx.fill();ctx.restore();
+  const g=ctx.createLinearGradient(0,-42,0,50);g.addColorStop(0,K.dark);g.addColorStop(1,K.deep);
+  body();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=K.ink;ctx.lineWidth=2;ctx.stroke();
+  for(let r=0;r<6;r++)for(let c=0;c<2;c++){const x=-20+c*22,y=-36+r*14,fresh=(r*2+c+Math.floor(t*.8))%3!==1;
+   ctx.fillStyle=fresh?K.mid:'#2a3034';ctx.fillRect(x,y,18,11);
+   ctx.globalAlpha=(fresh?.35:.16)+.14*Math.sin(t*3+r*2+c);ctx.fillStyle=fresh?K.hi:'#9aa3a8';ctx.fillRect(x+2,y+2,14,2);ctx.fillRect(x+2,y+6,9,1);ctx.globalAlpha=1;
+   if(!fresh){ctx.strokeStyle='rgba(241,242,244,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+3,y+10);ctx.lineTo(x+9,y+4);ctx.lineTo(x+15,y+8);ctx.stroke()}}
+  ctx.fillStyle='#03080b';ctx.fillRect(-14,-36,28,20);ctx.strokeStyle=K.acc;ctx.lineWidth=1;ctx.strokeRect(-14.5,-35.5,28,20);
+  ctx.fillStyle=K.acc;ctx.fillRect(-7,-31,3,10);ctx.fillRect(4,-31,3,10);
+  ctx.fillStyle=conf?W:K.red;ctx.fillRect(-14,-26+Math.sin(t*6)*6,28,1.5);
+  GameArt.glowDot(ctx,0,-26,14,K.red,.25);
+  ctx.strokeStyle=K.acc;ctx.globalAlpha=.4;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-8,8);ctx.lineTo(4,18);ctx.lineTo(-3,30);ctx.lineTo(9,46);ctx.moveTo(12,-6);ctx.lineTo(19,5);ctx.lineTo(14,16);ctx.stroke();ctx.globalAlpha=1;
+ }
  function draw(ctx,S,t){
   const B=S.boss,id=S.bid,eye=B.conf?W:RED;
-  if(id===1){/* Потерянный Страж: ржавая дверь-арка, красное око, на груди рамка «404», кулаки парят отдельно, снизу сыплются пиксели */
-   const tilt=Math.sin(t*1.3)*.05;ctx.save();ctx.rotate(tilt);
-   box(ctx,-34,-42,68,80,grad(ctx,-42,38,'#6b6d74','#2b2c31'),'rgba(255,255,255,.28)');
-   ctx.fillStyle='#08080a';ctx.fillRect(-21,-34,42,46);ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1.5;ctx.strokeRect(-21,-34,42,46);
-   slit(ctx,0,-26,5,26,eye);
-   ctx.fillStyle='#1a1a1e';ctx.fillRect(-20,16,40,16);ctx.fillStyle='rgba(241,242,244,.85)';ctx.font='700 12px monospace';ctx.textAlign='center';ctx.fillText('404',0,28);
-   ctx.restore();
-   for(let s=-1;s<=1;s+=2){const fy=4+Math.sin(t*2+s)*5;ctx.save();ctx.translate(s*52,fy);ctx.rotate(s*.15);box(ctx,-10,-10,20,20,'#4c4e55');ctx.fillStyle='#17171a';ctx.fillRect(-4,-4,8,8);ctx.restore();
-    ctx.fillStyle='rgba(138,140,147,.4)';for(let k=0;k<3;k++)ctx.fillRect(s*(34+k*5),fy-2+k*3,3,3)}
-   ctx.fillStyle='rgba(224,38,43,.9)';ctx.beginPath();ctx.moveTo(-14,38);ctx.lineTo(14,38);ctx.lineTo(8,48+Math.sin(t*20)*3);ctx.lineTo(0,42);ctx.lineTo(-8,50+Math.cos(t*17)*3);ctx.closePath();ctx.fill();
-   for(let i=0;i<7;i++){const k=(t*1.4+i*.31)%1;ctx.fillStyle='rgba(241,242,244,'+(.7*(1-k))+')';ctx.fillRect(-30+i*10+Math.sin(i*5)*6,40+k*50,3,3)}}
-  else if(id===2){/* Колосс Переполнения: стопка окон, на «лице» окно «Подождите» */
-   for(let i=0;i<4;i++){const x=-40+i*4,y=-38+i*19,w=80-i*8;box(ctx,x,y,w,17,i%2?'#3a3b41':'#2b2c31');ctx.fillStyle='#8a8c93';ctx.fillRect(x+2,y+2,w-4,4);ctx.fillStyle='#050506';ctx.fillRect(x+4,y+3,2,2);ctx.fillRect(x+8,y+3,2,2)}
-   ctx.fillStyle='#050506';ctx.fillRect(-20,-8,40,24);ctx.strokeStyle='rgba(241,242,244,.5)';ctx.lineWidth=1;ctx.strokeRect(-20,-8,40,24);
-   eyeGlow(ctx,0,4,28,eye);ctx.fillStyle=eye;for(let i=0;i<3;i++){const a=(Math.sin(t*5-i)>0)?1:.25;ctx.globalAlpha=a;ctx.fillRect(-9+i*9,5,5,5)}ctx.globalAlpha=1}
-  else if(id===3){/* Хозяин Кэша: высокий силуэт из миниатюр старых кадров */
-   box(ctx,-24,-40,48,90,'#26272b');
-   for(let r=0;r<6;r++)for(let c=0;c<2;c++){const k=(r*2+c)%3;ctx.fillStyle=['#5a5c63','#3b3c42','#8a8c93'][k];ctx.globalAlpha=.55+.3*Math.sin(t*3+r*2+c);ctx.fillRect(-20+c*22,-36+r*14,18,11)}ctx.globalAlpha=1;
-   ctx.fillStyle='#050506';ctx.fillRect(-14,-34,28,20);slit(ctx,0,-28,14,4,eye);ctx.fillStyle='rgba(241,242,244,.7)';ctx.fillRect(-10,-20,20,2)}
+  if(id<=3){/* 0.20.5: боссы 1–3 в палитре своей главы */
+   const K=GameChapter.kit({i:(id-1)*10}),st=S.fr?S.fr.st:'wait';
+   if(id===1)arch(ctx,K,t,st,B.conf);
+   else if(id===2)stack(ctx,K,t,B.conf);
+   else glass(ctx,K,t,B.conf)}
   else if(id===5){/* Монарх Лимита: трон с короной-счётчиком, на лице табло «429» */
    box(ctx,-32,-6,64,56,grad(ctx,-6,50,'#3b3c42','#16161a'));box(ctx,-38,-4,8,54,'#2b2c31');box(ctx,30,-4,8,54,'#2b2c31');
    ctx.fillStyle='#d9dce0';ctx.beginPath();ctx.moveTo(-26,-8);ctx.lineTo(-26,-32);ctx.lineTo(-13,-17);ctx.lineTo(0,-38);ctx.lineTo(13,-17);ctx.lineTo(26,-32);ctx.lineTo(26,-8);ctx.closePath();ctx.fill();

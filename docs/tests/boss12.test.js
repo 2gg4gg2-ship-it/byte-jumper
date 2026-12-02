@@ -1,7 +1,7 @@
 /* Тест боссов 1 и 2 (v3, раздел 4) без браузера: node docs/tests/boss12.test.js */
 const fs=require('fs'),path=require('path');const D=path.join(__dirname,'../../app/src/main/assets/features/game/');
 const src=['engine.js','arena.js','boss12.js','boss12view.js'].map(f=>fs.readFileSync(D+f,'utf8')).join('\n;\n');
-const stub={GameArt:{plat(){},arenaHud(){},joy(){},jump(){},glowDot(){}},GameSpark:{draw(){return false},ready(){return true}},GameBossArt:{draw(){}},
+const stub={GameArt:{plat(){},arenaHud(){},joy(){},jump(){},glowDot(){}},GameArenaBg:{draw(){},plat(){}},GameSpark:{draw(){return false},ready(){return true}},GameBossArt:{draw(){}},
  GameStory:{bosses:[{name:'Потерянный Страж'},{name:'Колосс Переполнения'}]}};
 const AR=new Function(...Object.keys(stub),src+';return{GameEngine,GameArena,GameBoss12,GameBoss12View}')(...Object.values(stub));
 const {GameEngine:E,GameArena:A,GameBoss12View:G}=AR;

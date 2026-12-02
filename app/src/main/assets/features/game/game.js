@@ -236,7 +236,7 @@ function levels(b){
    for(let i=0;i<7;i++){ctx.globalAlpha=.16;ctx.fillText('File not found',(i*61)%(W-70),((t*40+i*83)%(H+20))-10)}ctx.globalAlpha=1}
    /* платформы */
    S.pl.forEach(q=>{if(q.st==='gone')return;const warn=q.st==='warn',sh=warn&&Math.sin(t*30)>0?2:0;
-    const st=warn?'warn':q.nx?(Math.sin(t*20)>0?'lit':'stale'):q.stale?'stale':(S.bid===3||(S.bid===10&&S.p4&&q===S.pl[4]))?'lit':'';GameArt.plat(ctx,q.x+sh,q.y,q.w,q.floor?H-q.y:10,st);
+    const st=warn?'warn':q.nx?(Math.sin(t*20)>0?'lit':'stale'):q.stale?'stale':(S.bid===3||(S.bid===10&&S.p4&&q===S.pl[4]))?'lit':'';GameArenaBg.plat(ctx,S,q.x+sh,q.y,q.w,q.floor?H-q.y:10,st);
     if(warn){ctx.globalAlpha=.5;ctx.fillStyle=col.err;for(let x=q.x;x<q.x+q.w;x+=14)ctx.fillRect(x+sh,q.y-8,7,5);ctx.globalAlpha=1}});
    if(S.lag){const L=S.lag;ctx.globalAlpha=L.on?.28:.12+.1*Math.sin(t*12);ctx.fillStyle='#8a8d93';ctx.fillRect(L.x,0,L.w,H);ctx.globalAlpha=1}
    if(S.ghost)drawCopy(ctx,S,t);

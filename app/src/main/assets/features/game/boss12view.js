@@ -5,21 +5,19 @@ const GameBoss12View=(()=>{
  function draw(ctx,S,o){ 
   const W=S.W,H=S.H,t=S.t,col=o.col,p=S.p,B=S.boss;
   /* фон */
-  if(S.bid===1){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141d42');g.addColorStop(1,'#070b18');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
-  else{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#16224a');g.addColorStop(1,'#070c1e');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  if(S.bid===1){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b2320');g.addColorStop(1,'#0c110f');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  else{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a1d55');g.addColorStop(1,'#0c0a24');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   /* мировой слой: для шахты экран едет вниз, башня стоит */
   ctx.save();ctx.translate(0,-(S.bid===1?S.cam:0));
   if(typeof GameArenaBg!=='undefined')GameArenaBg.draw(ctx,S,W,H,t,S.bid);/* 0.16.6: фон шахты / башни */
   if(S.bid===1){
    /* ржавые стены шахты */
    for(const q of S.pl){if(q.st==='gone')continue;const sh=q.st==='warn'&&Math.sin(t*30)>0?2:0;
-    GameArt.plat(ctx,q.x+sh,q.y,q.w,q.floor?H*3-q.y:10,q.st==='warn'?'warn':'')}
-   /* рамка на груди Стража: пустая, мигает */
-   const fx=B.x-30,fy=B.y-4,st=S.fr?S.fr.st:'wait';ctx.lineWidth=2;ctx.strokeStyle=st==='open'?'#f1f2f4':st==='warn'?(Math.sin(t*24)>0?'#e0262b':'rgba(224,38,43,.3)'):'rgba(241,242,244,.25)';ctx.strokeRect(fx,fy,60,44);if(st==='open'){ctx.fillStyle='rgba(241,242,244,.18)';ctx.fillRect(fx,fy,60,44)}
+    GameArenaBg.plat(ctx,S,q.x+sh,q.y,q.w,q.floor?H*3-q.y:10,q.st==='warn'?'warn':'')}
   } else {
    for(const q of S.pl){if(q.st==='gone')continue;const sh=q.st==='warn'&&Math.sin(t*30)>0?2:0;
     if(q.pop){ctx.fillStyle='#6b4fa6';ctx.fillRect(q.x+sh,q.y,q.w,20);ctx.fillStyle='#7dffa8';ctx.fillRect(q.x+sh+2,q.y+2,q.w-4,4)}
-    else GameArt.plat(ctx,q.x+sh,q.y,q.w,q.floor?H-q.y:10,q.st==='warn'?'warn':'')}
+    else GameArenaBg.plat(ctx,S,q.x+sh,q.y,q.w,q.floor?H-q.y:10,q.st==='warn'?'warn':'')}
    for(const r of S.rail){ctx.fillStyle='#55506a';ctx.fillRect(W-12,0,2,H);ctx.fillStyle='#8a7bbd';ctx.fillRect(W-22,r.y,22,22);ctx.fillStyle='#2a2140';ctx.fillRect(W-17,r.y+6,12,10)}
    for(const w of S.waves){ctx.fillStyle='#3a2a5a';ctx.fillRect(w.x,w.y,w.w,w.h);ctx.strokeStyle=col.err;ctx.lineWidth=2;ctx.strokeRect(w.x,w.y,w.w,w.h)}
    for(const c of S.cols){ctx.fillStyle='#8a7bbd';ctx.fillRect(c.x-13,c.y,26,26);ctx.strokeStyle='#c9b6ff';ctx.strokeRect(c.x-13,c.y,26,26)}
@@ -34,7 +32,7 @@ const GameBoss12View=(()=>{
    else if(a.k==='frag'){ctx.fillRect(a.x-6,a.y-6,12,12)}
    ctx.globalAlpha=1}
   /* диски и блоки-колонны */
-  for(const d of S.sh){if(d.k==='disc'){ctx.save();ctx.translate(d.x,d.y);ctx.rotate(t*6);ctx.fillStyle='#8a6a4a';ctx.beginPath();ctx.arc(0,0,d.r,0,TAU);ctx.fill();ctx.fillStyle='#0a0a0c';ctx.beginPath();ctx.arc(0,0,4,0,TAU);ctx.fill();ctx.restore()}
+  for(const d of S.sh){if(d.k==='disc'){ctx.save();ctx.translate(d.x,d.y);ctx.rotate(t*6);ctx.fillStyle='#9aa6a0';ctx.beginPath();ctx.arc(0,0,d.r,0,TAU);ctx.fill();ctx.fillStyle='#0a0a0c';ctx.beginPath();ctx.arc(0,0,4,0,TAU);ctx.fill();ctx.restore()}
    else{ctx.fillStyle='#8a7bbd';ctx.fillRect(d.x-13,d.y,26,26)}}
   for(const s of S.sheets){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(Math.sin(s.ph)*.15);ctx.fillStyle='#d9d6cc';ctx.fillRect(-7,-9,14,18);ctx.fillStyle='#8a8d93';ctx.fillRect(-4,-4,8,1.5);ctx.fillRect(-4,1,6,1.5);ctx.restore()}
   /* босс */
