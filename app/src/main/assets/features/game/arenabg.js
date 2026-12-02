@@ -84,56 +84,108 @@ const GameArenaBg=(()=>{
    for(let x=6;x<W-10;x+=17){const q=hs(r*17+x*.13);if(q<.12)continue;const h=rh-14-q*8;ctx.fillStyle=q>.6?'#d9c9a8':'#bfae8c';ctx.fillRect(x,y+rh-6-h,13,h);ctx.fillStyle='rgba(60,40,20,.5)';ctx.fillRect(x+2,y+rh-6-h+4,9,1.5);ctx.fillRect(x+2,y+rh-6-h+8,6,1.5);if(q>.86&&Math.sin(t*2+x)>-.3){ctx.fillStyle=P.red;ctx.fillRect(x+1,y+rh-6-h-1,11,3)}}}
   for(let i=0;i<14;i++){const x=hs(i*5)*W+Math.sin(t*.7+i)*8,y=wrap(t*(10+(i%4)*4)+i*61,H);ctx.fillStyle=rgbaOf(K.acc,(.35+.25*Math.sin(t*2+i)).toFixed(3));ctx.fillRect(x,y,2,2)}
   glow(ctx,W/2,H*.2,W*.8,K.acc,.14);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(0,0,W,H)}
- /* босс 7 (глава 7, негатив): чёрное небо, светящиеся кольца, звёзды-процессы внизу, красные глаза вдали */
+/* босс 7 (глава 7, негатив): рентген-комната. Перспективный пол и потолок (при флипе гравитации потолок краснеет), дверь-каркас с красными глазами, рёбра колонн по бокам, ряд фоновых процессов внизу. Фаза 3 (Тьма): почти всё гаснет */
  function ring(ctx,S,W,H,t){
-  const P=GameChapter.PAL[6],K=GameChapter.kit({i:60});
+  const P=GameChapter.PAL[6],K=GameChapter.kit({i:60}),ph=S.boss.phase,hz=H*.42,k=ph===3?.4:1,fl=S.flip>0;
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,P.top);g.addColorStop(1,P.bot);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  for(let i=0;i<4;i++){const r=W*(.28+i*.16),a=.1+.05*Math.sin(t*.8+i);ctx.strokeStyle=rgbaOf(K.acc,a.toFixed(3));ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(W/2,H/2,r,r*1.5,0,0,TAU);ctx.stroke();
-   ctx.strokeStyle=rgbaOf(K.acc,.35);ctx.beginPath();ctx.arc(W/2+Math.cos(t*.5+i*1.7)*r,H/2+Math.sin(t*.5+i*1.7)*r*1.5,2.5,0,TAU);ctx.stroke()}
-  for(const yy of [10,H-10]){ctx.fillStyle=rgbaOf(K.acc,.3);ctx.fillRect(0,yy,W,1)}
+  glow(ctx,W/2,hz,W*.6,K.acc,.14*k);
+  ctx.lineWidth=1;
+  for(let i=-6;i<=6;i++){ctx.strokeStyle=rgbaOf(K.acc,(.16*k).toFixed(3));ctx.beginPath();ctx.moveTo(W/2+i*3,hz);ctx.lineTo(W/2+i*W*.2,H);ctx.stroke();
+   if(fl){ctx.strokeStyle=rgbaOf(P.red,(.34*k).toFixed(3));ctx.beginPath();ctx.moveTo(W/2+i*3,hz);ctx.lineTo(W/2+i*W*.2,0);ctx.stroke()}}
+  for(let j=0;j<9;j++){const z=wrap(t*.22+j/9,1),y=hz+(H-hz)*z*z;ctx.strokeStyle=rgbaOf(K.acc,((.05+.2*z)*k).toFixed(3));ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+   if(fl){const y2=hz-hz*z*z;ctx.strokeStyle=rgbaOf(P.red,((.06+.22*z)*k).toFixed(3));ctx.beginPath();ctx.moveTo(0,y2);ctx.lineTo(W,y2);ctx.stroke()}}
+  const dw=44,dh=80,dx=W/2-dw/2,dy=hz-dh+12;
+  ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(dx,dy,dw,dh);
+  ctx.strokeStyle=rgbaOf(K.acc,(.5*k).toFixed(3));ctx.strokeRect(dx+.5,dy+.5,dw-1,dh-1);
+  ctx.strokeStyle=rgbaOf(K.acc,(.18*k).toFixed(3));ctx.strokeRect(dx-7.5,dy-7.5,dw+14,dh+14);
+  if(Math.sin(t*1.7)>.2){glow(ctx,W/2,dy+dh*.45,22,P.red,.5*k);ctx.fillStyle=P.red;ctx.fillRect(W/2-9,dy+dh*.45,5,2.5);ctx.fillRect(W/2+4,dy+dh*.45,5,2.5)}
+  for(const x of [W*.12,W*.88]){ctx.fillStyle='rgba(255,255,255,'+(.025*k).toFixed(3)+')';ctx.fillRect(x-9,0,18,hz+20);ctx.strokeStyle=rgbaOf(K.acc,(.3*k).toFixed(3));ctx.strokeRect(x-8.5,.5,17,hz+19);ctx.fillStyle=rgbaOf(K.acc,(.28*k).toFixed(3));for(let y=12;y<hz+10;y+=24)ctx.fillRect(x-4,y,8,1.5)}
   ctx.font='600 6px monospace';ctx.textAlign='left';
-  for(let i=0;i<22;i++){const x=hs(i*2.3)*W,y=H-hs(i*5.1+2)*H*.22,b=(.25+.5*Math.abs(Math.sin(t*(1+i%3)+i))).toFixed(3);ctx.fillStyle=rgbaOf(K.acc,b);ctx.fillRect(x,y,1.5,1.5);if(i%7===0){ctx.fillStyle=rgbaOf(K.acc,.22);ctx.fillText('pid '+(100+i*13),x+4,y+3)}}
-  for(let i=0;i<5;i++){const x=hs(i*7)*W,y=hs(i*3+1)*H*.7;if(Math.sin(t*.7+i*2)>.3){glow(ctx,x,y,12,P.red,.5);ctx.fillStyle=P.red;ctx.fillRect(x-5,y,3,2);ctx.fillRect(x+2,y,3,2)}}}
- /* босс 8 (глава 8, зелёный код): чёрно-зелёное небо, строки текста пишутся и стираются, зачёркнутые слова; дождь hex-кодов; горы дампов внизу; стены из логов по краям */
+  for(let i=0;i<16;i++){const x=hs(i*2.3)*W,y=hs(i*5.1+2)*H*.5,b=(.2+.45*Math.abs(Math.sin(t*(1+i%3)+i)))*k;ctx.fillStyle=rgbaOf(K.acc,b.toFixed(3));ctx.fillRect(x,y,1.5,1.5);if(i%5===0){ctx.fillStyle=rgbaOf(K.acc,(.2*k).toFixed(3));ctx.fillText('pid '+(100+i*13),x+4,y+3)}}
+  for(let i=0;i<6;i++){const w=(W-16)/6-5,x=8+i*(w+5),y=H-40;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x,y,w,30);ctx.strokeStyle=rgbaOf(K.acc,(.3*k).toFixed(3));ctx.strokeRect(x+.5,y+.5,w-1,29);const bh=3+12*Math.abs(Math.sin(t*(1+i*.4)+i));ctx.fillStyle=rgbaOf(K.acc,(.4*k).toFixed(3));ctx.fillRect(x+3,y+27-bh,w-6,bh);ctx.fillStyle=rgbaOf(K.acc,(.3*k).toFixed(3));ctx.fillText(i%2?'proc':'pid '+(40+i*7),x+3,y+7)}}
+ /* босс 8 (глава 8, зелёный код): архив логов. Стойки серверов по бокам с мигающими слотами, переписанный текст фоном, горы дампов внизу. Змея из лент памяти бежит по краю арены: фаза 2 зачёркивает строки, фаза 3 змея рвётся, фаза 4 дамп сыплется в кучу */
  function ribbon(ctx,S,W,H,t){
-  const P=GameChapter.PAL[7],K=GameChapter.kit({i:70});
+  const P=GameChapter.PAL[7],K=GameChapter.kit({i:70}),ph=S.boss.phase;
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,P.top);g.addColorStop(1,P.bot);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  ctx.font='600 10px monospace';ctx.textAlign='left';
+  ctx.font='600 9px monospace';ctx.textAlign='left';
   const WD=['помнил','никого','не было','были','история','строка','имя','забыть','писать','память'];
-  for(let r=0;r<Math.ceil(H/24);r++){let x=wrap(-r*37+t*(r%2?6:-6),W+120)-100;for(let k=0;k<5;k++){const w=WD[(r*3+k)%WD.length],q=hs(r*9+k),y=r*24+16;ctx.fillStyle=rgbaOf(K.acc,(.08+q*.14).toFixed(3));ctx.fillText(w,x,y);const wd=ctx.measureText(w).width;if(q>.78)ctx.fillRect(x,y-3,wd,1);x+=wd+14+q*20}}
-  ctx.font='600 7px monospace';ctx.fillStyle=rgbaOf(K.acc,.45);
-  for(let i=0;i<12;i++){const x=hs(i*5.3)*W,y=wrap(t*(30+(i%4)*12)+i*67,H);ctx.fillText(((i*31+Math.floor(t*4))&255).toString(16).toUpperCase().padStart(2,'0'),x,y)}
-  for(let i=0;i<14;i++){const x=i*(W/13),h=H*(.1+hs(i*4+1)*.16);ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillRect(x-14,H-h,28,h);ctx.strokeStyle=rgbaOf(K.acc,.25);ctx.lineWidth=1;ctx.strokeRect(x-13.5,H-h+.5,27,h-1);ctx.fillStyle=rgbaOf(K.acc,.35);ctx.textAlign='center';ctx.fillText('0x'+((i*37+Math.floor(t*2))%256).toString(16).toUpperCase().padStart(2,'0'),x,H-h+10)}
-  ctx.font='600 6px monospace';ctx.fillStyle=rgbaOf(K.acc,.2);
-  for(let i=0;i<10;i++){ctx.textAlign='left';ctx.fillText(i%3?'[OK]':'[ERR]',3,20+i*(H/10));ctx.textAlign='right';ctx.fillText(i%2?'WARN':'LOG',W-3,34+i*(H/10))}
+  for(let r=0;r<Math.ceil(H/30);r++){let x=wrap(-r*37+t*(r%2?6:-6),W+120)-100;for(let k=0;k<4;k++){const w=WD[(r*3+k)%WD.length],q=hs(r*9+k),y=r*30+16;ctx.fillStyle=rgbaOf(K.acc,(.07+q*.12).toFixed(3));ctx.fillText(w,x,y);const wd=ctx.measureText(w).width;if(q>.78)ctx.fillRect(x,y-3,wd,1);x+=wd+14+q*20}}
+  ctx.font='600 6px monospace';ctx.textAlign='left';
+  for(let side=0;side<2;side++){const x0=side?W*.8:0,cw=W*.2;
+   ctx.fillStyle='rgba(0,0,0,.82)';ctx.fillRect(x0,0,cw,H);ctx.strokeStyle=rgbaOf(K.acc,.22);ctx.lineWidth=1;ctx.strokeRect(x0+.5,.5,cw-1,H-1);
+   for(let y=6,j=0;y<H-10;y+=13,j++){const on=Math.sin(t*(2+hs(j*3+side)*3)+j)>-.1;
+    ctx.strokeStyle=rgbaOf(K.acc,.14);ctx.beginPath();ctx.moveTo(x0+3,y+11.5);ctx.lineTo(x0+cw-3,y+11.5);ctx.stroke();
+    ctx.fillStyle=rgbaOf(K.acc,on?.8:.14);ctx.fillRect(x0+cw*.2,y+3,2.5,2.5);
+    ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(x0+cw*.32,y+3.5,cw*.46,1.5)}}
+  ctx.font='600 7px monospace';ctx.textAlign='center';ctx.fillStyle=rgbaOf(K.acc,.4);
+  for(let i=0,nh=ph===4?22:12;i<nh;i++){const x=W*.2+hs(i*5.3)*W*.6,y=wrap(t*(30+(i%4)*12)+i*67,H);ctx.fillText(((i*31+Math.floor(t*4))&255).toString(16).toUpperCase().padStart(2,'0'),x,y)}
+  ctx.font='600 6px monospace';ctx.textAlign='center';const hk=ph===4?1.7:1;
+  for(let i=0;i<14;i++){const x=i*(W/13),h=H*(.09+hs(i*4+1)*.14)*hk;ctx.fillStyle='rgba(0,0,0,.88)';ctx.fillRect(x-14,H-h,28,h);ctx.strokeStyle=rgbaOf(K.acc,.25);ctx.lineWidth=1;ctx.strokeRect(x-13.5,H-h+.5,27,h-1);ctx.fillStyle=rgbaOf(K.acc,.35);ctx.fillText('0x'+((i*37+Math.floor(t*2))%256).toString(16).toUpperCase().padStart(2,'0'),x,H-h+10)}
+  const m=14,a=W-2*m,b=H-2*m,L=2*(a+b);
+  const at=s=>{s=wrap(s,L);if(s<a)return[m+s,m];s-=a;if(s<b)return[W-m,m+s];s-=b;if(s<a)return[W-m-s,H-m];s-=a;return[m,H-m-s]};
+  if(ph<4){ctx.strokeStyle=rgbaOf(K.acc,.16);ctx.lineWidth=3;if(ph===3)ctx.setLineDash([22,16]);ctx.beginPath();ctx.rect(m,m,a,b);ctx.stroke();ctx.setLineDash([]);
+   const TG=['404','OVF','STALE','TMO','429','RED','MEM','FAIL'];
+   ctx.font='700 8px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+   for(let i=0;i<16;i++){if(ph===3&&i%4===3)continue;
+    const p=at(i*L/16+t*26),tg=TG[i%TG.length],tw=ctx.measureText(tg).width+8;
+    ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillRect(p[0]-tw/2,p[1]-6,tw,12);
+    ctx.strokeStyle=ph>=2&&i%3===0?P.red:rgbaOf(K.acc,.6);ctx.lineWidth=1;ctx.strokeRect(p[0]-tw/2+.5,p[1]-5.5,tw-1,11);
+    ctx.fillStyle=rgbaOf(K.acc,.9);ctx.fillText(tg,p[0],p[1]+.5);
+    if(ph>=2&&i%2===0){ctx.strokeStyle=rgbaOf(K.acc,.8);ctx.beginPath();ctx.moveTo(p[0]-tw/2+2,p[1]);ctx.lineTo(p[0]+tw/2-2,p[1]);ctx.stroke()}}
+   ctx.textBaseline='alphabetic'}
   const cy=wrap(t*40,H+60)-30;const cg=ctx.createLinearGradient(0,cy-30,0,cy+30);cg.addColorStop(0,rgbaOf(K.acc,0));cg.addColorStop(.5,rgbaOf(K.acc,.14));cg.addColorStop(1,rgbaOf(K.acc,0));ctx.fillStyle=cg;ctx.fillRect(0,cy-30,W,60);
   ctx.fillStyle='rgba(232,245,232,.5)';if(Math.sin(t*6)>0)ctx.fillRect(W*.4,H*.5,6,11)}
- /* босс 9 (глава 9, синий экран): синий фон главы, трещины от краёв к центру, огромный «:(» на горизонте, коды ошибок и тусклое фальшивое окно «Разрешить?» со смещённой рамкой — единственный признак подделки */
+ /* босс 9 (глава 9, синий экран): экран-окно в рамке. Трещины от краёв к центру, «:(» на горизонте, диалоги: одно настоящее «Разрешить?» и подделки со смещённой рамкой; полоса «Сбор сведений о сбое» застряла на 37%. Фаза 2: подделки дрожат и множатся; фаза 3: под цифрами сетка hex */
  function frozen(ctx,S,W,H,t){
-  const P=GameChapter.PAL[8],K=GameChapter.kit({i:80});
-  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,P.top);g.addColorStop(1,P.bot);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const P=GameChapter.PAL[8],K=GameChapter.kit({i:80}),ph=S.boss.phase,m=6;
+  ctx.fillStyle='#02093a';ctx.fillRect(0,0,W,H);
+  const g=ctx.createLinearGradient(0,m,0,H-m);g.addColorStop(0,P.top);g.addColorStop(1,P.bot);ctx.fillStyle=g;ctx.fillRect(m,m,W-2*m,H-2*m);
+  ctx.save();ctx.beginPath();ctx.rect(m,m,W-2*m,H-2*m);ctx.clip();
+  glow(ctx,W/2,H*.5,W*.6,K.acc,.14);
   ctx.strokeStyle=rgbaOf(K.acc,.4);ctx.lineWidth=1.2;
   for(let i=0;i<10;i++){const side=i%4,sx=side===0?0:side===1?W:hs(i)*W,sy=side===2?0:side===3?H:hs(i+3)*H;let x=sx,y=sy;ctx.beginPath();ctx.moveTo(x,y);for(let k=0;k<6;k++){x+=(W/2-x)*.09+(hs(i*9+k)-.5)*26;y+=(H/2-y)*.09+(hs(i*7+k)-.5)*26;ctx.lineTo(x,y)}ctx.stroke()}
   ctx.font='700 64px sans-serif';ctx.fillStyle='rgba(220,235,255,.08)';ctx.textAlign='center';ctx.fillText(':(',W/2,H*.45);
-  const fx=W/2-44,fy=H*.74;ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(fx,fy,88,40);ctx.lineWidth=1;ctx.strokeStyle=rgbaOf(K.acc,.2);ctx.strokeRect(fx+.5,fy+.5,88,40);ctx.strokeStyle=rgbaOf(K.acc,.1);ctx.strokeRect(fx+1.5,fy+.5,88,40);
-  ctx.font='600 8px monospace';ctx.textAlign='left';ctx.fillStyle=rgbaOf(K.acc,.3);ctx.fillText('Разрешить?',fx+8,fy+14);ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(fx+8,fy+22,40,10);ctx.fillStyle=rgbaOf(K.acc,.4);ctx.fillText('Разрешить',fx+12,fy+30);
+  const sp=ph===2?.08:.04;ctx.fillStyle=rgbaOf(K.acc,.45);
+  for(let i=0;i<8;i++){const u=wrap(t*sp+i/8,1),ex=hs(i*4.1)<.5?0:W,ey=hs(i*2.7+1)*H,x=ex+(W/2-ex)*u+(hs(i)-.5)*20,y=ey+(H/2-ey)*u;ctx.beginPath();ctx.moveTo(x,y-3);ctx.lineTo(x+2,y);ctx.lineTo(x,y+3);ctx.lineTo(x-2,y);ctx.closePath();ctx.fill()}
+  ctx.font='600 6px monospace';ctx.textAlign='left';
+  const dlg=(x,y,w,h,title,al,off)=>{ctx.fillStyle='rgba(255,255,255,'+(al*.12).toFixed(3)+')';ctx.fillRect(x,y,w,h);ctx.strokeStyle=rgbaOf(K.acc,al);ctx.lineWidth=1;ctx.strokeRect(x+.5+off,y+.5+off,w-1,h-1);ctx.fillStyle=rgbaOf(K.acc,al*.8);ctx.fillRect(x,y,w,10);ctx.fillStyle='rgba(255,255,255,'+(al*1.2).toFixed(3)+')';ctx.fillText(title,x+4,y+7)};
+  const sh=ph===2?Math.sin(t*9)*2:0;
+  dlg(W*.08,H*.13,W*.42,46,'Ошибка',.14,2);
+  if(ph>=2){dlg(W*.5+sh,H*.28,W*.42,42,'Внимание',.12,2);dlg(W*.1-sh,H*.56,W*.36,36,'Разрешить?',.12,2)}
+  const bx=W/2-78,by=H*.68;dlg(bx,by,156,76,'Сбор сведений о сбое',.6,0);
+  ctx.fillStyle=rgbaOf(K.acc,.4);ctx.fillText('Разрешить?',bx+8,by+22);
+  ctx.strokeStyle=rgbaOf(K.acc,.5);ctx.strokeRect(bx+8.5,by+30.5,56,14);ctx.strokeRect(bx+92.5,by+30.5,56,14);
+  ctx.fillText('Да',bx+26,by+40.5);ctx.fillText('Отмена',bx+104,by+40.5);
+  ctx.strokeRect(bx+8.5,by+56.5,140,7);ctx.fillStyle=rgbaOf(K.acc,.5);ctx.fillRect(bx+9,by+57,Math.round(139*.37),6);
+  ctx.fillText('37%',bx+8,by+70);
+  if(ph===3){ctx.fillStyle=rgbaOf(K.acc,.16);for(let r=0;r<6;r++)for(let c=0;c<8;c++)ctx.fillText(((r*17+c*11+Math.floor(t*3))&255).toString(16).toUpperCase().padStart(2,'0'),m+8+c*((W-2*m-16)/8),H*.5+r*11)}
   ctx.font='600 9px monospace';ctx.fillStyle=rgbaOf(K.acc,.35);for(let i=0;i<4;i++)ctx.fillText(['STOP: 0x0000007B','FREEZE','SIGNAL LOST','3 1 4'][i],10,H*.18+i*20);
-  ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(0,wrap(t*20,H),W,3)}
- /* босс 10 (глава 10, белое и чёрное): пространство без горизонта, плавный переход от белого к чёрному; десять Печатей по кругу на постаментах; поток воспоминаний-строк снизу вверх; золотая полоса перехода */
+  ctx.fillStyle='rgba(0,0,0,.1)';for(let y=m;y<H-m;y+=3)ctx.fillRect(m,y,W-2*m,1);
+  ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(m,m+wrap(t*20,H-2*m),W-2*m,3);
+  ctx.restore();ctx.strokeStyle=rgbaOf(K.acc,.3);ctx.lineWidth=2;ctx.strokeRect(m-1,m-1,W-2*m+2,H-2*m+2)}
+ /* босс 10 (глава 10, белое и чёрное): пространство без горизонта. Радиальный свет из центра, волны от центра, белый зал с десятью постаментами. Печати гаснут по мере урона (по HP); в фазе 4 все гаснут, волны сходятся в точку; поток воспоминаний снизу вверх; золотая полоса перехода */
  function voidSeals(ctx,S,W,H,t){
-  const P=GameChapter.PAL[9],K=GameChapter.kit({i:90});
-  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,P.top);g.addColorStop(.55,'#8c8c90');g.addColorStop(1,P.bot);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  glow(ctx,W/2,H*.4,W*.7,'#f2f2f2',.18);
-  const cx=W/2,cy=H*.36,R=W*.4;
-  for(let i=0;i<10;i++){const a=i/10*TAU+t*.12,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R*.55,on=(S.p4==null)||i<10-((S.phase||0)*2);
-   ctx.save();ctx.translate(x,y);ctx.globalAlpha=on?.85:.2;ctx.strokeStyle='#101012';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,9,0,TAU);ctx.stroke();
+  const P=GameChapter.PAL[9],K=GameChapter.kit({i:90}),B=S.boss,ph=B.phase,cx=W/2,cy=H*.36,R=W*.4,fy=H*.8;
+  const rg=ctx.createRadialGradient(cx,cy,0,cx,cy,H*.8);rg.addColorStop(0,'#fafaf7');rg.addColorStop(.45,'#8c8c90');rg.addColorStop(1,P.bot);ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+  ctx.lineWidth=1;
+  for(let i=0;i<5;i++){let r=wrap(t*(ph===4?50:24)+i*H*.16,H*.8);if(ph===4)r=H*.8-r;ctx.strokeStyle='rgba(16,16,18,'+(.22*(1-r/(H*.8))).toFixed(3)+')';ctx.beginPath();ctx.ellipse(cx,cy,r*.9,r*.55,0,0,TAU);ctx.stroke()}
+  ctx.fillStyle='rgba(255,255,255,.16)';ctx.beginPath();ctx.ellipse(cx,fy,W*.5,H*.1,0,0,TAU);ctx.fill();
+  ctx.strokeStyle='rgba(16,16,18,.22)';ctx.beginPath();ctx.ellipse(cx,fy,W*.5,H*.1,0,0,TAU);ctx.stroke();
+  for(let i=0;i<16;i++){const a=i/16*TAU;ctx.beginPath();ctx.moveTo(cx,fy);ctx.lineTo(cx+Math.cos(a)*W*.5,fy+Math.sin(a)*H*.1);ctx.stroke()}
+  const lit=ph>=4?0:Math.max(1,Math.ceil(B.hp/10));
+  for(let i=0;i<10;i++){const a=i/10*TAU+t*.12,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R*.55,on=i<lit;
+   ctx.strokeStyle=on?rgbaOf(K.acc,.55):'rgba(16,16,18,.2)';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke();
+   ctx.fillStyle='rgba(16,16,18,.55)';ctx.fillRect(x-4,y+7,8,9);
+   ctx.save();ctx.translate(x,y);ctx.globalAlpha=on?.9:.22;ctx.strokeStyle='#101012';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,9,0,TAU);ctx.stroke();
    ctx.rotate(t*.5);ctx.beginPath();for(let k=0;k<6;k++){ctx.rotate(1.0472);ctx.moveTo(5,0);ctx.lineTo(9,0)}ctx.stroke();
-   if(on){ctx.fillStyle=K.acc;ctx.beginPath();ctx.arc(0,0,2,0,TAU);ctx.fill()}
-   ctx.restore()}
-  ctx.fillStyle='rgba(16,16,18,.35)';ctx.font='600 7px monospace';ctx.textAlign='left';
-  for(let i=0;i<8;i++){const y=H-wrap(t*(14+i*2)+i*71,H),x=hs(i*3)*W*.8+W*.1;ctx.fillText(['помнил','имя','были','строка'][i%4],x,y)}
-  ctx.fillStyle=rgbaOf(K.acc,.28);ctx.fillRect(0,H*.64,W,2);
-  ctx.fillStyle='rgba(0,0,0,.18)';for(let i=0;i<20;i++)ctx.fillRect(hs(i)*W,H*.7+hs(i+4)*H*.3,1.5,1.5)}
+   if(on){ctx.fillStyle=K.acc;ctx.beginPath();ctx.arc(0,0,2,0,TAU);ctx.fill()}ctx.restore()}
+  ctx.font='600 7px monospace';ctx.textAlign='left';
+  const MW=['помнил','имя','были','строка','никого','память'];
+  for(let i=0;i<12;i++){const y=H-wrap(t*(14+i*2)+i*71,H),x=hs(i*3)*W*.8+W*.1;ctx.fillStyle='rgba(16,16,18,'+(.2+.15*hs(i)).toFixed(3)+')';ctx.fillText(MW[i%MW.length],x,y)}
+  glow(ctx,W/2,H*.64,W*.5,K.acc,.14);
+  ctx.fillStyle=rgbaOf(K.acc,.3);ctx.fillRect(0,H*.64,W,2);
+  ctx.fillStyle='rgba(0,0,0,.18)';for(let i=0;i<20;i++)ctx.fillRect(hs(i)*W,H*.7+hs(i+4)*H*.3,1.5,1.5);
+  if(ph===4){ctx.fillStyle='#101012';ctx.beginPath();ctx.arc(cx,cy,3+4*Math.abs(Math.sin(t*2)),0,TAU);ctx.fill()}}
  /* id 1..10: true = фон нарисован. Для 1 рисовать внутри мирового слоя шахты (после translate) */
  function draw(ctx,S,W,H,t,id){
   if(id===1)shaft(ctx,S,W,H,t);else if(id===2)tower(ctx,S,W,H,t);else if(id===3)mirror(ctx,S,W,H,t);else if(id===4)conveyor(ctx,S,W,H,t);else if(id===5)scales(ctx,S,W,H,t);else if(id===6)shelves(ctx,S,W,H,t);else if(id===7)ring(ctx,S,W,H,t);else if(id===8)ribbon(ctx,S,W,H,t);else if(id===9)frozen(ctx,S,W,H,t);else if(id===10)voidSeals(ctx,S,W,H,t);else return false;return true}

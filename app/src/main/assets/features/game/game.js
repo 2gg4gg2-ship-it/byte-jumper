@@ -15,6 +15,12 @@ const Game=(()=>{
  let sv=load();
  if(typeof GameSpark!=='undefined')GameSpark.form(sv.form);
  function fxDraw(ctx,W,H,t,col){const q=GameFlags.fxQuality(sv.mode,GameCore.perf.q);if(q>0)GameFX.draw(ctx,W,H,t,sv.end==='reboot'?0:sv.bosses|0,col.tx,q)}
+ /* глава 10, фаза «Ядро»: помехи на максимуме, кроме зоны ясности вокруг игрока (60% кадра по ширине и высоте) */
+ function arenaFx(ctx,W,H,t,col,S){
+  if(!(S.bid===10&&S.boss&&S.boss.phase===3))return fxDraw(ctx,W,H,t,col);
+  const q=GameFlags.fxQuality(sv.mode,GameCore.perf.q);if(!(q>0))return;
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.ellipse(S.p.x,S.p.y+E.PH/2,W*.3,H*.3,0,0,6.2832);ctx.clip('evenodd');
+  GameFX.draw(ctx,W,H,t,10,col.tx,q);ctx.restore()}
 function load(){let raw={};try{raw=JSON.parse(GameCore.store.read(KEY)||'{}')}catch(e){}return GameFlags.migrate(raw)}
  function save(){GameCore.store.write(KEY,JSON.stringify(sv))}
  /* ---------- звук: короткие сигналы, создаются по первому нажатию ---------- */
@@ -135,7 +141,7 @@ function levels(b){
   const lvOpt={Lv,mode,get col(){return col},font:null,fx:()=>fxDraw(ctx,S.W,S.H,S.t,col)};
   cur._S=()=>S;
   function reset(){
-   closeOv();cs();const z=size();GameCore.settle();stillN=0;S=mode==='boss'?GameArena.create({W:z.W,H:z.H,id:Lv/10,seed:(Date.now()&0xffff)||7,bytes:sv.b}):E.create({mode,L:Lv,W:z.W,H:z.H,seed:dayRun?dayRun.seed:undefined});S.ab={double:GameAbilities.opened(sv.bosses).includes('double'),fall:GameAbilities.opened(sv.bosses).includes('fall')};ax=0;frz=false;stk=null;acc=0;last=0;ended=false;paused=false;down=false;press=false;hint=3;
+   closeOv();cs();const z=size();GameCore.settle();stillN=0;S=mode==='boss'?GameArena.create({W:z.W,H:z.H,id:Lv/10,seed:(Date.now()&0xffff)||7,bytes:sv.b,kf:sv.kf}):E.create({mode,L:Lv,W:z.W,H:z.H,seed:dayRun?dayRun.seed:undefined});S.ab={double:GameAbilities.opened(sv.bosses).includes('double'),fall:GameAbilities.opened(sv.bosses).includes('fall')};ax=0;frz=false;stk=null;acc=0;last=0;ended=false;paused=false;down=false;press=false;hint=3;
    if(mode==='boss'&&!introOn){introOn=true;paused=true;intro()}
    if(mode==='level'&&!introLv){introLv=true;paused=true;lvIntro()}else if(mode==='level')GameMusic.restart(0);
    if(!raf)raf=requestAnimationFrame(loop)}
@@ -165,7 +171,7 @@ function levels(b){
   function dieFx(){VFX.dieUntil=performance.now()+200;VFX.trail=[];for(let i=0;i<14;i++){const a=Math.random()*Math.PI*2,v=60+Math.random()*120;VFX.dust.push({x:S.px,y:S.p.y+12,vx:Math.cos(a)*v,vy:Math.sin(a)*v,born:performance.now()})}setTimeout(()=>{if(!gone)reset()},200)}
   function finish(){
    ended=true;const win=S.over==='win',stars=E.stars(S);const lk0=GameFlags.unlocked(sv);
-   sv.b+=S.bytes;
+   sv.b+=S.bytes;if(mode==='boss')GameFlags.kfAdd(sv,S.fear);
    if(mode==='level'&&win){sv.u=Math.max(sv.u,Math.min(100,Lv+1));sv.st[Lv]=Math.max(sv.st[Lv]|0,stars)}
    if(mode==='boss'&&win){sv.boss=true;sv.bosses=Math.max(sv.bosses|0,Lv/10);sv.u=Math.max(sv.u,Math.min(100,Lv+1))}
    if(mode==='level'&&win&&S.found&&!sv.lfs.includes(Lv)){sv.lfs.push(Lv);sv.lf=sv.lfs.length}
@@ -264,7 +270,8 @@ function levels(b){
    if(S.bid===3){S.sbytes.forEach(b=>{ctx.save();ctx.translate(b.x,b.y+Math.sin(t*4+b.x)*2);ctx.globalAlpha=b.t<1.5&&Math.sin(t*20)>0?.4:1;GameArt.glowDot(ctx,0,0,18,'#f1f2f4',.6);ctx.fillStyle='#f1f2f4';ctx.fillRect(-6,-6,12,12);ctx.fillStyle='#0a0a0c';ctx.fillRect(-2,-2,4,4);ctx.restore()});
     if(S.pulseT>0){const k=1-S.pulseT/.6;ctx.strokeStyle='rgba(255,255,255,'+(1-k).toFixed(2)+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(B.x,B.y,20+k*140,0,6.2832);ctx.stroke()}
     if(B.phase===3&&Math.sin(t*23)>.9){ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(0,0,W,H)}}
-   if(S.seq&&S.dark){S.seq.n.forEach((d,i)=>{const lit=S.seq.lit===i;ctx.fillStyle=lit?'#fff':'#2c2d30';ctx.globalAlpha=lit?1:.7;ctx.fillRect(d.x-8,d.y-8,16,16);ctx.globalAlpha=1})}
+   if(S.seq&&(S.dark||(S.bid===9&&B.phase===3))){S.seq.n.forEach((d,i)=>{const lit=S.seq.lit===i;ctx.fillStyle=lit?'#fff':'#2c2d30';ctx.globalAlpha=lit?1:.7;ctx.fillRect(d.x-8,d.y-8,16,16);ctx.globalAlpha=1;if(S.bid===9){ctx.fillStyle=lit?'#0a0a0c':'#f1f2f4';ctx.font='700 10px monospace';ctx.textAlign='center';ctx.fillText(String(i+1),d.x,d.y+4)}});
+    if(S.bid===9){/* Стоп-код: подсказка наверху — порядок цифр для прыжка */ctx.fillStyle='rgba(8,8,10,.8)';ctx.fillRect(W/2-90,H*.42-14,180,22);ctx.fillStyle='#f1f2f4';ctx.font='600 11px monospace';ctx.textAlign='center';ctx.fillText('КОД: '+S.seq.ord.map(i=>i+1).join(' → '),W/2,H*.42+1)}}
    /* игрок */
    {const p=S.p,bl=p.inv>0&&Math.floor(t*14)%2;if(!bl||GameSpark.ready()){ctx.save();if(bl)ctx.globalAlpha=.45;ctx.translate(p.x,p.y+E.PH/2);ctx.rotate(S.flip>0?Math.PI:0);GameFX.squash(ctx,VFX);
     if(!GameSpark.draw(ctx,S,t,'arena',E)){ctx.fillStyle=col.tx;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-12,-12,24,24,7);else ctx.rect(-12,-12,24,24);ctx.fill();
@@ -277,9 +284,9 @@ function levels(b){
     ctx.textAlign='left';ctx.fillStyle=col.tx2;ctx.font='600 10px '+col.font;ctx.fillText('заряд '+(S.chg%5)+'/5',14,184)}
    if(S.fz){const z=S.fz;ctx.textAlign='center';ctx.fillStyle=col.tx;ctx.font='700 24px '+col.font;ctx.globalAlpha=z.st==='warn'&&Math.sin(t*30)>0?.4:1;ctx.fillText('ЗАМРИ',W/2,H*.32);ctx.globalAlpha=1;ctx.fillStyle=col.line;ctx.fillRect(W/2-60,H*.32+10,120,6);ctx.fillStyle=z.st==='on'?'#f1f2f4':col.err;ctx.fillRect(W/2-60,H*.32+10,120*(z.st==='on'?1-z.t/1.5:0),6)}
    if(S.fh){ctx.textAlign='left';ctx.fillStyle='#d9dce0';ctx.font='italic 700 14px serif';ctx.fillText('♥ ♥ ♥',W-70,44);ctx.fillStyle=col.s2;ctx.fillRect(W/2-45,H-112,90,26);ctx.strokeStyle=col.tx2;ctx.lineWidth=1;ctx.strokeRect(W/2-45,H-112,90,26);ctx.fillStyle=col.tx;ctx.textAlign='center';ctx.font='italic 600 12px serif';ctx.fillText('Разрешить',W/2,H-95)}
-   if([6,8,9,10].includes(S.bid))GameArt.rejectBtn(ctx,W-62,H-150,S.wins.some(w=>w.d<=0)||S.fz,S.fz||S.bid===9?'Замри':'Отклонить',col.font);
+   if([6,8,9,10].includes(S.bid)&&!(S.bid===9&&B.phase!==2))GameArt.rejectBtn(ctx,W-62,H-150,S.wins.some(w=>w.d<=0)||S.fz,S.fz||S.bid===9?'Замри':'Отклонить',col.font);
    GameArt.joy(ctx,stk?stk.ox:62,stk?stk.oy:H-62,ax,!!stk);GameArt.jump(ctx,W-62,H-62,down);
-   fxDraw(ctx,W,H,S.t,col)}
+   arenaFx(ctx,W,H,S.t,col,S)}
   function draw(){
    if(S.arena)return drawArena();
    if(S.lv){lvOpt.vfx=VFX;lvOpt.lfs=sv.lfs||[];lvOpt.dpr=dpr;lvOpt.sc=sc;lvOpt.look=GameFlags.lookFilter(sv);lvOpt.kick=typeof GameMusic!=='undefined'&&GameMusic.beatKick?GameMusic.beatKick():0;lvOpt.ghost=mode==='level'&&sv.gh&&sv.gh[Lv]!=null?sv.gh[Lv]:null;const r=GameLevelView.draw(ctx,S,lvOpt);const fa=Math.max(0,1-(performance.now()-flashAt)/250);if(fa>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.3*fa;ctx.fillStyle='#ffffff';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore()}return r}

@@ -15,6 +15,10 @@ const GameFlags=(()=>{
   if(MODES.includes(j.mode))return j.mode;
   return(j.gl===false||j.gl===0)?'off':'full';
  }
+ /* статистика ударов Кернела: сколько раз игрок получил удар от паттерна 1–9 за все бои (только целые 1–9, не больше 9999) */
+ function kfOf(raw){const o={};if(!isObj(raw))return o;for(let k=1;k<=9;k++){const v=raw[k];if(typeof v==='number'&&isFinite(v)&&v>0)o[k]=Math.min(9999,Math.floor(v))}return o}
+ /* добавляет счётчики боя к сохранённой статистике; пустой бой ничего не меняет */
+ function kfAdd(sv,fear){const o=kfOf(sv.kf);for(let k=1;k<=9;k++){const n=Math.floor((fear&&fear[k])|0);if(n>0)o[k]=Math.min(9999,(o[k]|0)+n)}sv.kf=o;return o}
  function migrate(raw){
   const j=isObj(raw)?raw:{};
   const out=Object.assign({},j);                 /* неизвестные поля сохраняем */
@@ -37,6 +41,7 @@ const GameFlags=(()=>{
   out.tr=j.tr|0;
   out.form=Math.max(0,Math.min(3,j.form|0));
   out.fl=fl;
+  out.kf=kfOf(j.kf);
   out.abSpent=Array.isArray(j.abSpent)?[...new Set(j.abSpent.filter(x=>typeof x==='string'))]:[];
   return out;
  }
@@ -58,6 +63,6 @@ const GameFlags=(()=>{
  function nextMode(m){const i=MODES.indexOf(m);return MODES[(i<0?0:i+1)%MODES.length]}
  /* качество эффектов помех: полные — как есть, мягкие — 35 %, выкл — 0 (не рисовать) */
  function fxQuality(mode,q){return mode==='off'?0:mode==='soft'?q*.35:q}
- return{VERSION,MODES,MODE_LABEL,CHOICES,FIXABLE_MIN,migrate,choose,fixable,LOOKS,unlocked,look,lookFilter,lookName,nextLook,nextMode,
+ return{VERSION,MODES,MODE_LABEL,CHOICES,FIXABLE_MIN,migrate,kfOf,kfAdd,choose,fixable,LOOKS,unlocked,look,lookFilter,lookName,nextLook,nextMode,
   modeLabel:m=>MODE_LABEL[m]||MODE_LABEL.full,fxQuality};
 })();

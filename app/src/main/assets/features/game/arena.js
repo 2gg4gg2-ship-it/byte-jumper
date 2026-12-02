@@ -3,17 +3,24 @@
    ИИ босса (aim/habits): целится с упреждением и ошибкой, давит там, где игрок проводит больше времени, и ослабляет прицел после двух ударов подряд. */
 const GameArena=(()=>{
  const E=GameEngine,SPD=170,KEYHP=100/9;
+/* карты арен 7–10 (0.20.9): [доля W от левого края, высота над полом px, доля W ширины]. Индексы: 0–1 полы (flip и падение),
+   2–4 верхние (цифры Стоп-кода и Тени, Кернел: 4 — мост Ноля). Досягаемость: подъём до 100 px только полным прыжком, зазор до 70 px */
+const MAPS={
+ 7:[[0,0,.44],[.54,40,.46],[.04,100,.26],[.7,140,.26],[.36,200,.24]],
+ 8:[[0,0,.6],[.66,-12,.34],[.46,84,.3],[.02,150,.32],[.4,210,.28]],
+ 9:[[0,0,.44],[.56,0,.44],[.03,96,.26],[.37,96,.26],[.71,96,.26]],
+ 10:[[0,0,.42],[.58,0,.42],[.06,100,.14],[.8,100,.14],[.3,180,.24]]};
  function layout(S){
   if(S.b12){GameBoss12.layout(S,S.W,S.H);return}
   const W=S.W,H=S.H,gy=H*.84;S.gy=gy;
-  const P=[[0,gy,W*.44],[W*.56,gy,W*.44],[14,gy-100,W*.3],[W-14-W*.3,gy-100,W*.3],[W*.5-W*.17,gy-200,W*.34]];
+  const M=MAPS[S.bid],P=M?M.map(q=>[q[0]*W,gy-q[1],q[2]*W]):[[0,gy,W*.44],[W*.56,gy,W*.44],[14,gy-100,W*.3],[W-14-W*.3,gy-100,W*.3],[W*.5-W*.17,gy-200,W*.34]];
   if(!S.pl)S.pl=P.map(()=>({st:'ok',t:0}));
   P.forEach((q,i)=>{const o=S.pl[i];o.x=q[0];o.bx=q[0];o.y=q[1];o.w=q[2];o.floor=i<2})}
  function create(o){
   if(o.id===1||o.id===2)return GameBoss12.create(o);
   const S={bid:o.id||1,arena:true,mode:'boss',W:o.W,H:o.H,rnd:mul(o.seed||7),t:0,over:null,ev:[],score:0,bytes:0,combo:0,hearts:3,maxHearts:3,lost:0,
    boss:{hp:100,max:100,phase:1,x:o.W/2,y:64,conf:0},p:{x:o.W*.22,y:0,vx:0,vy:0,on:false,hold:0,buf:0,coy:0,inv:0},
-   tel:[],sh:[],key:null,kt:3,atk:2,aN:0,fallT:8,hab:[0,0,0],idle:0,fair:0,hits:[],pl:null,tok:100,slow:0,wb:0,walls:[],free:[],fk:5,wins:[],chg:0,rj:[],las:null,flip:0,fw:0,fT:10,dark:false,seq:null,hs:[],sd:null,sdA:false,rt:{},cell:-1,trapT:0,fear:{},lastK:0,mm:[],memc:0,fz:null,fzQ:0,fzK:1,fzG:0,fzS:0,fh:false,gh:[],rem:0,p4:0,t3:0,ck:0,tb:o.bytes|0};
+   tel:[],sh:[],key:null,kt:3,atk:2,aN:0,fallT:8,hab:[0,0,0],idle:0,fair:0,hits:[],pl:null,tok:100,slow:0,wb:0,walls:[],free:[],fk:5,wins:[],chg:0,rj:[],las:null,flip:0,fw:0,fT:10,dark:false,seq:null,hs:[],sd:null,sdA:false,rt:{},cell:-1,trapT:0,fear:{},kf0:o.kf||{},lastK:0,mm:[],memc:0,fz:null,fzQ:0,fzK:1,fzG:0,fzS:0,fh:false,gh:[],rem:0,p4:0,t3:0,ck:0,tb:o.bytes|0};
   layout(S);const p=S.p;p.y=S.gy-E.PH;p.on=true;
   /* Stale: инвалидация, свежие байты, привычки игрока, пульс, копия */
   S.sb=0;S.sbytes=[];S.sbT=2;S.pt=[0,0,0,0,0];S.pulseT=0;S.invW=0;S.nxt=[];S.inval=8+S.rnd()*2;
@@ -107,15 +114,23 @@ function kit3(S){
  /* --- глава 9: Страж Тишины: осколки, серии «Замри» (длина растёт после успеха), фальшивый HUD --- */
  function kit9(S){const f=S.boss.phase;S.aN++;
   S.tel.push({x:aim(S,1),t:1.1,k:'big'});
-  if(f>=2&&!S.fz&&S.fzQ<=0)S.fzQ=S.fzK;
+  if(S.bid===9&&f===3)S.fzQ=0;if(((S.bid===9&&f===2)||S.bid===10)&&!S.fz&&S.fzQ<=0)S.fzQ=S.fzK;
   if(f===3)S.tel.push({x:S.boss.x,t:.6,k:'fan'});
   S.atk=f===1?2.2:f===2?3.2:2.8}
  /* --- глава 10: Кернел: Память (призраки), Терминал (окна и исчезающие платформы), Ядро (паттерны 1–9 по 8 с), Ноль (мост) --- */
  function kit10(S){const f=S.boss.phase,rows=[S.gy,S.gy-100,S.gy-200];S.aN++;
   if(f===4){S.atk=9;return}
   if(f===1){for(let i=0;i<1+(S.aN%2);i++){if(S.gh.length+S.tel.filter(a=>a.k==='gh').length>=4)break;S.tel.push({x:S.rnd()<.5?0:S.W,y:rows[Math.floor(S.rnd()*3)]-14,t:.8,k:'gh'})}S.atk=2.4;return}
-  if(f===2){kit6(S);S.atk=3;return}
-  if(!S.t3)S.t3=S.t;const k=1+Math.floor((S.t-S.t3)/8)%9;S.ck=k;KITS[k](S)}
+  if(f===2){S.lastK=6;kit6(S);S.atk=3;return}
+  if(!S.t3)S.t3=S.t;if(!S.kOrd)S.kOrd=kitOrder(S);const k=S.kOrd[Math.floor((S.t-S.t3)/8)%9];S.ck=k;S.lastK=k;KITS[k](S);S.atk=Math.min(S.atk,8-(S.t-S.t3)%8+.01)}
+ /* Статистика Кернела и порядок ядра: паттерны 1–9 идут от самых частых ударов игрока (за все бои) к редким */
+ function kitOrder(S){const sc=k=>((S.kf0||{})[k]|0)+((S.fear||{})[k]|0);return[1,2,3,4,5,6,7,8,9].sort((a,b)=>sc(b)-sc(a)||a-b)}
+ /* Стоп-код (Тень, фаза «Тьма»; Страж Тишины, фаза «Стоп-код»): три цифры-платформы зажигаются по очереди; коснуться их нужно в порядке кода. Три верных подряд = удар по боссу. Затемнение только у Тени */
+ function digitSeq(S,p,PH){
+  if(S.bid===7)S.dark=true;if(!S.seq)newSeq(S);const sq=S.seq,ph=S.t%4.2,sl=Math.floor(ph/1.4);sq.lit=ph-sl*1.4<1?sq.ord[sl]:-1;
+  sq.n.forEach((d,i)=>{const q=S.pl[i+2];d.x=q.x+q.w/2;d.y=q.y-14});
+  let tc=-1;sq.n.forEach((d,i)=>{if(Math.abs(d.x-p.x)<16&&Math.abs(d.y-(p.y+PH/2))<24)tc=i});
+  if(tc<0)sq.last=-1;else if(tc!==sq.last){sq.last=tc;if(tc===sq.ord[sq.got]){sq.got++;S.ev.push('byte');if(sq.got>=3){dmg(S);newSeq(S)}}else{sq.got=0;S.ev.push('warn')}}}
  const KITS={1:kit1,2:kit2,3:kit3,4:kit4,5:kit5,6:kit6,7:kit7,8:kit8,9:kit9,10:kit10};
  function attack(S){const k=KITS[S.bid]||kit1;k(S)}
  function dropPlat(S){
@@ -212,10 +227,9 @@ function step(S,dt,inp){
     if(S.sdA)for(const q of[g,S.hs[5]])if(Math.abs(q.x-p.x)<PW&&Math.abs(q.y-p.y)<PH){hit(S);break}}else{S.sd=null;S.sdA=false}
    const cell=Math.floor(p.x/60)*3+band(S,p.y+PH);
    if(cell!==S.cell){S.cell=cell;S.rt[cell]=(S.rt[cell]||0)+1;if(S.rt[cell]>=3&&S.trapT<=0&&!(S.flip>0||S.fw>0)){S.rt={};S.trapT=6;S.tel.push({x:clamp(p.x,16,W-16),t:1,k:'big'})}}
-   if(B.phase===3){S.dark=true;if(!S.seq)newSeq(S);const sq=S.seq,ph=S.t%4.2,sl=Math.floor(ph/1.4);sq.lit=ph-sl*1.4<1?sq.ord[sl]:-1;
-    sq.n.forEach((d,i)=>{const q=S.pl[i+2];d.x=q.x+q.w/2;d.y=q.y-14});
-    let tc=-1;sq.n.forEach((d,i)=>{if(Math.abs(d.x-p.x)<16&&Math.abs(d.y-(p.y+PH/2))<24)tc=i});
-    if(tc<0)sq.last=-1;else if(tc!==sq.last){sq.last=tc;if(tc===sq.ord[sq.got]){sq.got++;S.ev.push('byte');if(sq.got>=3){dmg(S);newSeq(S)}}else{sq.got=0;S.ev.push('warn')}}}}
+   if(B.phase===3)digitSeq(S,p,PH)}
+  /* Страж Тишины, фаза 3 «Стоп-код»: прыжки по цифрам-платформам в порядке кода (код написан наверху) */
+  if(S.bid===9&&B.phase===3)digitSeq(S,p,PH);
   /* «Замри» (Страж Тишины и Ядро Кернела): удерживать кнопку 1,5 с после предупреждения 0,8 с */
   if(S.bid===9)S.fh=B.phase>=2&&(S.t%8)<3;
   if(S.fz){const z=S.fz;z.t-=dt;
@@ -255,4 +269,4 @@ function step(S,dt,inp){
   /* ключ на самой высокой платформе (в фазе «растерянности» на средней) */
   if(S.bid===3){}else if(S.flip>0){}else if(S.key){S.key.t-=dt;if(S.key.t<=0)S.key=null;else if(Math.abs(S.key.x-p.x)<16&&Math.abs(S.key.y-(p.y+PH/2))<24){if(S.bid===4&&!S.key.dl){const q=S.pl[4];S.key={x:q.x+q.w/2,y:q.y-20,t:1e9,dl:1,q:4};S.ev.push('byte');return}S.key=null;if(dmg(S))return;S.kt=B.phase===1?7:B.phase===2?6:5}}
   else{S.kt-=dt;if(S.kt<=0&&!S.p4){const qi=S.bid===4?[0,1,2,3][Math.floor(S.rnd()*4)]:B.conf?(S.rnd()<.5?2:3):4,q=S.pl[qi];S.key={x:q.x+q.w*(.25+S.rnd()*.5),y:q.y-20,t:6,q:qi}}}}
- return{create,step,layout,reject:S=>{if(S&&S.b12)return;reject(S)},SPD}})();
+ return{create,step,layout,kitOrder,reject:S=>{if(S&&S.b12)return;reject(S)},SPD}})();
