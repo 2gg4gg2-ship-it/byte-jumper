@@ -3,11 +3,13 @@
 const B=require('./bot.js');const GE=B.GE,GL=B.GL;const DT=1/60;
 let ok=0,bad=0;const c=(n,v)=>{if(v){ok++;console.log('ok  '+n)}else{bad++;console.log('FAIL '+n)}};
 const PUK=['patch','debug','compile','ping'];
-/* 1. каждый ручной уровень получает два баффа, ни одного щита и магнита */
-for(const L of [1,2,3,4,5,6,7,8,9,11,21,31,41,51,53,59]){
+/* 1. каждый ручной уровень получает два баффа; щит и магнит — только с 40 по 59 (два щита и два магнита) */
+for(const L of [1,2,3,4,5,6,7,8,9,11,21,31,39,41,51,53,59]){
  const S=GE.create({mode:'level',L,seed:1,W:360,H:640});
  const pu=S.items.filter(i=>PUK.includes(i.t));
- c('уровень '+L+': баффов '+pu.length+' (два), щитов и магнитов нет',pu.length===2&&!S.items.some(i=>i.t==='shield'||i.t==='magnet'));
+ const sh=S.items.filter(i=>i.t==='shield').length,mg=S.items.filter(i=>i.t==='magnet').length;
+ const want=L>=40&&L<=59?[2,2]:[0,0];
+ c('уровень '+L+': баффов '+pu.length+' (два), щитов '+sh+', магнитов '+mg,pu.length===2&&sh===want[0]&&mg===want[1]);
 }
 /* мини-уровень: пустой, только то, что ставит тест */
 function flat(){const S=GE.create({mode:'level',L:53,seed:1,W:360,H:640});S.items=[];S.plats=[];S.pits=[];return S}

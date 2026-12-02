@@ -70,7 +70,7 @@ const GameBoss12=(()=>{
   S.pl.forEach(q=>{if(q.amp!=null){const nx=q.bx+Math.sin(S.t*.8+q.ph)*q.amp;q.dx=nx-q.x;q.x=nx}});
   if(p.on&&p.stand&&p.stand.amp!=null)p.x+=p.stand.dx||0;
   p.vx=(inp.ax||0)*SPD;p.x=clamp(p.x+p.vx*dt,PW/2,S.W-PW/2);
-  if(inp.pressed)p.buf=.12;p.coy=p.on?.08:p.coy-dt;p.buf-=dt;
+  if(inp.pressed)p.buf=E.JUMP_BUF;p.coy=p.on?E.COYOTE:p.coy-dt;p.buf-=dt;
   if(p.buf>0&&p.coy>0){p.vy=-E.JV;p.on=false;p.stand=null;p.coy=0;p.buf=0;p.hold=E.HMAX;S.ev.push('jump')}
   else if(p.buf>0&&S.ab&&S.ab.double&&!p.on&&!p.dj){p.vy=-E.JV*.9;p.dj=1;p.buf=0;S.ev.push('jump')}
   let g=E.G;if(inp.down&&p.vy<0&&p.hold>0){g=E.G*E.gMul(p.hold);p.hold-=dt}else if(!inp.down)p.hold=0;

@@ -123,7 +123,8 @@ function levels(b){
   const pb=mk('button','gm-pb');pb.type='button';pb.setAttribute('aria-label',T('Пауза'));pb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>';
   wrap.append(cv,pb);b.append(wrap);if(cur)cur.classList.add('gm-fs');
   const ctx=cv.getContext('2d');
-  let stillN=0,ax=0,frz=false,stk=null,introOn=false,introLv=false,S=null,raf=0,last=0,acc=0,slowUntil=0,slowF=.4,flashAt=-1e9,down=false,press=false,paused=false,ended=false,sc=1,dpr=1,col={},ov=null,gone=false,hint=3,hitUntil=0,VFX={sqKind:'',sqAt:-1e9,dust:[],trail:[],dieUntil:0};
+  const ctl=GameControls.create();
+  let stillN=0,ax=0,frz=false,stk=null,introOn=false,introLv=false,S=null,raf=0,last=0,acc=0,slowUntil=0,slowF=.4,flashAt=-1e9,down=false,paused=false,ended=false,sc=1,dpr=1,col={},ov=null,gone=false,hint=3,hitUntil=0,VFX={sqKind:'',sqAt:-1e9,dust:[],trail:[],dieUntil:0};
   const cs=()=>{const s=getComputedStyle(cur||document.documentElement);const g=n=>s.getPropertyValue(n).trim();col={bg:g('--bg')||'#0B0B0C',s1:g('--s1')||'#131315',s2:g('--s2')||'#1C1C1F',line:g('--line')||'#2B2B2F',tx:g('--tx')||'#EDEDEF',tx2:g('--tx2')||'#9A9AA2',err:g('--err')||'#e0262b'};col.font=getComputedStyle(document.body).fontFamily||'sans-serif'};
   function size(){
    const r=wrap.getBoundingClientRect(),w=Math.max(200,r.width),h=Math.max(200,r.height);
@@ -205,9 +206,11 @@ function levels(b){
    raf=0;if(gone)return;
    if(!last)last=ts;const raw=ts-last;let dt=Math.min(raw/1000,.05);GameCore.frame(raw||16.7);if(!paused&&!ended&&GameCore.tick(raw)){size();stillN=0}last=ts;
    if(GameCore.fatal()){paused=true;raf=0;overlay(T('Сбой'),[T('Игра остановлена из-за ошибки. Прогресс сохранён.')],[btn(T('В меню'),()=>{GameCore.resetErrors();stop();menu(b)},'pri')]);return}
+   if(paused||ended)ctl.cancel();
+   down=ctl.held();
    if(!paused&&!ended){GameCore.guard(()=>{
     acc+=dt*(performance.now()<slowUntil?slowF:1);if(performance.now()<hitUntil)acc=0;/* хитстоп: симуляция стоит, картинка идёт */let n=0;
-    while(acc>=1/60&&n<6){if(S.arena)GameArena.step(S,1/60,{ax,down,pressed:press,frz});else E.step(S,1/60,{down,pressed:press});press=false;acc-=1/60;n++;
+    while(acc>=1/60&&n<6){const fr=ctl.take();if(S.arena)GameArena.step(S,1/60,{ax,down:fr.down,pressed:fr.pressed,frz});else E.step(S,1/60,{down:fr.down,pressed:fr.pressed});acc-=1/60;n++;
      for(const e of S.ev){if(e==='found'){slowUntil=performance.now()+200;slowF=.4;flashAt=performance.now();hitUntil=performance.now()+50}if(e==='near'){slowUntil=performance.now()+110;slowF=.6}if(e==='fix'||e==='hit')hitUntil=performance.now()+(e==='fix'?70:50);if(e==='jump'){VFX.sqKind='jump';VFX.sqAt=performance.now()}if(e==='land'&&!S.arena){VFX.sqKind='land';VFX.sqAt=performance.now();const up=!!(S.p.flip||S.flip>0);for(let i=0;i<7;i++)VFX.dust.push({x:S.px+(Math.random()*2-1)*18,y:up?S.p.y:S.p.y+24,vx:(i%2?1:-1)*(20+Math.random()*40),vy:(up?1:-1)*(20+Math.random()*50),born:performance.now()})}if(SFX[e])SFX[e]();if(VIB[e])buzz(VIB[e]);if(e==='hit'||e==='die')buzz(e==='die'?60:30)}S.ev.length=0;
      if(S.over){finish();break}}
     if(hint>0)hint-=dt});}
@@ -346,32 +349,34 @@ function levels(b){
    overlay(T('Выйти из игры?'),[T('Текущий уровень не засчитается.')],[btn(T('Да'),exitApp,'pri'),btn(T('Нет'),()=>{closeOv();pause(false)})])}
   function exitApp(){try{if(window.Android&&typeof window.Android.exit==='function'){window.Android.exit();return}}catch(x){}stop();cur._inPlay=false;menu(b)}
   const xHit=q=>{if(!S)return false;const lw=S.maxHearts>0?112:84,B=GameChapterHud.XBTN,X=8+lw-B.dx,Y=8+B.dy;return q.x>=X-5&&q.x<=X+B.w+5&&q.y>=Y-5&&q.y<=Y+B.h+5};
-  let gx=null,lastSw=-1e9;
-  const gestDown=e=>{gx={x:e.clientX,t:performance.now()}};
-  const gestUp=e=>{if(!gx)return;const dx=Math.abs(e.clientX-gx.x),dt=performance.now()-gx.t,W=cv.getBoundingClientRect().width;gx=null;
-   if(dt>900||!W)return;
-   if(dx>=W*.8){askExit();return}
-   if(dx>=W*.35){const now=performance.now();if(now-lastSw<=1500){lastSw=-1e9;askExit()}else lastSw=now}};
-  const pd=e=>{if(paused||ended)return;e.preventDefault();if(xHit(lp(e))){askExit();return}gestDown(e);SFX.tap();down=true;press=true;if(sv.snd&&!ac)beep(1,.001,'sine',.0001)};
-  const pu=e=>{down=false;if(e&&e.clientX!=null)gestUp(e)};
+  let lastSw=-1e9;const gest={};
+  const gestDown=e=>{gest[e.pointerId]={x:e.clientX,y:e.clientY,t:performance.now()}};
+  const gestUp=e=>{const g=gest[e.pointerId];delete gest[e.pointerId];if(!g)return;const r=GameControls.swipe(e.clientX-g.x,e.clientY-g.y,performance.now()-g.t,cv.getBoundingClientRect().width);
+   if(r===2){askExit();return}
+   if(r===1){const now=performance.now();if(now-lastSw<=1500){lastSw=-1e9;askExit()}else lastSw=now}};
+  const pd=e=>{if(paused||ended)return;e.preventDefault();if(xHit(lp(e))){askExit();return}gestDown(e);try{cv.setPointerCapture(e.pointerId)}catch(x){}SFX.tap();ctl.down('p:'+e.pointerId);if(sv.snd&&!ac)beep(1,.001,'sine',.0001)};
+  const pu=e=>{ctl.up('p:'+e.pointerId);gestUp(e)};
+  const puc=e=>{ctl.up('p:'+e.pointerId);delete gest[e.pointerId]};
   /* бой с боссом: джойстик слева (лево/право), прыжок справа; несколько пальцев сразу */
   const ptr={};
   const lp=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/sc,y:(e.clientY-r.top)/sc,w:r.width/sc}};
   const pdA=e=>{if(paused||ended)return;SFX.tap();e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}const q=lp(e);
-   if(q.x<q.w/2){ptr[e.pointerId]='s';stk={ox:q.x,oy:q.y,id:e.pointerId}}else if([6,8,9,10].includes(S.bid)&&Math.hypot(q.x-(S.W-62),q.y-(S.H-150))<40){ptr[e.pointerId]='r';GameArena.reject(S);frz=true}else{ptr[e.pointerId]='j';down=true;press=true}
+   if(q.x<q.w/2){ptr[e.pointerId]='s';stk={ox:q.x,oy:q.y,id:e.pointerId}}else if([6,8,9,10].includes(S.bid)&&Math.hypot(q.x-(S.W-62),q.y-(S.H-150))<40){ptr[e.pointerId]='r';GameArena.reject(S);frz=true}else{ptr[e.pointerId]='j';ctl.down('p:'+e.pointerId)}
    if(sv.snd&&!ac)beep(1,.001,'sine',.0001)};
   const pmA=e=>{if(ptr[e.pointerId]!=='s'||!stk)return;const q=lp(e);ax=Math.max(-1,Math.min(1,(q.x-stk.ox)/28));if(Math.abs(ax)<.25)ax=0};
-  const puA=e=>{const k=ptr[e.pointerId];if(!k)return;delete ptr[e.pointerId];if(k==='s'){ax=0;stk=null}else if(k==='j')down=false;else if(k==='r')frz=false};
-  if(mode==='boss'){cv.addEventListener('pointerdown',pdA);cv.addEventListener('pointermove',pmA);cv.addEventListener('pointerup',puA);cv.addEventListener('pointercancel',puA)}
-  else{cv.addEventListener('pointerdown',pd);cv.addEventListener('pointerup',pu);cv.addEventListener('pointercancel',pu);cv.addEventListener('pointerleave',pu)}
+  const puA=e=>{const k=ptr[e.pointerId];if(!k)return;delete ptr[e.pointerId];if(k==='s'){ax=0;stk=null}else if(k==='j')ctl.up('p:'+e.pointerId);else if(k==='r')frz=false};
+  if(mode==='boss'){cv.addEventListener('pointerdown',pdA);cv.addEventListener('pointermove',pmA);cv.addEventListener('pointerup',puA);cv.addEventListener('pointercancel',puA);cv.addEventListener('lostpointercapture',puA)}
+  else{cv.addEventListener('pointerdown',pd);cv.addEventListener('pointerup',pu);cv.addEventListener('pointercancel',puc);cv.addEventListener('lostpointercapture',puc)}
+  cv.addEventListener('contextmenu',e=>e.preventDefault());/* долгое касание не открывает меню браузера и не отменяет удержание прыжка */
   pb.onclick=()=>pause(!paused);
   const kd=e=>{if(mode==='boss'&&e.code==='KeyR'&&S&&!paused&&!ended)GameArena.reject(S);if(e.code==='KeyF')frz=true;if(mode==='boss'){if(e.code==='ArrowLeft'||e.code==='KeyA')ax=-1;else if(e.code==='ArrowRight'||e.code==='KeyD')ax=1}
-   if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat&&!paused&&!ended){down=true;press=true}}else if(e.code==='Escape')pause(!paused)};
-  const ku=e=>{if(e.code==='KeyF')frz=false;if(e.code==='Space'||e.code==='ArrowUp')down=false;if(mode==='boss'&&(e.code==='ArrowLeft'||e.code==='ArrowRight'||e.code==='KeyA'||e.code==='KeyD'))ax=0};
+   if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat&&!paused&&!ended)ctl.down('k:'+e.code)}else if(e.code==='Escape')pause(!paused)};
+  const ku=e=>{if(e.code==='KeyF')frz=false;if(e.code==='Space'||e.code==='ArrowUp')ctl.up('k:'+e.code);if(mode==='boss'&&(e.code==='ArrowLeft'||e.code==='ArrowRight'||e.code==='KeyA'||e.code==='KeyD'))ax=0};
   const vis=()=>{if(document.hidden)pause(true)};
+  const blr=()=>ctl.cancel();
   const rs=()=>{if(S){size();if(!raf)raf=requestAnimationFrame(loop)}};
-  document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);document.addEventListener('visibilitychange',vis);window.addEventListener('resize',rs);
-  function stop(){if(cur)cur.classList.remove('gm-fs');GameMusic.lock(false);gone=true;cancelAnimationFrame(raf);raf=0;document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);document.removeEventListener('visibilitychange',vis);window.removeEventListener('resize',rs)}
+  document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);document.addEventListener('visibilitychange',vis);window.addEventListener('resize',rs);window.addEventListener('blur',blr);
+  function stop(){if(cur)cur.classList.remove('gm-fs');GameMusic.lock(false);gone=true;cancelAnimationFrame(raf);raf=0;document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);document.removeEventListener('visibilitychange',vis);window.removeEventListener('resize',rs);window.removeEventListener('blur',blr)}
   cur._stop=stop;cur._inPlay=true;
   requestAnimationFrame(()=>{if(!gone)reset()});
   return{stop}}

@@ -9,6 +9,8 @@
 const GameEngine=(()=>{
  /* Прыжок: тап ≈ 66 px (малый), удержание ≈ 124 px (большой) */
  const G=1900,JV=500,HG=.42,HMAX=.32,PX=80,PW=20,PH=24,FOOT=8,GY=.68;
+/* окна прыжка: JUMP_BUF — касание в воздухе держится столько и срабатывает при приземлении (0,12 с: при задержке ввода 2 кадра уровни 11–13 ещё проходятся; 0,06 с — нет); COYOTE — прыжок ещё возможен после схода с края. Одни и те же для уровней, боя и боссов */
+const JUMP_BUF=.12,COYOTE=.08;
  /* новые блоки: CEIL — низ потолка (для портала-инвертора), PADV — скорость батута (≈160 px вверх) */
  const CEIL=70,PADV=780;
  /* 0.18.6: мягкое падение (как в Red Ball 4): скорость падения не выше FALLV px/s. Тап (пик 66 px) не меняется, полный прыжок садится на ~18% мягче, время в воздухе +≈1% */
@@ -180,8 +182,8 @@ function chaseIt(S,it,dt,pw,px0,px1,py1){
   /* прыжок: буфер нажатия и «койот»: нажал чуть раньше или чуть позже края — всё равно прыгнет. Вес (уровень 19) делает прыжок ниже */
   const sg=p.flip?-1:1;
   const jv=JV*(1-S.wt)*(S.boost>0?1.18:1);
-  if(inp&&inp.pressed)p.buf=.12;
-  p.coy=p.on?.08:p.coy-dt;p.buf-=dt;
+  if(inp&&inp.pressed)p.buf=JUMP_BUF;
+  p.coy=p.on?COYOTE:p.coy-dt;p.buf-=dt;
   if(p.buf>0&&p.coy>0){p.vy=-jv*sg;p.on=false;p.stand=null;p.coy=0;p.buf=0;p.hold=HMAX;S.ev.push('jump');if(S.def&&S.def.echo)echoSpawn(S)}
   /* способности боссов (S.ab): двойной прыжок — один раз в воздухе */
   else if(p.buf>0&&S.ab&&S.ab.double&&!p.on&&!p.dj&&!p.zip&&p.cling<=0){p.vy=-jv*.9*sg;p.dj=1;p.buf=0;S.ev.push('jump')}
@@ -324,4 +326,4 @@ function chaseIt(S,it,dt,pw,px0,px1,py1){
   for(const it of S.items){if(it.t!=='bug'||it.dead||it.echo||it.decoy||it.h)continue;const R=spdAt(S,it.x)*AIR_TAP;out.push({k:'bug',x0:it.x-R/2,R,H:PEAK_TAP})}
   return out;
  }
- return{create,step,stars,mulOf,dist,target,prm,levelD,PX,PW,PH,GY,G,JV,HMAX,HG,gMul,solid,inPit,gateSt,hopE,CEIL,PADV,STOMP,PEAK_TAP,PEAK_FULL,pointers}})();
+ return{create,step,stars,mulOf,dist,target,prm,levelD,PX,PW,PH,GY,G,JV,HMAX,HG,gMul,solid,inPit,gateSt,hopE,CEIL,PADV,STOMP,PEAK_TAP,PEAK_FULL,pointers,JUMP_BUF,COYOTE}})();
