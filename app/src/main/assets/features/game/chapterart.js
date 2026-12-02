@@ -418,7 +418,7 @@ function dropBlock(c,th,x,by,t){
  const K=kit(th);c.save();
  c.fillStyle=cmetal(c,K,x-13,by-26,x+13,by);c.fillRect(x-13,by-26,26,22);
  c.fillStyle=K.acc;c.fillRect(x-13,by-26,26,2);
- c.fillStyle=K.hi;for(let i=0;i<4;i++){c.beginPath();c.moveTo(x-11+i*7,by-4);c.lineTo(x-7.5+i*7,by+3);c.lineTo(x-4+i*7,by-4);c.closePath();c.fill()}
+ c.fillStyle=K.hi;for(let i=0;i<4;i++){const x0=x-13+i*6.5;c.beginPath();c.moveTo(x0,by-4);c.lineTo(x0+3.25,by+3);c.lineTo(x0+6.5,by-4);c.closePath();c.fill()}
  c.strokeStyle=K.ink;c.lineWidth=1.2;c.strokeRect(x-12.5,by-25.5,25,25);
  c.restore();
 }

@@ -54,7 +54,7 @@ const GameMenu=(()=>{
   const r=mk('div','mn-top mn-in'),by=chip('diamond','0',c.T('Байтов'),'mn-by'),st=chip('star','0','','mn-st');
   st.n.after(mk('span','mn-of','/'+MAXST));by.n.textContent=fmt(c.sv.b|0);st.n.textContent=String(I.total);
   requestAnimationFrame(()=>{count(by.n,c.sv.b|0);count(st.n,I.total)});
-  r.append(ib('back',c.T('Назад'),'mn-back',c.back),by.c,st.c,ib('gear',c.T('Настройки'),'mn-gear',()=>settings(r.closest('.mn-root'),c)));return r}
+  r.append(by.c,st.c,ib('gear',c.T('Настройки'),'mn-gear',()=>settings(r.closest('.mn-root'),c)));return r}
 
  /* ---------- строка-журнал, название и Кенотаф ---------- */
  function hero(c){const h=mk('div','mn-hero mn-in');h.append(mk('div','mn-tag','[INFO] '+c.T('Сеть Кайрема · архив')),mk('h1','mn-title',c.T('Байт-прыгун')),mk('p','mn-tagline',c.T('Один тап — прыжок. Держи — прыгнешь выше.')));return h}
@@ -65,7 +65,7 @@ const GameMenu=(()=>{
   s.append(mk('i','bp-gr'),mk('i','bp-nd l'),mk('i','bp-nd r'),mk('i','bp-sh'));
   s.append(mk('div','bp-lbl','[NODE 0'+((c.sv.form|0)+1)+'] '+c.T(SHELL_NAME[c.sv.form|0]||SHELL_NAME[0])));
   /* 0.19.0: костёр Кенотафа и число жителей Реестра (спасённые Потеряшки) */
-  s.append(mk('i','mn-fire'),mk('div','mn-res',c.T('Жители')+': '+((c.sv.lfs||[]).length)));
+  s.append(mk('div','mn-res',c.T('Жители')+': '+((c.sv.lfs||[]).length)));
   if(typeof GameSpark==='undefined')return s;
   const cv=mk('canvas','mn-spark');cv.width=cv.height=256;cv.setAttribute('aria-hidden','true');
   const draw=()=>GameSpark.portrait(cv,c.sv.form|0);c.redraw=draw;GameSpark.whenReady(draw);
@@ -142,7 +142,6 @@ const GameMenu=(()=>{
   b.textContent='';
   const root=mk('div','mn-root'),bg=mk('div','mn-bg'),sc=mk('div','mn-scroll'),w=mk('div','mn-wrap'),I=info(c.sv),L=mk('div','mn-l'),R=mk('div','mn-r');
   bg.setAttribute('aria-hidden','true');bg.append(...background());
-  root.style.setProperty('--ac',((typeof GameChapter!=='undefined'&&GameChapter.PAL[I.ch-1])||{acc:'#DCEBF8'}).acc);
   L.append(hero(c),stage(c),diag(c,I));
   R.append(mk('div','mn-run','[RUN] 0x'+I.nx.toString(16).toUpperCase().padStart(2,'0')+' · запуск процесса'),playBtn(c,I),grid(c),mk('div','mn-foot',footText(c)));
   w.append(top(c,I),L,R);sc.append(w);root.append(bg,sc);b.append(root);

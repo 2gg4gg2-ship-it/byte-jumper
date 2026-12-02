@@ -70,7 +70,7 @@ function enter(b){b.classList.remove('gm-enter');void b.offsetWidth;b.classList.
   const top=mk('div','gm-lt'),back=btn('‹',()=>menu(b),'ghost sm');back.setAttribute('aria-label',T('В меню'));const hd=mk('div','bp-hd');hd.append(mk('i','','[ARCHIVE] архив жителей'),mk('h3','','Архив жителей'));top.append(back,hd);b.append(top);
   b.append(mk('p','gm-hint','На каждом уровне прячется один Потеряшка: бледный баг с «!». Приземлись на него сверху, и он станет жителем. Найдено: '+sv.lfs.length+'.'));
   const LO=typeof GameLevels!=='undefined'?GameLevels.LOST:{};
-  Object.keys(LO).map(Number).sort((x,y)=>x-y).forEach((n,k)=>{const got=sv.lfs.includes(n),d=mk('div','gm-bk'+(got?'':' lock'));d.style.setProperty('--i',String(k));d.style.borderLeft='4px solid '+GameChapter.PAL[Math.floor((n-1)/10)].acc;d.append(mk('b','',got?LO[n][0]+' · уровень '+n:'Уровень '+n+': ???'),mk('small','',got?'«'+LO[n][1]+'»':'Ещё не найден'));b.append(d)});
+  Object.keys(LO).map(Number).sort((x,y)=>x-y).forEach((n,k)=>{const got=sv.lfs.includes(n),d=mk('div','gm-bk'+(got?'':' lock'));d.style.setProperty('--i',String(k));d.style.borderLeft='4px solid #DCEBF8';d.append(mk('b','',got?LO[n][0]+' · уровень '+n:'Уровень '+n+': ???'),mk('small','',got?'«'+LO[n][1]+'»':'Ещё не найден'));b.append(d)});
   enter(b)}
 function levels(b){
   b.textContent='';b.classList.add('bp-lv','bp-pg');GameMusic.play('menu',chapterOf(sv.u));

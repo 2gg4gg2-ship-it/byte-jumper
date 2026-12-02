@@ -143,7 +143,8 @@ const GameMusic=(()=>{
  /* перезапуск такта с мировой секунды t (уровни-ритм, 0.19.0): удар музыки совпадает с сеткой препятствий */
  function restartAt(t){
   if(!audible())return;const a=ctx();if(!a)return;
-  if(timer){clearInterval(timer);timer=0}
+  /* 0.20.4: такт уже идёт (переход к следующему уровню, выход из паузы, смерть) — не сбрасываем: музыка не обрывается и не начинается сначала */
+  if(timer)return;
   go();
   const len=60/(cfg(name,chap)||{bpm:80}).bpm,tt=Math.max(0,+t||0),k=Math.ceil(tt/len-1e-9);
   step=k;nextT=a.currentTime+(k*len-tt)+.03;
