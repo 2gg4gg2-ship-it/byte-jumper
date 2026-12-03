@@ -47,3 +47,11 @@ Legacy "spaced" tokens (with built-in margins, easy but boring): `x:n` spikes, `
 5. CHANGELOG + STATUS + version + zip (WORKFLOW.md).
 ## Adding a new token
 Add `name(args){it.push({...});c+=width}` in the `B` table of `build()`; width = hazard footprint + margin; add to `OBS` regex if it counts as an obstacle; collision in `engine.js` (MECHANICS.md); drawing in `levelview.js`; a test in `parkour.test.js`.
+
+## Глава 7 «Изнанка» (0.20.11): уровни 61–65
+- `fix:1`, `bpm:88`. 61 с `dark:1`. Введение — названия этапов из библии (§11), реплик не выдумано. Уровень 60 — арена босса 6, не DEF.
+- Бот, seed 1: 61 — 3, 62 — 2, 63 — 3, 64 — 2, 65 — 2 сердца; простой бот гибнет. Цель 2–4 (`levels6165.test.js`).
+- Потеряшек 61–65 нет (в библии нет имён и текстов): `GameLevels.LOST` для них пуст.
+- Не сделано из библии (нужно решение владельца): отражения (61), звук (62), параллельная полоса Тени (63), отражённое управление (65).
+- Сложность на ритм-уровнях не меняй `sp`: он меняет и скорость, и сетку `bt`, поэтому рывки непредсказуемы (62 и 64 при 1,04 дают 0 сердец). Правь вставками препятствий на полутакте.
+- Уровень 42: `sp:1.08` (было 1.2), полный бот 4 → 2, цель в `levels2549.test.js` — 2.

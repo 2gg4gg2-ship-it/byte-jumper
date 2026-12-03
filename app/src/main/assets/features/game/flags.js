@@ -33,6 +33,7 @@ const GameFlags=(()=>{
   out.snd=j.snd!==false&&j.snd!==0;              /* по умолчанию звук включён; сохранённое false остаётся false */
   out.bosses=Math.min(10,(j.bosses|0)||(j.boss?1:0));
   out.seen=!!j.seen;
+  out.owner=j.owner===true;                      /* доступ владельца: все уровни и боссы открыты (0.20.11) */
   out.mode=glitchMode(j);
   out.gl=out.mode!=='off';                       /* совместимость со старыми читателями */
   out.end=typeof j.end==='string'?j.end:'';

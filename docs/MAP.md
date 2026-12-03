@@ -32,7 +32,7 @@
 - Пути `app/src/main/assets/features/game/*` нельзя менять: игру позже вернут в Kairema (`docs/RETURN_TO_KAIREMA.md`).
 
 <!-- AUTO:START -->
-Версия в сборке: **0.20.10** (versionCode 109). Файл: `app/build.gradle.kts`.
+Версия в сборке: **0.20.11** (versionCode 110). Файл: `app/build.gradle.kts`.
 
 ### Индекс файлов игры и оболочки (`app/src/main/assets`)
 
@@ -50,11 +50,11 @@
 | `features/game/controls.js` | 28 | Управление прыжком и жесты (0.20.2). |
 | `features/game/core.js` | 43 | ЯДРО ИГРЫ (слой 0): фиксированный шаг, авто-качество, страж ошибок, безопасное хранилище, статистика кадров ===== Ядро ничего не знает об игре и не трогает DOM. |
 | `features/game/engine.js` | 330 | ИГРА «Байт-прыгун»: движок (чистая логика, без DOM) ===== Тут физика, уровни, генератор участков, баги, бонусы и босс «Ошибка 404». |
-| `features/game/flags.js` | 69 | СОХРАНЕНИЕ, ФЛАГИ И РЕЖИМ ПОМЕХ (слой 1, логика): только данные, без DOM, без localStorage ===== Версия сохранения 2. |
+| `features/game/flags.js` | 70 | СОХРАНЕНИЕ, ФЛАГИ И РЕЖИМ ПОМЕХ (слой 1, логика): только данные, без DOM, без localStorage ===== Версия сохранения 2. |
 | `features/game/fx.js` | 34 | ЭФФЕКТ «ПОМЕХИ»: с каждым побеждённым боссом на экране больше глюков |
 | `features/game/game.css` | 119 | Игра «Байт-прыгун»: меню, уровни, плашка «Нет сети». Цвета только из токенов, поэтому работает в тёмной и светлой теме. |
-| `features/game/game.js` | 413 | ИГРА «Байт-прыгун»: экраны, рисование, звук, сохранение ===== Офлайн-игра внутри приложения: пока нет сети или просто для отдыха. |
-| `features/game/levels.js` | 315 | УРОВНИ 1–29: сценарии, у каждого уровня своя изюминка (чистая логика, без DOM) ===== Уровень = строка блоков: f плоско, b/B баг, bb два бага, W высокая стена (держи прыжо |
+| `features/game/game.js` | 417 | ИГРА «Байт-прыгун»: экраны, рисование, звук, сохранение ===== Офлайн-игра внутри приложения: пока нет сети или просто для отдыха. |
+| `features/game/levels.js` | 335 | УРОВНИ 1–29: сценарии, у каждого уровня своя изюминка (чистая логика, без DOM) ===== Уровень = строка блоков: f плоско, b/B баг, bb два бага, W высокая стена (держи прыжо |
 | `features/game/levelview.js` | 263 | РИСОВАНИЕ УРОВНЕЙ (режим «уровень»): новые препятствия, платформы, подсказки ===== Фон, земля, байты, баги, HUD и герой берутся из GameArt / GameSpark (общий стиль 0.7.x: |
 | `features/game/menu.css` | 237 | menu.css: главное меню и экран «Уровни» в направлении «Чертёж / Синий экран» (слой 3, рисуют menu.js и game.js). |
 | `features/game/menu.js` | 151 | menu.js: слой 3 (экраны). |
@@ -125,9 +125,9 @@
 - **`controls.js`**: `create` L8, `swipe` L19
 - **`core.js`**: `level` L11, `settle` L12, `tick` L13, `dprFor` L23, `steps` L25, `frame` L28, `guard` L31, `fatal` L34, `resetErrors` L35
 - **`engine.js`**: `gMul` L24, `mul` L30, `clamp` L31, `prm` L34, `levelD` L37, `target` L38, `create` L39, `byte` L55, `place` L56, `gen` L58, `inPit` L83, `solid` L84, `nearMiss` L87, `hit` L91, `lose` L97, `fall` L99, `bossStep` L111, `pOn` L123, `gateSt` L125, `hopE` L127, `platStep` L128, `nearestHz` L155, `buffAuto` L156, `step` L161, `stars` L318, `dist` L319, `spdAt` L322, `pointers` L323
-- **`flags.js`**: `isObj` L11, `uniqInts` L12, `glitchMode` L14, `kfOf` L19, `kfAdd` L21, `migrate` L22, `choose` L49, `starsOf` L55, `unlocked` L56, `look` L57, `lookFilter` L59, `lookName` L60, `nextLook` L61, `fixable` L62, `nextMode` L63, `fxQuality` L65
+- **`flags.js`**: `isObj` L11, `uniqInts` L12, `glitchMode` L14, `kfOf` L19, `kfAdd` L21, `migrate` L22, `choose` L50, `starsOf` L56, `unlocked` L57, `look` L58, `lookFilter` L60, `lookName` L61, `nextLook` L62, `fixable` L63, `nextMode` L64, `fxQuality` L66
 - **`fx.js`**: `strength` L5, `glyph` L9, `draw` L10, `shake` L28, `squash` L30, `dust` L31, `trail` L32
-- **`game.js`**: `mk` L12, `T` L13, `fxDraw` L17, `arenaFx` L19, `save` L25, `beep` L28, `buzz` L44, `open` L53, `btn` L61, `setForm` L63, `menu` L65, `play` L70, `archive` L74, `start` L121, `cs` L134, `size` L135, `reset` L143, `intro` L149, `lvIntro` L154, `closeOv` L159, `overlay` L160, `pauseInfo` L164, `pause` L165, `dieFx` L171, `finish` L172, `finale` L203, `choose` L205, `loop` L211, `drawCopy` L229, `drawArena` L233, `draw` L290, `askExit` L355, `exitApp` L357, `xHit` L358, `gestDown` L360, `gestUp` L361, `pd` L364, `pu` L365, `puc` L366, `lp` L369, `pdA` L370, `pmA` L373, `puA` L374, `kd` L379, `ku` L381, `vis` L382, `blr` L383, `rs` L384, `stop` L386, `hideChip` L392, `showChip` L393
+- **`game.js`**: `mk` L12, `T` L13, `fxDraw` L17, `arenaFx` L19, `save` L25, `beep` L28, `buzz` L44, `open` L53, `btn` L61, `setForm` L63, `menu` L65, `play` L70, `archive` L74, `start` L125, `cs` L138, `size` L139, `reset` L147, `intro` L153, `lvIntro` L158, `closeOv` L163, `overlay` L164, `pauseInfo` L168, `pause` L169, `dieFx` L175, `finish` L176, `finale` L207, `choose` L209, `loop` L215, `drawCopy` L233, `drawArena` L237, `draw` L294, `askExit` L359, `exitApp` L361, `xHit` L362, `gestDown` L364, `gestUp` L365, `pd` L368, `pu` L369, `puc` L370, `lp` L373, `pdA` L374, `pmA` L377, `puA` L378, `kd` L383, `ku` L385, `vis` L386, `blr` L387, `rs` L388, `stop` L390, `hideChip` L396, `showChip` L397
 - **`levels.js`**: `countObs` L137, `has` L138, `num` L139, `build` L140, `tA` L151, `mod` L152, `byte` L153, `row` L154, `arc` L155, `plat` L156
 - **`levelview.js`**: `A` L6, `lines` L8, `wrapX` L13, `extra` L15, `dashed` L21, `plat` L23, `buffBadge` L36, `pingLabels` L43, `item` L47, `juiceBack` L117, `juiceFront` L125, `arcs` L155, `chasers` L163, `lagzones` L175, `ghostAt` L188, `nearRing` L196, `registryCards` L200, `draw` L210
 - **`menu.js`**: `mk` L10, `reduced` L11, `teeth` L15, `svg` L29, `fmt` L30, `btn` L32, `ib` L36, `count` L38, `info` L43, `background` L49, `chip` L52, `top` L53, `hero` L60, `stage` L62, `draw` L71, `segs` L73, `diag` L79, `playBtn` L92, `shellBtn` L94, `grid` L99, `footText` L105, `refreshFoot` L106, `sheet` L109, `close` L111, `row` L114, `sw` L115, `set` L117, `seg` L119, `upd` L121, `settings` L124, `shell` L128, `render` L141
@@ -171,9 +171,11 @@
 - `levels1117.test.js` (24 строк): Уровни 11–17 (0.13.7): «азартные» сценарии.
 - `levels15.test.js` (15 строк): Уровни 1–5 (0.13.2): препятствий не меньше чем в 1,5 раза больше, чем в 0.13.0, длина не больше прежней, полный бот проходит с потерей не больше одного сердца, простой бо
 - `levels2549.old.json` (122 строк): 
-- `levels2549.test.js` (36 строк): Уровни 25–49 (0.17.0): длительность растёт по главам, как в Red Ball 4 (не длиннее прежней: уровень 49 — не длиннее прежней); отдельных препятствий на 1000 px не меньше 1
+- `levels2549.test.js` (37 строк): Уровни 25–49 (0.17.0): длительность растёт по главам, как в Red Ball 4 (не длиннее прежней: уровень 49 — не длиннее прежней); отдельных препятствий на 1000 px не меньше 1
 - `levels5359.test.js` (25 строк): Уровни 53–59 (0.19.0, глава 6 «Реестр»): вручную.
+- `levels6165.test.js` (28 строк): Уровни 61–65 (0.20.11, глава 7 «Изнанка»): вручную, ритм 88 BPM (bt), постоянная скорость (fix).
 - `levels69.test.js` (15 строк): Уровни 6–9 (0.13.3): препятствий не меньше чем в 1,5 раза больше, чем в 0.13.0, длина не больше прежней, полный бот проходит с потерей не больше двух сердец, простой бот 
+- `owner.test.py` (54 строк): Доступ владельца (0.20.11): без флага экран «Уровни» закрыт, после 5 нажатий на заголовок открыты все уровни и боссы, флаг переживает перезагрузку, ещё 5 нажатий его сним
 - `parkour.test.js` (101 строк): Тест новых паркур-блоков (батут, хрупкий блок, провод, магнитная стена, портал-инвертор, потолочные шипы, ускоритель) без браузера: node docs/tests/parkour.test.js.
 - `pointers.test.js` (61 строк): Байты-указатели и отскок от Потеряшки (0.17.20).
 - `ramp.test.js` (29 строк): Лестница уровней 11–29 (0.17.21), правило docs/ai/LEVEL_RAMP.md.

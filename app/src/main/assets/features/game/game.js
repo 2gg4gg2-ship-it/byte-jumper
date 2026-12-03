@@ -79,30 +79,33 @@ function enter(b){b.classList.remove('gm-enter');void b.offsetWidth;b.classList.
   Object.keys(LO).map(Number).sort((x,y)=>x-y).forEach((n,k)=>{const got=sv.lfs.includes(n),d=mk('div','gm-bk'+(got?'':' lock'));d.style.setProperty('--i',String(k));d.style.borderLeft='4px solid #DCEBF8';d.append(mk('b','',got?LO[n][0]+' · уровень '+n:'Уровень '+n+': ???'),mk('small','',got?'«'+LO[n][1]+'»':'Ещё не найден'));b.append(d)});
   enter(b)}
 function levels(b){
+  const own=sv.owner===true;                     /* доступ владельца (0.20.11): ни один уровень и босс не закрыт */
   b.textContent='';b.classList.add('bp-lv','bp-pg');GameMusic.play('menu',chapterOf(sv.u));
   const top=mk('div','gm-lt'),hd=mk('div','bp-hd');
   const back=btn('‹',()=>menu(b),'ghost sm');back.setAttribute('aria-label',T('В меню'));
   hd.append(mk('i','','[SELECT] выбор уровня'),mk('h3','',T('Уровни')));top.append(back,hd);b.append(top);
+  let tapN=0,tapT=0;hd.querySelector('h3').addEventListener('click',()=>{const t=Date.now();tapN=t-tapT<2500?tapN+1:1;tapT=t;if(tapN<5)return;tapN=0;sv.owner=!sv.owner;save();levels(b)});
   const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L3 9.4l6.2-.9z" fill="currentColor"/></svg>',
    LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
    DIA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.2 6.6L12 21.5 4.8 9.1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
    PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.6v14.8L19.8 12z" fill="currentColor"/></svg>';
   GameStory.chapters.forEach(ch=>{
    const first=(ch.n-1)*10+1,num=String(ch.n).padStart(2,'0');
-   const sec=mk('section','bp-ch'+(first>sv.u?' lock':''));sec.dataset.ch=String(ch.n);sec.setAttribute('aria-label',ch.name);
+   const shut=first>sv.u&&!own;
+   const sec=mk('section','bp-ch'+(shut?' lock':''));sec.dataset.ch=String(ch.n);sec.setAttribute('aria-label',ch.name);
    const card=mk('div','bp-card'),cr=mk('div','bp-cr');
    cr.append(mk('span','','МОДУЛЬ '+num),mk('span','','ГЛАВА '+ch.n+' / 10'));
    card.append(cr,mk('div','bp-cn','Глава '+num+' · '+ch.name));
-   if(first>sv.u){card.append(mk('div','bp-boss','Закрыто'));sec.append(card);b.append(sec);return}
+   if(shut){card.append(mk('div','bp-boss','Закрыто'));sec.append(card);b.append(sec);return}
    let got=0;for(let i=first;i<first+10;i++)got+=sv.st[i]|0;
-   const bossDone=(sv.bosses|0)>=ch.n,bossOpen=sv.u>=first+9;
+   const bossDone=(sv.bosses|0)>=ch.n,bossOpen=own||sv.u>=first+9;
    const rec=mk('div','bp-rec'),rs=mk('span','');rs.innerHTML=STAR;rs.append('Восстановлено '+got+' / 27');rec.append(rs);
    const bar=mk('div','bp-bar');bar.setAttribute('role','img');bar.setAttribute('aria-label','Восстановлено '+got+' из 27 записей');
    for(let i=first;i<first+9;i++)bar.append(mk('i',(sv.st[i]|0)>0?'f':''));
    card.append(rec,bar,mk('div','bp-boss','Босс главы: '+(bossDone?'побеждён':(bossOpen?'открыт':'закрыт'))));
    const g=mk('div','gm-grid');
    for(let i=first;i<first+10;i++){
-    const isB=i%10===0,lk=i>sv.u,nx=!isB&&i===sv.u;
+    const isB=i%10===0,lk=i>sv.u&&!own,nx=!isB&&i===sv.u;
     const c=mk('button','gm-lv'+(isB?' gm-boss':'')+(lk?' lock':'')+(nx?' next':''));c.type='button';c.disabled=lk;c.style.setProperty('--i',String(i-first));
     c.append(mk('b','',String(i)));
     const bot=mk('span','bp-st');
@@ -116,6 +119,7 @@ function levels(b){
   const cc=chapterOf(sv.u);let now=0;for(let i=(cc-1)*10+1;i<(cc-1)*10+10;i++)now+=sv.st[i]|0;
   b.append(mk('div','bp-legend','[OK] пройден · ★ звёзды за уровень'),mk('div','bp-legend','[INFO] открыт · [LOCK] закрыт · БОСС — конец главы'),
    mk('div','bp-foot','[INFO] дальше: уровень '+sv.u+' · восстановлено '+now+' / 27'));
+  if(own)b.append(mk('div','bp-legend','[ACCESS] доступ владельца: открыты все уровни и боссы'));
   enter(b)}
 /* ---------- игра ---------- */
  function start(b,mode,Lv,opt){

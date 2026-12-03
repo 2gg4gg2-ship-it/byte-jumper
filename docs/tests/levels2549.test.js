@@ -8,7 +8,8 @@ const B=require('./bot.js'),SB=require('./simplebot.js');const GE=B.GE;
 const OLD=JSON.parse(fs.readFileSync(path.join(__dirname,'levels2549.old.json'),'utf8'));
 const HZ=['bug','wall','gate','hop','proj','spike','laser','drop','mov','saw','frag','mg'];
 const LEVELS=[25,26,27,28,29,31,32,33,34,35,36,37,38,39,41,42,43,44,45,46,47,48,49];
-const TARGET=L=>[42,45,48].includes(L)?4:3;
+/* 42 ослаблен на 10 % скоростью в 0.20.11 (sp 1.2 → 1.08): полный бот теряет 2, цель 2 */
+const TARGET=L=>L===42?2:[45,48].includes(L)?4:3;
 function events(S){const T=S.target,xs=S.items.filter(i=>HZ.includes(i.t)&&i.x<T).map(i=>i.x).sort((a,b)=>a-b);let n=0,last=-1e9;for(const x of xs){if(x-last>40)n++;last=x}return n+S.pits.filter(p=>p.a<T).length}
 let ok=0,bad=0;const c=(n,v)=>{if(v){ok++;console.log('ok  '+n)}else{bad++;console.log('FAIL '+n)}};
 /* 25–29 (0.17.1) написаны вручную, а не подобраны замером: для них проверяем длину, число препятствий, призраков (hm), прохождение ботом и то, что игрок, который не прыгает, не проходит.
