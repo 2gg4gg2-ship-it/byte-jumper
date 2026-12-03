@@ -4,7 +4,7 @@ const GameBoss710View=(()=>{
  const PAL={7:['#07070f','#1a1a33','#8a8aff','#4a3aa0'],8:['#05080a','#0e2a18','#3cff7a','#ff9a5a'],9:['#0a1030','#10306e','#8ec5ff','#ffffff'],10:['#0c0c0c','#202020','#f2f2f2','#ffd44a']};
  function draw(ctx,S,o){
   const W=S.W,H=S.H,t=S.t,p=S.p,B=S.boss,pal=PAL[S.bid]||PAL[7];
-  ctx.setTransform(1,0,0,1,0,0);
+  /* масштаб уже задан game.js (dpr*sc): не сбрасываем, иначе арена рисуется мелко в углу */
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   const camX=S.bid===8?S.camX:0;
   ctx.save();ctx.translate(-camX,0);

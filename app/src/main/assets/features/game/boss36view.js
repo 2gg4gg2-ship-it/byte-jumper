@@ -6,7 +6,7 @@ const GameBoss36View=(()=>{
  function rect(ctx,q,col){ctx.fillStyle=col;ctx.fillRect(q.x,q.y,q.w,6)}
  function draw(ctx,S,o){
   const W=S.W,H=S.H,t=S.t,p=S.p,B=S.boss,pal=PAL[S.bid]||PAL[3];
-  ctx.setTransform(1,0,0,1,0,0);
+  /* масштаб уже задан game.js (dpr*sc): не сбрасываем, иначе арена рисуется мелко в углу */
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.save();ctx.translate(0,-S.cam);
   /* мир */
