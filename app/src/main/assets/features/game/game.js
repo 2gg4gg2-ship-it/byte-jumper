@@ -239,6 +239,7 @@ function levels(b){
    ctx.setTransform(dpr*sc,0,0,dpr*sc,0,0);
    /* боссы 1–2 рисуются своим модулем (boss12.js): шахта, башня, свой HUD */
    if(S.b12){GameBoss12View.draw(ctx,S,{col,font:col.font,ax,stk,down,fx:()=>fxDraw(ctx,W,H,S.t,col)});return}
+   if(S.b36){GameBoss36View.draw(ctx,S,{col,font:col.font,ax,stk,down,fx:()=>fxDraw(ctx,W,H,S.t,col)});return}
    ctx.fillStyle=BGC[Math.min(9,S.bid-1)];ctx.fillRect(0,0,W,H);
    if(!GameArt.arenaBg(ctx,S,W,H,t)){/* фон: туман и падающие строки «File not found» */
    ctx.fillStyle='#16161a';for(let i=0;i<5;i++)ctx.fillRect(((i*83)%W)-10,gy-120-(i*37)%90,26+(i*19)%20,gy);

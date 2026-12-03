@@ -52,11 +52,11 @@ with sync_playwright() as p:
     pg.evaluate("[...document.querySelectorAll('.gm-b button')].find(x=>(x.querySelector('.mn-lbl')||x).textContent.startsWith('Играть')).click()"); pg.wait_for_timeout(800)
     check('босс 6: анимация появления с именем', 'Стиратель Реестра' in pg.evaluate("(document.querySelector('.gm-intro h3')||{}).textContent||''"))
     pg.locator('.gm-intro .gm-btn').click(); pg.wait_for_timeout(400)
-    pg.evaluate("(()=>{const S=document.querySelector('.spg.gm')._S();S.atk=99;S.fallT=99;S.wins.push({t:1.5,max:1.5,real:1,d:0})})()")
+    pg.evaluate("(()=>{const S=document.querySelector('.spg.gm')._S();S.atk=99;S.fallT=99;S.wins.push({t:1.5,real:1,y:S.cam+70});S.btn='rej'})()")
     xy = pg.evaluate("(()=>{const cv=document.querySelector('.gm-cv'),r=cv.getBoundingClientRect(),S=document.querySelector('.spg.gm')._S(),sc=Math.min(r.width/360,r.height/520);return[r.left+(S.W-62)*sc,r.top+(S.H-150)*sc]})()")
     pg.wait_for_timeout(100); pg.screenshot(path='/tmp/boss6_arena.png')
     pg.mouse.click(xy[0], xy[1]); pg.wait_for_timeout(150)
-    check('босс 6: кнопка «Отклонить» убирает окно и копит заряд', pg.evaluate("(()=>{const S=document.querySelector('.spg.gm')._S();return S.chg===1&&S.wins.length===0})()"))
+    check('босс 6: кнопка «Отклонить» засчитывает удар по стражу', pg.evaluate("(()=>{const S=document.querySelector('.spg.gm')._S();return S.boss.n===1})()"))
     check('босс 6: «Отклонить» не прыгает', pg.evaluate("document.querySelector('.spg.gm')._S().p.on===true"))
     # --- босс 10: «Ноль», мост, разговор и выбор финала ---
     pg.evaluate("localStorage.setItem('kairema.game.v1',JSON.stringify({u:100,st:{},b:500,best:0,boss:false,snd:0,bosses:9,seen:true,gl:true}))")

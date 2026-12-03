@@ -1,6 +1,6 @@
 /* Тест механик боссов 8–10 по сюжету (0.20.8) без браузера: node docs/tests/boss810.test.js */
 const fs=require('fs'),path=require('path');const D=path.join(__dirname,'../../app/src/main/assets/features/game/');
-const src=['engine.js','arena.js'].map(f=>fs.readFileSync(D+f,'utf8')).join('\n;\n');
+const src=['engine.js','arena.js','boss36.js'].map(f=>fs.readFileSync(D+f,'utf8')).join('\n;\n');
 const AR=new Function('GameStory','GameBoss12',src+';return{GameEngine,GameArena}')({bosses:[]},{create(){return null}});
 const F=new Function(fs.readFileSync(D+'flags.js','utf8')+';return GameFlags')();
 const A=AR.GameArena;
