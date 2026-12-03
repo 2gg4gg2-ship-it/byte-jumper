@@ -32,20 +32,22 @@
 - Пути `app/src/main/assets/features/game/*` нельзя менять: игру позже вернут в Kairema (`docs/RETURN_TO_KAIREMA.md`).
 
 <!-- AUTO:START -->
-Версия в сборке: **0.21.0** (versionCode 112). Файл: `app/build.gradle.kts`.
+Версия в сборке: **0.22.0** (versionCode 113). Файл: `app/build.gradle.kts`.
 
 ### Индекс файлов игры и оболочки (`app/src/main/assets`)
 
 | Файл | Строк | Что делает (первый комментарий) |
 |---|---|---|
 | `features/game/abilities.js` | 28 | СПОСОБНОСТИ ГЕРОЯ (слой 1, логика): реестр-таблица, без DOM и без эффектов ===== Способность открывается, когда побеждён нужный босс (поле boss). |
-| `features/game/arena.js` | 276 | АРЕНА БОССА: логика без DOM. |
+| `features/game/arena.js` | 279 | АРЕНА БОССА: логика без DOM. |
 | `features/game/arenabg.js` | 232 | ФОНЫ АРЕН БОССОВ 1–10 (0.16.6–0.16.7): только canvas, без логики. |
 | `features/game/art.js` | 441 | ГРАФИКА «БАЙТ-ПРЫГУНА» (0.7.1): строгая палитра чёрный / серый / белый, красный только для опасности и акцентов ===== Всё рисуется кодом на canvas, картинок нет, сеть не  |
 | `features/game/boss12.js` | 227 | БОССЫ 1 и 2 по документу v3 (раздел 4): «404» в шахте из файлов и «Колосс» в башне из ярусов. |
 | `features/game/boss12view.js` | 57 | РИСОВАНИЕ БОССОВ 1–2 (боссы 404 и Колосс): только canvas, без логики. |
 | `features/game/boss36.js` | 209 | БОССЫ 3–6: четыре арены с собственным каркасом (0.21.0) ===== 3 «Stale» — зеркальный зал: пол-зеркало показывает состояние платформ 3 с назад; устаревшие платформы провал |
 | `features/game/boss36view.js` | 63 | РИСОВАНИЕ БОССОВ 3–6 (0.21.0): только canvas, без логики. |
+| `features/game/boss710.js` | 188 | БОССЫ 7–10 (0.22.0): четыре арены с собственным каркасом ===== 7 «Фоновый процесс» (Тень) — кольцо: мир зацикливается по горизонтали; раз в 11 с гравитация переворачивает |
+| `features/game/boss710view.js` | 50 | РИСОВАНИЕ БОССОВ 7–10 (0.22.0): только canvas. Логика — boss710.js. |
 | `features/game/bossart.js` | 224 | РИСУНКИ БОССОВ (0.7.1): десять тел в одной палитре: серый металл, красное око, белые блики ===== Только рисование (canvas), без логики и DOM. |
 | `features/game/chapterart.js` | 511 | chapterart.js: облик уровней по главам (слой 2, рисование). |
 | `features/game/chapterhud.js` | 39 | HUD по главам (0.20.1): окна «ЖИЗНИ» и «БАЙТЫ», сердце и значок байта берут цвет главы и свою форму сердца (каждые 10 уровней). |
@@ -79,7 +81,7 @@
 
 ### Порядок подключения скриптов (`index.html`): важен, модули ищут друг друга по глобальным именам
 
-`shim/shim.js` → `features/game/core.js` → `features/game/engine.js` → `features/game/levels.js` → `features/game/flags.js` → `features/game/abilities.js` → `features/game/story.js` → `features/game/arena.js` → `features/game/fx.js` → `features/game/spark.js` → `features/game/art.js` → `features/game/bossart.js` → `features/game/boss12.js` → `features/game/arenabg.js` → `features/game/skins.js` → `features/game/chapterart.js` → `features/game/chapterhud.js` → `features/game/boss12view.js` → `features/game/boss36.js` → `features/game/boss36view.js` → `features/game/levelview.js` → `features/game/music.js` → `features/game/menu.js` → `features/game/controls.js` → `features/game/game.js` → `features/game/storyui.js`
+`shim/shim.js` → `features/game/core.js` → `features/game/engine.js` → `features/game/levels.js` → `features/game/flags.js` → `features/game/abilities.js` → `features/game/story.js` → `features/game/arena.js` → `features/game/fx.js` → `features/game/spark.js` → `features/game/art.js` → `features/game/bossart.js` → `features/game/boss12.js` → `features/game/arenabg.js` → `features/game/skins.js` → `features/game/chapterart.js` → `features/game/chapterhud.js` → `features/game/boss12view.js` → `features/game/boss36.js` → `features/game/boss36view.js` → `features/game/boss710.js` → `features/game/boss710view.js` → `features/game/levelview.js` → `features/game/music.js` → `features/game/menu.js` → `features/game/controls.js` → `features/game/game.js` → `features/game/storyui.js`
 
 
 ### Модули и их API (глобальное имя → что отдаёт наружу)
@@ -87,13 +89,15 @@
 | Файл | Глобальное имя | Публичный API (`return{...}` в конце модуля) |
 |---|---|---|
 | `abilities.js` | `GameAbilities` | LIST,byId,opened,available,spend,newRun}; |
-| `arena.js` | `GameArena` | create,step,layout,kitOrder,reject:S=>{if(S&&S.b12)return;if(S&&S.b36){GameBoss36.reject(S);return}reject(S)},SPD}})(); |
+| `arena.js` | `GameArena` | create,step,layout,kitOrder,reject:S=>{if(S&&S.b12)return;if(S&&S.b36){GameBoss36.reject(S);return}if(S&&S.b710){GameBoss710.reject(S);return}reject(S)},SPD}})(); |
 | `arenabg.js` | `GameArenaBg` | draw,plat}})(); |
 | `art.js` | `GameArt` | theme,bg,voidFill,seg,item,shadow,parts,hud,arenaHud,arenaBg,plat,joy,jump,rejectBtn,glowDot,cham,panel,rgba,hs,TH,C,SC,WH,errPops}})(); |
 | `boss12.js` | `GameBoss12` | create,step,layout,reject,SPD}})(); |
 | `boss12view.js` | `GameBoss12View` | draw}})(); |
 | `boss36.js` | `GameBoss36` | create,layout,step,reject,progress,NEED,platY,SPD}; |
 | `boss36view.js` | `GameBoss36View` | draw}; |
+| `boss710.js` | `GameBoss710` | create,layout,step,reject,progress,NEED,CEIL}; |
+| `boss710view.js` | `GameBoss710View` | draw}; |
 | `bossart.js` | `GameBossArt` | draw}})(); |
 | `chapterart.js` | `GameChapter` | bg,bug,spike,chOf,PAL,retro,proj,kit,cooler,bus,ram,ambient,plat,block,wall,coin,booster,pad,wallPillar,resident,dropWarn,dropBlock,mover,bg2,groundTile,groundTile1}})(); |
 | `chapterhud.js` | `GameChapterHud` | win,heart,byte,XBTN}})(); |
@@ -118,13 +122,15 @@
 Номера строк меняются при правках: после изменений перезапусти `python3 docs/tools/make_map.py`.
 
 - **`abilities.js`**: `byId` L15, `opened` L17, `available` L19, `spend` L21, `newRun` L25
-- **`arena.js`**: `layout` L13, `create` L20, `mul` L30, `clamp` L31, `band` L32, `aim` L34, `hit` L36, `fall` L40, `shot` L43, `kit1` L45, `kit2` L58, `row` L60, `kit4` L71, `dmg` L78, `nearPl` L79, `wallTel` L81, `kit5` L83, `coins` L85, `WLIM` L90, `addWin` L91, `erase` L92, `reject` L93, `kit6` L96, `newSeq` L103, `kit7` L105, `kit8` L112, `kit9` L117, `kit10` L123, `kitOrder` L129, `digitSeq` L131, `attack` L137, `dropPlat` L138, `near` L141
+- **`arena.js`**: `layout` L13, `create` L21, `mul` L32, `clamp` L33, `band` L34, `aim` L36, `hit` L38, `fall` L42, `shot` L45, `kit1` L47, `kit2` L60, `row` L62, `kit4` L73, `dmg` L80, `nearPl` L81, `wallTel` L83, `kit5` L85, `coins` L87, `WLIM` L92, `addWin` L93, `erase` L94, `reject` L95, `kit6` L98, `newSeq` L105, `kit7` L107, `kit8` L114, `kit9` L119, `kit10` L125, `kitOrder` L131, `digitSeq` L133, `attack` L139, `dropPlat` L140, `near` L143
 - **`arenabg.js`**: `glow` L5, `wrap` L6, `shaft` L8, `tower` L21, `mirror` L29, `rgbaOf` L43, `conveyor` L45, `scales` L63, `shelves` L79, `ring` L88, `ribbon` L107, `at` L125, `frozen` L139, `dlg` L151, `voidSeals` L167, `draw` L190, `plat` L193
 - **`art.js`**: `hs` L8, `idx` L43, `theme` L45, `mixHex` L46, `rgba` L47, `hasDoc` L50, `kOf` L51, `layer` L52, `blit` L57, `blob` L61, `glowDot` L63, `cham` L67, `paintTowers` L70, `towers` L81, `ring` L90, `fog` L94, `bg` L100, `newMid` L129, `stackStrip` L144, `paint` L146, `packets` L150, `rails` L153, `newer` L157, `gridStrip` L170, `paint` L172, `frameStrip` L178, `paint` L180, `logStrip` L184, `paint` L187, `skyBand` L191, `bsodMid` L198, `finaleMid` L210, `cloudBank` L221, `dumpExtra` L226, `wx` L227, `dumpScrap` L238, `wx` L239, `chip` L255, `drift` L256, `voidFill` L279, `paintGround` L284, `seg` L303, `crystal` L310, `item` L311, `shadow` L341, `parts` L343, `heart` L350, `panel` L351, `hearts` L352, `icon` L355, `face` L357, `hud` L358, `arenaHud` L377, `joy` L386, `jump` L390, `rejectBtn` L393, `arenaBg` L398, `GameArtQ` L406, `winPaint` L412, `plat` L427, `errWin` L429, `errPops` L437
 - **`boss12.js`**: `clamp` L7, `rng` L8, `create` L11, `say` L25, `BY` L28, `buildShaft` L29, `buildTower` L45, `hit` L54, `fall` L57, `over` L62, `addWarn` L63, `pushPlayer` L64, `movePlayer` L67, `trackStand` L92, `tickPlats` L96, `bossPos` L102, `shard` L105, `step1` L110, `tierY` L155, `PHASE2` L156, `step2` L157, `popBlock` L212, `step` L218, `layout` L222, `reject` L224
 - **`boss12view.js`**: `draw` L5
 - **`boss36.js`**: `clamp` L10, `over` L11, `rng` L12, `say` L14, `layout` L17, `create` L33, `progress` L50, `hit` L57, `fall` L58, `movePlayer` L67, `platY` L91, `step3` L97, `step4` L126, `step5` L154, `step6` L174, `nearRow` L188, `step` L190, `reject` L198
 - **`boss36view.js`**: `rect` L6, `draw` L7
+- **`boss710.js`**: `clamp` L14, `over` L15, `rng` L16, `say` L19, `layout` L21, `create` L32, `progress` L49, `hit` L55, `fall` L56, `movePlayer` L64, `step7` L90, `step8` L109, `step9` L130, `step10` L144, `step` L172, `reject` L179
+- **`boss710view.js`**: `draw` L5
 - **`bossart.js`**: `box` L7, `grad` L11, `glow` L12, `eyeGlow` L13, `slit` L14, `metalG` L16, `eyeSlit` L17, `arch` L20, `frame` L29, `door` L34, `stack` L56, `glass` L77, `body` L78, `jelly` L94, `throne` L114, `clerk` L134, `shadow` L159, `scribe` L170, `sphere` L187, `kernel` L200, `draw` L211
 - **`chapterart.js`**: `wr` L8, `rnd` L9, `chOf` L10, `H_` L102, `bg` L103, `cmix` L113, `kit` L114, `cmetal` L116, `cedge` L117, `cdot` L118, `shard` L120, `tri` L122, `motif` L156, `box` L158, `bar` L159, `bug` L203, `dart` L211, `proj` L219, `cooler` L221, `bus` L236, `ram` L260, `ambient` L270, `retro` L283, `path` L328, `limb` L398, `layer` L445
 - **`chapterhud.js`**: `kitOf` L5, `win` L7, `heartPath` L22, `heart` L30, `byte` L37
@@ -146,16 +152,16 @@
 
 | id | Имя | Набор атак (`arena.js`) | Комментарий к набору | Рисунок (`bossart.js`, ветка `id===N`) |
 |---|---|---|---|---|
-| 1 | Потерянный Страж | `kit1` L45 | глава 1: Потерянный Страж: медленные обломки, очереди, веера, «растерянность» 404 | L215 |
-| 2 | Колосс Переполнения | `kit2` L58 | глава 2: Колосс Переполнения: ряды шаров с дырой и падающие стек-блоки | L216 |
-| 3 | Хозяин Устаревшего Кэша | `kit3` L65 | глава 3: Stale: веера по 3 (фазы 1–2, раз в 2,5 с); фаза 3: веера и ровные очереди по очереди. Инвалидация, копия и байты: staleTick и step | ветка else (общий) |
-| 4 | Пакетный Шторм | `kit4` L71 | глава 4: Таймаут: 7 повторов серии пакетов по рельсам, лаг-зоны | L219 |
-| 5 | Монарх Лимита | `kit5` L83 | глава 5: Монарх Лимита: монеты, стеклянные стены-ценники, баланс токенов | L219 |
-| 6 | Стиратель Реестра | `kit6` L96 | глава 6: Стиратель Реестра: окна «Отклонить» (кнопка), ложные окна, заряд | L219 |
-| 7 | Тень | `kit7` L105 | глава 7: Тень: эхо-след, переворот гравитации, «Тьма» с тремя байтами по порядку | ветка else (общий) |
-| 8 | Летописец Забвения | `kit8` L112 | глава 8: Летописец Забвения: паттерны боссов 1–6, ИИ берёт те, от которых игрок страдает больше; фаза 4 «Дамп» | L221 |
-| 9 | Страж Тишины | `kit9` L117 | глава 9: Страж Тишины: осколки, серии «Замри» (длина растёт после успеха), фальшивый HUD | L221 |
-| 10 | Кернел | `kit10` L123 | глава 10: Кернел: Память (призраки), Терминал (окна и исчезающие платформы), Ядро (паттерны 1–9 по 8 с), Ноль (мост) | ветка else (общий) |
+| 1 | Потерянный Страж | `kit1` L47 | глава 1: Потерянный Страж: медленные обломки, очереди, веера, «растерянность» 404 | L215 |
+| 2 | Колосс Переполнения | `kit2` L60 | глава 2: Колосс Переполнения: ряды шаров с дырой и падающие стек-блоки | L216 |
+| 3 | Хозяин Устаревшего Кэша | `kit3` L67 | глава 3: Stale: веера по 3 (фазы 1–2, раз в 2,5 с); фаза 3: веера и ровные очереди по очереди. Инвалидация, копия и байты: staleTick и step | ветка else (общий) |
+| 4 | Пакетный Шторм | `kit4` L73 | глава 4: Таймаут: 7 повторов серии пакетов по рельсам, лаг-зоны | L219 |
+| 5 | Монарх Лимита | `kit5` L85 | глава 5: Монарх Лимита: монеты, стеклянные стены-ценники, баланс токенов | L219 |
+| 6 | Стиратель Реестра | `kit6` L98 | глава 6: Стиратель Реестра: окна «Отклонить» (кнопка), ложные окна, заряд | L219 |
+| 7 | Тень | `kit7` L107 | глава 7: Тень: эхо-след, переворот гравитации, «Тьма» с тремя байтами по порядку | ветка else (общий) |
+| 8 | Летописец Забвения | `kit8` L114 | глава 8: Летописец Забвения: паттерны боссов 1–6, ИИ берёт те, от которых игрок страдает больше; фаза 4 «Дамп» | L221 |
+| 9 | Страж Тишины | `kit9` L119 | глава 9: Страж Тишины: осколки, серии «Замри» (длина растёт после успеха), фальшивый HUD | L221 |
+| 10 | Кернел | `kit10` L125 | глава 10: Кернел: Память (призраки), Терминал (окна и исчезающие платформы), Ядро (паттерны 1–9 по 8 с), Ноль (мост) | ветка else (общий) |
 
 Уровни 1–99: сценарии в `levels.js`, рисование в `levelview.js`, сложность `levelD` в `engine.js`. Фон/палитра: `art.js`. Герой: `spark.js` (кадры в `spark/spark.png`).
 
@@ -167,11 +173,11 @@
 
 - `balance.js` (42 строк): Баланс уровней: node docs/tests/balance.js [L1,L2,...] Два бота с одинаковым поиском, но разными кнопками: - полный: тап и удержание (как бот в bot.js); - короткий: тольк
 - `boss12.test.js` (83 строк): Тест боссов 1 и 2 (v3, раздел 4) без браузера: node docs/tests/boss12.test.js
-- `boss810.test.js` (30 строк): Тест механик боссов 8–10 по сюжету (0.20.8) без браузера: node docs/tests/boss810.test.js
+- `boss810.test.js` (19 строк): Тест механик боссов 7–10 (0.22.0) без браузера: node docs/tests/boss810.test.js — новые арены в boss710.js
 - `bot.js` (40 строк): Тест-бот для уровней: поиск лучом по макро-действиям (отпустить / нажать / держать), шаг 5 кадров, горизонт 0,75 с.
 - `buffs.test.js` (54 строк): Баффы кода (0.20.0): PATCH, DEBUG, COMPILE, PING. Проверка логики (движок), без рисования. Запуск: node docs/tests/buffs.test.js
 - `controls.test.js` (110 строк): Управление прыжком (0.20.2): источники касаний и клавиш, жесты, окна прыжка в движке.
-- `engine.test.js` (158 строк): Тест логики без браузера: node docs/tests/engine.test.js
+- `engine.test.js` (137 строк): Тест логики без браузера: node docs/tests/engine.test.js
 - `feel.test.js` (76 строк): Ощущение игры (0.17.22): облики за Потеряшек и звёзды, событие посадки на платформу (для проседания), погоня за спиной на 25 и 27.
 - `levels.test.js` (73 строк): Тесты уровней 1–29: node docs/tests/levels.test.js (долго: бот ищет путь лучом, ~1 мин)
 - `levels1117.test.js` (24 строк): Уровни 11–17 (0.13.7): «азартные» сценарии.

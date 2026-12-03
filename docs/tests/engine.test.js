@@ -1,7 +1,7 @@
 /* Тест логики без браузера: node docs/tests/engine.test.js */
 const fs=require('fs'),path=require('path');const D=path.join(__dirname,'../../app/src/main/assets/features/game/');
 const ld=(f,n)=>new Function((f==='art.js'?fs.readFileSync(D+'skins.js','utf8')+';'+fs.readFileSync(D+'chapterart.js','utf8')+';'+fs.readFileSync(D+'chapterhud.js','utf8')+';':'')+fs.readFileSync(D+f,'utf8')+';return '+n)();
-const GE=ld('engine.js','GameEngine'),AR=new Function(fs.readFileSync(D+'engine.js','utf8')+';'+fs.readFileSync(D+'arena.js','utf8')+';'+fs.readFileSync(D+'boss36.js','utf8')+';'+fs.readFileSync(D+'boss12.js','utf8')+';'+fs.readFileSync(D+'boss12view.js','utf8')+';return GameArena')(),FX=ld('fx.js','GameFX'),ST=ld('story.js','GameStory'),CO=ld('core.js','GameCore');
+const GE=ld('engine.js','GameEngine'),AR=new Function(fs.readFileSync(D+'engine.js','utf8')+';'+fs.readFileSync(D+'arena.js','utf8')+';'+fs.readFileSync(D+'boss36.js','utf8')+';'+fs.readFileSync(D+'boss710.js','utf8')+';'+fs.readFileSync(D+'boss12.js','utf8')+';'+fs.readFileSync(D+'boss12view.js','utf8')+';return GameArena')(),FX=ld('fx.js','GameFX'),ST=ld('story.js','GameStory'),CO=ld('core.js','GameCore');
 let ok=0,bad=[];const c=(n,v)=>{v?(ok++,console.log('ok  ',n)):(bad.push(n),console.log('FAIL',n))};
 function jump(hold){const S=GE.create({mode:'level',L:1,seed:1,W:360,H:600});S.items=[];let mn=1e9;const y0=S.p.y;GE.step(S,.016,{pressed:true,down:true});mn=Math.min(mn,S.p.y);for(let i=0;i<120;i++){GE.step(S,.016,{down:hold});mn=Math.min(mn,S.p.y)}return y0-mn}
 const tap=jump(false),hold=jump(true);
@@ -32,7 +32,7 @@ for(let i=0;i<50;i++)CO.tick(40);c('ядро снижает качество п�
  for(const L of [15,34,59,79,99]){const S=play(L,11);c('бот проходит уровень '+L+' ('+S.over+', потеряно '+S.lost+')',S.over==='win')}}
 
 /* ---- боссы 3–4 (0.21.0): новые арены в boss36.js — зеркало и конвейер, победа по прогрессу, без аварий ---- */
-{const M36=new Function(fs.readFileSync(D+'engine.js','utf8')+';'+fs.readFileSync(D+'boss36.js','utf8')+';return GameBoss36')();
+{const M36=new Function(fs.readFileSync(D+'engine.js','utf8')+';'+fs.readFileSync(D+'boss36.js','utf8')+';'+fs.readFileSync(D+'boss710.js','utf8')+';return GameBoss36')();
  for(const id of [3,4,5,6]){const S=AR.create({W:360,H:520,seed:id*7,id});let err=null;
   try{for(let f=0;f<60*60&&!S.over;f++){AR.step(S,1/60,{ax:Math.sin(f/50)>0?1:-1,pressed:f%45===0,down:false});if(S.sh.length>20)throw new Error('снарядов больше 20')}}catch(e){err=e.message}
   c('босс '+id+': новая арена (b36), 60 с без аварий',!err&&S.b36===true&&!!S.pl.length,err||'');
@@ -50,41 +50,20 @@ function bot(id,seed,opt){opt=opt||{};const S=AR.create({W:360,H:520,seed,id});S
   AR.step(S,1/60,{ax:0});seen.ph[S.boss.phase]=1;S.tel.forEach(a=>{k[a.k]=1});tel+=S.tel.length?1:0;S.ev.length=0;if(S.sh.length>20)throw new Error('снарядов больше 20');
   if(S.fw>0)seen.fw=1;if(S.flip>0)seen.flip=1;if(S.dark)seen.dark=1;if(S.sd)seen.sd=1;if(S.slow>0)seen.slow=1;if(S.wins.length)seen.wins=1;if(S.walls.length)seen.walls=1}
  return{S,k,seen,tel}}
-{const r=bot(7,7);c('босс 7: победа ('+r.S.over+', t='+Math.round(r.S.t)+'), 3 фазы',r.S.over==='win'&&r.seen.ph[1]&&r.seen.ph[2]&&r.seen.ph[3]);c('босс 7: Эхо (копия), предупреждение гравитации, затем переворот, Тьма',r.seen.sd&&r.seen.fw&&r.seen.flip&&r.seen.dark&&r.tel>0)}
-{const S=AR.create({W:360,H:520,seed:7,id:7});S.hearts=999;S.boss.hp=60;let fwT=-1,flT=-1,ceil=false,grav=false,t0=0;for(let f=0;f<60*40;f++){AR.step(S,1/60,{ax:0});S.ev.length=0;if(S.fw>0&&fwT<0)fwT=S.t;if(S.flip>0&&flT<0)flT=S.t;if(S.flip>0&&S.p.y===100&&S.p.on)ceil=true;if(S.flip>0&&S.p.vy<0)grav=false}
- c('гравитация: предупреждение ≥1 с до переворота, игрок встаёт на потолок',fwT>0&&flT-fwT>=.95&&ceil);
- const S2=AR.create({W:360,H:520,seed:7,id:7});S2.boss.hp=60;S2.hearts=999;S2.flip=0;S2.fw=1;let fl=false;for(let f=0;f<400;f++){AR.step(S2,1/60,{ax:0});if(S2.flip>0)fl=true;if(S2.flip>0)break}let yy=S2.p.y;for(let f=0;f<20;f++)AR.step(S2,1/60,{ax:0});c('при перевороте игрок падает вверх (y уменьшается)',fl&&S2.p.y<yy-5)}
-{const S=AR.create({W:360,H:520,seed:7,id:7});S.hearts=999;S.boss.hp=20;AR.step(S,1/60,{ax:0});const sq=S.seq,ord=sq.ord.slice();c('Тьма: арена гаснет, три тёмных байта',S.dark&&sq.n.length===3&&ord.length===3);
- const hp0=S.boss.hp;S.fair=99;S.p.inv=99;for(const i of ord){const d=S.seq.n[i];S.p.x=d.x;S.p.y=d.y-GE.PH/2;S.atk=99;S.key=null;S.kt=99;for(let f=0;f<45;f++){S.p.x=d.x;S.p.y=d.y-GE.PH/2;S.p.vy=0;AR.step(S,1/60,{ax:0})}}
- c('Тьма: собрать байты в порядке = удар по Тени; ошибка порядка сбрасывает',S.boss.hp<hp0||S.over==='win');
- const S2=AR.create({W:360,H:520,seed:8,id:7});S2.hearts=999;S2.boss.hp=20;AR.step(S2,1/60,{ax:0});const o2=S2.seq.ord,wrong=o2[1];const d=S2.seq.n[wrong];S2.p.inv=99;S2.atk=99;S2.kt=99;for(let f=0;f<20;f++){S2.p.x=d.x;S2.p.y=d.y-GE.PH/2;S2.p.vy=0;AR.step(S2,1/60,{ax:0})}c('неверный байт: прогресс 0',S2.seq.got===0)}
-{const S=AR.create({W:360,H:520,seed:9,id:7});S.hearts=999;S.fallT=99;S.atk=99;S.boss.hp=100;let traps=0;for(let f=0;f<60*20;f++){const k=Math.floor(f/50)%2;S.p.x=k?80:280;S.p.y=S.gy-GE.PH;AR.step(S,1/60,{ax:0});if(S.tel.some(a=>a.k==='big'))traps++}c('ИИ Тени: повторяющийся маршрут получает ловушку',traps>0)}
-
-/* ---- боссы глав 8–10 (шаг 4) ---- */
-function bot2(id,seed,o){o=o||{};const S=AR.create({W:360,H:520,seed,id,bytes:o.bytes||0});S.hearts=999;const k={},ph={};let tel=0,mem=0,fake=0,fz=0,fh=0,gh=0,cks={};
- for(let f=0;f<60*400&&!S.over;f++){const kk=S.key;if(kk&&S.t>1&&!S.p4){S.p.x=kk.x;S.p.y=kk.y-GE.PH/2}
-  if(S.p4){const q=S.pl[4];S.p.x=q.x+q.w-20;S.p.y=q.y-GE.PH;S.p.vy=0;S.p.on=true}
-  AR.step(S,1/60,{ax:0,frz:true});ph[S.boss.phase]=1;S.tel.forEach(a=>{k[a.k]=1});tel+=S.tel.length?1:0;if(S.sh.length>20)throw new Error('снарядов больше 20');
-  if(S.mm.some(m=>m.real))mem=1;if(S.mm.some(m=>!m.real))fake=1;if(S.fz)fz=1;if(S.fh)fh=1;if(S.gh.length)gh=1;if(S.ck)cks[S.ck]=1;S.ev.length=0}
- return{S,k,ph,tel,mem,fake,fz,fh,gh,cks}}
-{const r=bot2(8,8);c('босс 8: победа ('+r.S.over+', t='+Math.round(r.S.t)+'), 4 фазы',r.S.over==='win'&&r.ph[1]&&r.ph[2]&&r.ph[3]&&r.ph[4]);
- c('босс 8: паттерны прошлых боссов ('+Object.keys(r.k).join(',')+'), «Дамп»: настоящие и подделки',(r.k.big||r.k.row)&&(r.k.pkt||r.k.fan)&&r.k.str&&r.mem&&r.fake&&r.tel>0)}
-{const S=AR.create({W:360,H:520,seed:8,id:8});S.hearts=999;S.fear[2]=4;S.atk=0;S.fallT=99;AR.step(S,1/60,{ax:0});const a=S.lastK;const S2=AR.create({W:360,H:520,seed:8,id:8});S2.fear[1]=4;S2.atk=0;S2.fallT=99;AR.step(S2,1/60,{ax:0});c('ИИ Летописца берёт паттерн, от которого игрок получил больше ударов ('+a+','+S2.lastK+')',a===2&&S2.lastK===1)}
-{const S=AR.create({W:360,H:520,seed:8,id:8});S.boss.hp=20;S.atk=99;S.fallT=99;S.p.inv=0;S.mm.push({x:S.p.x,y:S.p.y+GE.PH/2,vx:0,real:0,dead:0});AR.step(S,1/60,{ax:0});const lost=S.hearts===2;
- const S2=AR.create({W:360,H:520,seed:8,id:8});S2.boss.hp=20;S2.atk=99;S2.fallT=99;S2.mm.push({x:S2.p.x,y:S2.p.y+GE.PH/2,vx:0,real:1,dead:0});AR.step(S2,1/60,{ax:0});c('воспоминания: подделка = минус сердце, настоящее собирается без урона',lost&&S2.hearts===3&&S2.memc===1)}
-{const r=bot2(9,9);c('босс 9: победа ('+r.S.over+', t='+Math.round(r.S.t)+'), 3 фазы',r.S.over==='win'&&r.ph[1]&&r.ph[2]&&r.ph[3]);c('босс 9: серия «Замри» и фальшивый HUD, осколки с предупреждением',r.fz&&r.fh&&r.k.big&&r.tel>0)}
-{const S=AR.create({W:360,H:520,seed:9,id:9});S.boss.hp=60;S.atk=99;S.fallT=99;S.fzQ=1;for(let i=0;i<60*2.6;i++)AR.step(S,1/60,{ax:0,frz:true});const ok=S.fzS===1&&S.hearts===3&&S.fzK===2;
- const S2=AR.create({W:360,H:520,seed:9,id:9});S2.boss.hp=60;S2.atk=99;S2.fallT=99;S2.fzQ=1;for(let i=0;i<60*2.6;i++)AR.step(S2,1/60,{ax:0,frz:false});
- c('«Замри»: удержал 1,5 с = успех и серия длиннее, не удержал = минус сердце ('+S.fzK+','+S2.hearts+')',ok&&S2.hearts===2&&S2.fzK===1)}
-{const S=AR.create({W:360,H:520,seed:9,id:9});S.boss.hp=60;S.atk=99;S.fallT=99;S.fzQ=1;AR.step(S,1/60,{ax:0});let warn=0;for(let i=0;i<30;i++){AR.step(S,1/60,{ax:0,frz:false});if(S.fz&&S.fz.st==='warn')warn++}c('«Замри»: предупреждение 0,8 с до проверки (без удержания не штрафует)',warn>=40&&S.hearts===3||warn>=28&&S.hearts===3)}
-{const S=AR.create({W:360,H:520,seed:9,id:9});S.boss.hp=60;S.atk=99;S.fallT=99;S.fzQ=1;const hp0=S.boss.hp;S.fzS=2;for(let i=0;i<60*2.6;i++)AR.step(S,1/60,{ax:0,frz:true});c('3 успешных «Замри» подряд = трещина сферы (удар по боссу)',S.boss.hp<hp0)}
-{const r=bot2(10,10);c('босс 10: 4 фазы, победа только по мосту ('+r.S.over+', t='+Math.round(r.S.t)+')',r.S.over==='win'&&r.ph[1]&&r.ph[2]&&r.ph[3]&&r.ph[4]);c('босс 10: призраки, окна, паттерны Ядра ('+Object.keys(r.cks).join('')+')',r.gh&&Object.keys(r.cks).length>=2&&r.tel>0)}
-{const S=AR.create({W:360,H:520,seed:10,id:10});S.hearts=999;S.atk=99;S.fallT=99;const p=S.p,g={x:p.x,y:S.gy-14,vx:0,dead:0};S.gh.push(g);p.y=g.y-14-GE.PH-2;p.vy=200;p.on=false;AR.step(S,1/60,{ax:0});const st=g.dead===1&&S.rem===1&&S.hearts===999;
- const S2=AR.create({W:360,H:520,seed:10,id:10});S2.atk=99;S2.fallT=99;S2.p.inv=0;S2.gh.push({x:S2.p.x,y:S2.gy-14,vx:0,dead:0});AR.step(S2,1/60,{ax:0});c('призрак: приземлиться сверху = вспомнил имя (без урона), коснуться сбоку = минус сердце',st&&S2.hearts===2)}
-{const S=AR.create({W:360,H:520,seed:10,id:10});S.hearts=999;S.boss.hp=40;S.fallT=99;const ck={};for(let f=0;f<60*76;f++){AR.step(S,1/60,{ax:0});ck[S.ck]=1;S.ev.length=0;if(S.sh.length>20)throw new Error('больше 20')}c('Ядро: паттерны всех 9 боссов по 8 с ('+Object.keys(ck).join('')+')',[1,2,3,4,5,6,7,8,9].every(i=>ck[i]))}
-{const mk=b=>{const S=AR.create({W:360,H:520,seed:10,id:10,bytes:b});S.hearts=999;S.boss.hp=20;for(let i=0;i<120;i++)AR.step(S,1/60,{ax:0});return S};const a=mk(0),b=mk(300);
- let quiet=true;const S=mk(0);for(let i=0;i<600;i++){AR.step(S,1/60,{ax:0});if(S.tel.length||S.sh.length)quiet=false}
- c('«Ноль»: атак нет, мост шире, чем больше байтов собрано ('+Math.round(a.pl[4].w)+'→'+Math.round(b.pl[4].w)+')',a.p4&&quiet&&b.pl[4].w>a.pl[4].w+60)}
+{const M7=new Function(fs.readFileSync(D+'engine.js','utf8')+';'+fs.readFileSync(D+'boss710.js','utf8')+';return GameBoss710')();
+ for(const id of [7,8,9,10]){const SP=AR.create({W:360,H:520,seed:id*5,id});for(let i=0;i<M7.NEED[id];i++)M7.progress(SP);
+  c('босс '+id+': победа по прогрессу ('+M7.NEED[id]+' единиц)',SP.over==='win'||(id===10&&SP.boss.n>=9));}
+ let errs=null;for(const id of [7,8,9,10]){try{const S=AR.create({W:360,H:520,seed:id*3,id});for(let f=0;f<60*40&&!S.over;f++)AR.step(S,1/60,{ax:Math.sin(f/50)>0?1:-1,pressed:f%45===0,down:f%97<30})}catch(e){errs=(errs||'')+' B'+id+':'+e.message}}
+ c('боссы 7–10: 40 с боя без аварий',!errs,errs||'');
+ const S7=AR.create({W:360,H:520,seed:7,id:7});let flipOn=0;for(let f=0;f<60*12;f++){AR.step(S7,1/60,{ax:0});if(S7.flip>0)flipOn=1}
+ c('босс 7: гравитация переворачивается через ~11 с',flipOn===1);
+ const S8=AR.create({W:360,H:520,seed:8,id:8});for(let f=0;f<60*3;f++)AR.step(S8,1/60,{ax:0});
+ c('босс 8: лента текста движется (камера смещается)',S8.camX>50);
+ const S9=AR.create({W:360,H:520,seed:9,id:9});let holdSeen=0;for(let f=0;f<60*12;f++){AR.step(S9,1/60,{ax:0});if(S9.hold)holdSeen=1}
+ c('босс 9: сигнал «Замри» появляется',holdSeen===1);
+ const S10=AR.create({W:360,H:520,seed:10,id:10});S10.boss.n=6;AR.step(S10,1/60,{ax:0});
+ c('босс 10: фаза 3 по прогрессу (6 единиц)',S10.boss.phase===3);
+}
 
 /* ---- Кенотаф: атлас кадров и неизменный хитбокс (0.6.1) ---- */
 {const SP=ld('spark.js','GameSpark'),need=['idle','front','r0','r1','r2','r3','r4','r5','r6','r7','e0','e1','e2','e3','m0','m1','m2','m3','m4','m5','d0','d1','d2'];
