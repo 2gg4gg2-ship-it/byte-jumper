@@ -39,7 +39,9 @@ for(let i=0;i<50;i++)CO.tick(40);c('ядро снижает качество п�
   const SP=AR.create({W:360,H:520,seed:id,id});for(let i=0;i<M36.NEED[id];i++)M36.progress(SP);
   c('босс '+id+': победа по прогрессу ('+M36.NEED[id]+' единиц)',SP.over==='win'&&SP.boss.hp===0);}
  const S3=AR.create({W:360,H:520,seed:3,id:3});let k3=0;for(let f=0;f<60*20;f++){AR.step(S3,1/60,{ax:0});if(S3.tel.some(a=>a.k==='echo'))k3=1}
- c('босс 3: копия героя (echo) появляется через 3 с',k3===1);
+ c('босс 3: в фазе 1 копии героя (echo) нет',k3===0);
+ const S3b=AR.create({W:360,H:520,seed:3,id:3});M36.progress(S3b);M36.progress(S3b);let k3b=0;for(let f=0;f<60*20;f++){AR.step(S3b,1/60,{ax:0});if(S3b.tel.some(a=>a.k==='echo'))k3b=1}
+ c('босс 3: с фазы 2 копия героя (echo) появляется',k3b===1&&S3b.boss.phase===2);
  const S6=AR.create({W:360,H:520,seed:9,id:6});let rej=0;for(let f=0;f<60*12;f++){AR.step(S6,1/60,{ax:0});if(S6.btn==='rej'){AR.reject(S6);rej++;break}}
  c('босс 6: окно «Разрешить?» открывается и отклоняется',rej===1);}
 
@@ -55,8 +57,10 @@ function bot(id,seed,opt){opt=opt||{};const S=AR.create({W:360,H:520,seed,id});S
   c('босс '+id+': победа по прогрессу ('+M7.NEED[id]+' единиц)',SP.over==='win'||(id===10&&SP.boss.n>=9));}
  let errs=null;for(const id of [7,8,9,10]){try{const S=AR.create({W:360,H:520,seed:id*3,id});for(let f=0;f<60*40&&!S.over;f++)AR.step(S,1/60,{ax:Math.sin(f/50)>0?1:-1,pressed:f%45===0,down:f%97<30})}catch(e){errs=(errs||'')+' B'+id+':'+e.message}}
  c('боссы 7–10: 40 с боя без аварий',!errs,errs||'');
- const S7=AR.create({W:360,H:520,seed:7,id:7});let flipOn=0;for(let f=0;f<60*12;f++){AR.step(S7,1/60,{ax:0});if(S7.flip>0)flipOn=1}
- c('босс 7: гравитация переворачивается через ~11 с',flipOn===1);
+ const S7=AR.create({W:360,H:520,seed:7,id:7});for(let i=0;i<4;i++)M7.progress(S7);let flipOn=0;for(let f=0;f<60*14;f++){AR.step(S7,1/60,{ax:0});if(S7.flip>0)flipOn=1}
+ c('босс 7: с фазы 2 гравитация переворачивается через ~11 с (0.24.0)',flipOn===1);
+ const S7b=AR.create({W:360,H:520,seed:7,id:7});let flip1=0;for(let f=0;f<60*14;f++){AR.step(S7b,1/60,{ax:0});if(S7b.flip>0)flip1=1}
+ c('босс 7: в фазе 1 переворота нет',flip1===0);
  const S8=AR.create({W:360,H:520,seed:8,id:8});for(let f=0;f<60*3;f++)AR.step(S8,1/60,{ax:0});
  c('босс 8: лента текста движется (камера смещается)',S8.camX>50);
  const S9=AR.create({W:360,H:520,seed:9,id:9});let holdSeen=0;for(let f=0;f<60*12;f++){AR.step(S9,1/60,{ax:0});if(S9.hold)holdSeen=1}

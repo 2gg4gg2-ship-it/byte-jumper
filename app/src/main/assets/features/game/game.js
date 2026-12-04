@@ -78,13 +78,24 @@ function enter(b){b.classList.remove('gm-enter');void b.offsetWidth;b.classList.
   const LO=typeof GameLevels!=='undefined'?GameLevels.LOST:{};
   Object.keys(LO).map(Number).sort((x,y)=>x-y).forEach((n,k)=>{const got=sv.lfs.includes(n),d=mk('div','gm-bk'+(got?'':' lock'));d.style.setProperty('--i',String(k));d.style.borderLeft='4px solid #DCEBF8';d.append(mk('b','',got?LO[n][0]+' · уровень '+n:'Уровень '+n+': ???'),mk('small','',got?'«'+LO[n][1]+'»':'Ещё не найден'));b.append(d)});
   enter(b)}
+/* код владельца (0.24.0): 5 нажатий на «Уровни» открывают окно; верный код переключает доступ владельца */
+function ownerPrompt(b){
+ const old=b.querySelector('.gm-ov.own');if(old)old.remove();
+ const ov=mk('div','gm-ov own'),card=mk('div','gm-card'),inp=document.createElement('input'),err=mk('p','','');
+ inp.type='password';inp.setAttribute('inputmode','numeric');inp.autocomplete='off';inp.setAttribute('aria-label',T('Код владельца'));
+ const row=mk('div','gm-row');
+ const ok=btn(T('ОК'),()=>{if(GameFlags.ownerCodeOk(inp.value)){sv.owner=!sv.owner;save();ov.remove();levels(b)}else{err.textContent=T('Неверный код');inp.value=''}},'pri');
+ row.append(ok,btn(T('Отмена'),()=>ov.remove(),'ghost'));
+ card.append(mk('h3','',T(sv.owner?'Доступ владельца: выключить':'Доступ владельца')),mk('p','',T(sv.owner?'Введите код, чтобы выключить доступ.':'Введите код владельца.')),inp,err,row);
+ ov.append(card);b.append(ov);inp.focus();
+}
 function levels(b){
   const own=sv.owner===true;                     /* доступ владельца (0.20.11): ни один уровень и босс не закрыт */
   b.textContent='';b.classList.add('bp-lv','bp-pg');GameMusic.play('menu',chapterOf(sv.u));
   const top=mk('div','gm-lt'),hd=mk('div','bp-hd');
   const back=btn('‹',()=>menu(b),'ghost sm');back.setAttribute('aria-label',T('В меню'));
   hd.append(mk('i','','[SELECT] выбор уровня'),mk('h3','',T('Уровни')));top.append(back,hd);b.append(top);
-  let tapN=0,tapT=0;hd.querySelector('h3').addEventListener('click',()=>{const t=Date.now();tapN=t-tapT<2500?tapN+1:1;tapT=t;if(tapN<5)return;tapN=0;sv.owner=!sv.owner;save();levels(b)});
+  let tapN=0,tapT=0;hd.querySelector('h3').addEventListener('click',()=>{const t=Date.now();tapN=t-tapT<2500?tapN+1:1;tapT=t;if(tapN<5)return;tapN=0;ownerPrompt(b)});
   const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L3 9.4l6.2-.9z" fill="currentColor"/></svg>',
    LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
    DIA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.2 6.6L12 21.5 4.8 9.1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
@@ -239,7 +250,7 @@ function levels(b){
    ctx.setTransform(dpr*sc,0,0,dpr*sc,0,0);
    /* боссы 1–2 рисуются своим модулем (boss12.js): шахта, башня, свой HUD */
    if(S.b12){GameBoss12View.draw(ctx,S,{col,font:col.font,ax,stk,down,fx:()=>fxDraw(ctx,W,H,S.t,col)});return}
-   if(S.b36){GameBoss36View.draw(ctx,S,{col,font:col.font,ax,stk,down,fx:()=>fxDraw(ctx,W,H,S.t,col)});return}   if(S.b710){GameBoss710View.draw(ctx,S,{col,font:col.font,ax,stk,down,fx:()=>fxDraw(ctx,W,H,S.t,col)});return}
+   if(S.b36){GameBoss36View.draw(ctx,S,{col,font:col.font,ax,stk,down,fx:()=>fxDraw(ctx,W,H,S.t,col)});if(S.bid===6)GameArt.rejectBtn(ctx,W-62,H-150,S.wins.length>0,'Отклонить',col.font);return}   if(S.b710){GameBoss710View.draw(ctx,S,{col,font:col.font,ax,stk,down,fx:()=>fxDraw(ctx,W,H,S.t,col)});if(S.bid===10)GameArt.rejectBtn(ctx,W-62,H-150,S.wins.length>0,'Отклонить',col.font);return}
    ctx.fillStyle=BGC[Math.min(9,S.bid-1)];ctx.fillRect(0,0,W,H);
    if(!GameArt.arenaBg(ctx,S,W,H,t)){/* фон: туман и падающие строки «File not found» */
    ctx.fillStyle='#16161a';for(let i=0;i<5;i++)ctx.fillRect(((i*83)%W)-10,gy-120-(i*37)%90,26+(i*19)%20,gy);
@@ -289,7 +300,6 @@ function levels(b){
     ctx.textAlign='left';ctx.fillStyle=col.tx2;ctx.font='600 10px '+col.font;ctx.fillText('заряд '+(S.chg%5)+'/5',14,184)}
    if(S.fz){const z=S.fz;ctx.textAlign='center';ctx.fillStyle=col.tx;ctx.font='700 24px '+col.font;ctx.globalAlpha=z.st==='warn'&&Math.sin(t*30)>0?.4:1;ctx.fillText('ЗАМРИ',W/2,H*.32);ctx.globalAlpha=1;ctx.fillStyle=col.line;ctx.fillRect(W/2-60,H*.32+10,120,6);ctx.fillStyle=z.st==='on'?'#f1f2f4':col.err;ctx.fillRect(W/2-60,H*.32+10,120*(z.st==='on'?1-z.t/1.5:0),6)}
    if(S.fh){ctx.textAlign='left';ctx.fillStyle='#d9dce0';ctx.font='italic 700 14px serif';ctx.fillText('♥ ♥ ♥',W-70,44);ctx.fillStyle=col.s2;ctx.fillRect(W/2-45,H-112,90,26);ctx.strokeStyle=col.tx2;ctx.lineWidth=1;ctx.strokeRect(W/2-45,H-112,90,26);ctx.fillStyle=col.tx;ctx.textAlign='center';ctx.font='italic 600 12px serif';ctx.fillText('Разрешить',W/2,H-95)}
-   if([6,8,9,10].includes(S.bid)&&!(S.bid===9&&B.phase!==2))GameArt.rejectBtn(ctx,W-62,H-150,S.wins.some(w=>w.d<=0)||S.fz,S.fz||S.bid===9?'Замри':'Отклонить',col.font);
    GameArt.joy(ctx,stk?stk.ox:62,stk?stk.oy:H-62,ax,!!stk);GameArt.jump(ctx,W-62,H-62,down);
    arenaFx(ctx,W,H,S.t,col,S)}
   function draw(){
@@ -373,7 +383,7 @@ function levels(b){
   const ptr={};
   const lp=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/sc,y:(e.clientY-r.top)/sc,w:r.width/sc}};
   const pdA=e=>{if(paused||ended)return;SFX.tap();e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}const q=lp(e);
-   if(q.x<q.w/2){ptr[e.pointerId]='s';stk={ox:q.x,oy:q.y,id:e.pointerId}}else if([6,8,9,10].includes(S.bid)&&Math.hypot(q.x-(S.W-62),q.y-(S.H-150))<40){ptr[e.pointerId]='r';GameArena.reject(S);frz=true}else{ptr[e.pointerId]='j';ctl.down('p:'+e.pointerId)}
+   if(q.x<q.w/2){ptr[e.pointerId]='s';stk={ox:q.x,oy:q.y,id:e.pointerId}}else if([6,9,10].includes(S.bid)&&Math.hypot(q.x-(S.W-62),q.y-(S.H-150))<40){ptr[e.pointerId]='r';GameArena.reject(S);frz=true}else{ptr[e.pointerId]='j';ctl.down('p:'+e.pointerId)}
    if(sv.snd&&!ac)beep(1,.001,'sine',.0001)};
   const pmA=e=>{if(ptr[e.pointerId]!=='s'||!stk)return;const q=lp(e);ax=Math.max(-1,Math.min(1,(q.x-stk.ox)/28));if(Math.abs(ax)<.25)ax=0};
   const puA=e=>{const k=ptr[e.pointerId];if(!k)return;delete ptr[e.pointerId];if(k==='s'){ax=0;stk=null}else if(k==='j')ctl.up('p:'+e.pointerId);else if(k==='r')frz=false};

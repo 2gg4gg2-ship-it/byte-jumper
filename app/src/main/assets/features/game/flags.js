@@ -64,6 +64,9 @@ const GameFlags=(()=>{
  function nextMode(m){const i=MODES.indexOf(m);return MODES[(i<0?0:i+1)%MODES.length]}
  /* качество эффектов помех: полные — как есть, мягкие — 35 %, выкл — 0 (не рисовать) */
  function fxQuality(mode,q){return mode==='off'?0:mode==='soft'?q*.35:q}
- return{VERSION,MODES,MODE_LABEL,CHOICES,FIXABLE_MIN,migrate,kfOf,kfAdd,choose,fixable,LOOKS,unlocked,look,lookFilter,lookName,nextLook,nextMode,
+ /* код владельца (0.24.0): в игре лежит только отпечаток (FNV-1a 32 бит), сам код нигде не записан */
+ const OWNER_HASH=3476253879;
+ function ownerCodeOk(s){let h=0x811c9dc5;for(const c of String(s||'').trim()){h^=c.charCodeAt(0);h=Math.imul(h,0x01000193)}return(h>>>0)===OWNER_HASH}
+ return{VERSION,ownerCodeOk,MODES,MODE_LABEL,CHOICES,FIXABLE_MIN,migrate,kfOf,kfAdd,choose,fixable,LOOKS,unlocked,look,lookFilter,lookName,nextLook,nextMode,
   modeLabel:m=>MODE_LABEL[m]||MODE_LABEL.full,fxQuality};
 })();
